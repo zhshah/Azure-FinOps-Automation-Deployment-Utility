@@ -35,7 +35,7 @@
     # FabricViewers                 = @('00000000-0000-0000-0000-000000000000')
 
     # Tags for the resource groups and every resource the script creates.
-    Tags                            = @{ Workload = 'FinOps'; Environment = 'Production' }
+    Tags                            = @{ Workload = 'FinOps' }
 
     # Pipelines and scheduled tasks only: accept the disclaimer without being asked.
     # AcceptDisclaimer              = $true
