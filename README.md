@@ -43,7 +43,7 @@ $p = @{
     PrivateEndpointSubnetName       = 'snet-private-endpoints'
     PrivateDnsZoneSubscriptionId    = '00000000-0000-0000-0000-000000000000'
     PrivateDnsZoneResourceGroupName = 'rg-private-dns'
-    Tags                            = @{ Workload = 'FinOps'; Environment = 'Production' }
+    Tags                            = @{ Workload = 'FinOps' }
 }
 
 # Step 3: run one command
