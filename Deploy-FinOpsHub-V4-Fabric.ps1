@@ -1,26 +1,64 @@
-#Requires -Version 7.2
-
 <#
 .SYNOPSIS
-    Azure FinOps Workspace (V3, Microsoft Fabric): end-to-end, fully automated deployment of a PRIVATE FinOps hub
-    (FinOps toolkit) that uses a Microsoft Fabric capacity and eventhouse (Real-Time Intelligence) as its data store, with
-    private endpoints in your own virtual network, Cost Management exports for every subscription, and the FinOps hub
-    dashboard as a Fabric real-time dashboard.
+    Azure FinOps Deployment Utility - Build 2 (V4, FinOps toolkit 15, Microsoft Fabric): end-to-end, fully automated
+    deployment of a PRIVATE FinOps hub that uses a Microsoft Fabric capacity and eventhouse (Real-Time Intelligence) as
+    its data store, with private endpoints in your own virtual network, Cost Management exports for every subscription,
+    the FinOps hub dashboard and eight FinOps insights dashboards as Fabric real-time dashboards, the FinOps workbooks
+    and a ready-to-use connection for the FinOps toolkit AI agent plugin.
 
 .DESCRIPTION
-    This is version 3 of Deploy-FinOpsHub.ps1: the same deployment as version 2 with an improved console experience
-    (start banner, step timings, a completion summary and an estimate of when all data is in Fabric). It deploys the
-    same private FinOps hub as version 1, but instead of Azure Data
-    Explorer it creates a Fabric capacity (you choose the SKU) and automates every Fabric step of the FinOps toolkit
-    documentation (https://learn.microsoft.com/cloud-computing/finops/toolkit/hubs/deploy - "Optional: Set up
-    Microsoft Fabric" and "Optional: Configure Fabric access"). All steps are idempotent - it is safe to re-run.
+    This is version 4 of Deploy-FinOpsHub.ps1, published as the Azure FinOps Deployment Utility - Build 2. It starts
+    with the utility banner, the disclaimer and a Yes/No confirmation (-AcceptDisclaimer for unattended runs), then
+    checks what it needs on this computer and installs what is missing: PowerShell 7.2 or later (started automatically
+    from Windows PowerShell 5.1, installed with winget when missing), the execution policy for this window only, and the
+    Azure CLI 2.60 or later (installed or updated with winget, or the per-user Azure CLI ZIP package). -CheckPrerequisites
+    stops after these checks. It deploys the FinOps toolkit 15 (October 2026) release - template,
+    Fabric database scripts and dashboard from toolkit\v15 - with the same private, Fabric-based design and guided setup
+    as version 3, and adds the toolkit 15 features:
+      - Network modes: Private (private endpoints plus an opt-in NAT Gateway for explicit outbound access, for
+        subscriptions where Azure Policy requires private subnets) or VNet (private endpoints with default outbound
+        access, no NAT Gateway charges). The pre-flight asks Azure Policy which mode is allowed, and a re-run keeps the
+        mode the hub already has unless -NetworkMode is passed.
+      - Data retention is kept on re-runs and upgrades: retention values are only sent to the template when passed as
+        parameters, and the Fabric raw-table retention is read back from the hub (HubSettings) instead of being reset.
+      - In-place upgrade of hubs deployed by version 3 (FinOps toolkit 14): same resource group, Fabric workspace,
+        eventhouse, private endpoints and exports; the toolkit 15 database scripts and dashboard replace the old ones.
+      - Toolkit 15 data fixes (faster queries, no duplicate cost rows, savings and effective savings rate without
+        commitment purchases, corrected commitment discount eligibility) through the toolkit 15 template, database
+        scripts and dashboard.
+      - FinOps workbooks (Optimization and Governance) in the hub resource group.
+      - AI agent plugin: writes .ftk/environments.local.md so the FinOps toolkit agent plugin (GitHub Copilot CLI,
+        Claude Code) connects to the Fabric eventhouse directly; the plugin's own discovery only finds Data Explorer hubs.
+      - Health check like the plugin's /ftk/hubs-health-check: hub version in the database against the latest toolkit
+        release, and data freshness.
+      - FinOps insights dashboards (dashboards\insights, built by dashboards\Build-FinOpsDashboards.ps1): eight Fabric
+        real-time dashboards next to the toolkit dashboard, one per area of the FinOps Framework - 1 Executive overview
+        (KPIs, forecast, cost map, FinOps scorecard), 2 Cost explorer (group by any dimension, resource search and
+        details, meters and unit prices), 3 Allocation & chargeback (showback by tag, invoice view, tag compliance),
+        4 Anomalies, forecasts & budgets, 5 Optimization & savings (Azure Advisor and Resource Graph recommendations,
+        reservations, right-sizing, idle resources, Azure Hybrid Benefit, carbon savings), 6 Services deep dive,
+        7 AI cost & usage (models, tokens, cost per million tokens) and 8 Governance & data quality. Every dashboard
+        has time range, currency, subscription, resource group, region, service category, service and tag filters;
+        clicking a chart element filters the dashboard and resource tables drill through to details.
+      - Recommendations: the hub's Azure Resource Graph recommendation queries (including Azure Hybrid Benefit) are
+        enabled and run once during the deployment, so the optimization dashboard has data right away.
+      - The toolkit dashboard queries that fail while the hub has no data (or no commitment discounts or hub cost tags)
+        are repaired during the import, and every query of every dashboard is run after the import to prove that no
+        tile shows "An error occurred".
+    Also new: the hub template is validated by Azure Resource Manager (including Azure Policy) before any resource is
+    created, a shared Data Factory Studio (portal) DNS record is only reused when its private endpoint still has a
+    data factory behind it, a NAT Gateway left over after switching from Private to VNet mode is removed, a missing
+    toolkit file is downloaded from the FinOps toolkit 15 GitHub release and checked against its SHA-256 hash, and an
+    unattended run without -Location picks the region the guided setup would suggest. All steps are idempotent - it is
+    safe to re-run. Remove-FinOpsHub-V4-Fabric.ps1 removes everything this script creates.
 
-      1. Pre-flight checks: Azure CLI sign-in, Fabric API access, files, virtual network/subnet, Fabric region, SKU,
-         quota and capacity name, private DNS plan, providers and permissions. Asks for the Fabric capacity SKU.
-      2. Creates (or reuses/resumes) the Fabric capacity (Azure resource Microsoft.Fabric/capacities) in the hub region.
+      1. Pre-flight checks: Azure CLI sign-in, Fabric API access, toolkit 15 files, existing hub (version, network mode,
+         retention), virtual network/subnet, Fabric region, SKU, quota and capacity name, network mode and Azure Policy,
+         private DNS plan, providers and permissions. Asks for the Fabric capacity SKU and the network mode.
+      2. Validates the hub template with Azure Resource Manager, then creates (or reuses/resumes) the Fabric capacity.
       3. Creates (or reuses) the Fabric workspace on that capacity with a workspace identity, the eventhouse and the
-         Ingestion and Hub KQL databases, and runs the FinOps hub setup scripts (fabric/*.kql) in both databases.
-      4. Deploys template.json (FinOps hub) with private access, connected to the eventhouse query URI.
+         Ingestion and Hub KQL databases, and runs the toolkit 15 setup scripts (keeping the current raw retention).
+      4. Deploys the toolkit 15 hub template in the chosen network mode, connected to the eventhouse query URI.
       5. Creates private endpoints in YOUR subnet for storage (blob + dfs), Data Factory (+ Studio portal endpoint)
          and Key Vault (when present). Private DNS zones already linked to the virtual network are reused (any
          subscription); otherwise zones in -PrivateDnsZoneResourceGroupName are linked, and missing zones are created
@@ -30,24 +68,30 @@
       7. Fabric access: the Data Factory identity becomes admin of the Ingestion and Hub databases, -FabricViewers get
          Viewer on the workspace, the hub initialization pipeline is run again, and data loads that failed are re-run.
       8. Creates daily + monthly FOCUS cost exports in every subscription and backfills history (default 12 months).
-      9. Imports finops-hub-dashboard.json as a Fabric real-time dashboard connected to the Hub database.
-     10. Verifies the deployment - including Fabric load failures and cost rows in the Hub database - and writes a
-         JSON summary to .\logs.
+      9. Imports the toolkit 15 dashboard (with the empty-hub repairs) and the eight FinOps insights dashboards as
+         Fabric real-time dashboards connected to the Hub database.
+     10. Deploys the FinOps workbooks and writes the AI agent plugin connection file.
+     11. Verifies the deployment and the hub health (version, network mode, Fabric load failures, data freshness, every
+         dashboard query) and writes a JSON summary to .\logs.
 
-    Values come from parametersFile.json (null values fall back to template defaults). Parameters passed to this script
-    override the file. Public access is always disabled and Azure Data Explorer is never deployed by this version.
+    Values come from toolkit\v15\parametersFile.json (null values fall back to template defaults or, for retention,
+    to the hub's current settings). Parameters passed to this script override the file. Public access is always
+    disabled and Azure Data Explorer is never deployed by this version.
 
     Guided setup: run the script without the subscription, resource group, virtual network or subnet parameters in an
-    interactive session. It lists your subscriptions, virtual networks, subnets, Fabric regions with quota and private
-    DNS zone locations, asks for the Fabric SKU, runs all pre-flight checks, shows the plan and asks for confirmation.
-    When -FabricCapacitySku is not passed, the SKU is always asked for in interactive sessions (F2 is used for
-    unattended runs).
+    interactive session. It lists your subscriptions, virtual networks, subnets, Fabric regions with quota, the network
+    modes (with the Azure Policy result and the NAT Gateway price) and private DNS zone locations, asks for the Fabric
+    SKU, runs all pre-flight checks, shows the plan and asks for confirmation. When -FabricCapacitySku is not passed,
+    the SKU is always asked for in interactive sessions (F2 is used for unattended runs).
 
     Requirements:
-      - PowerShell 7.2+ and Azure CLI 2.60+ (signed in with 'az login').
-      - Azure: Owner (or Contributor + User Access Administrator) on the hub resource group, Network Contributor on the
-        virtual network, private DNS zone permissions on the DNS zone resource group, Cost Management Contributor (or
-        better) on the subscriptions to export, and Fabric capacity quota in the hub region (Azure portal > Quotas >
+      - PowerShell 7.2+ and Azure CLI 2.60+ (signed in with 'az login'). The utility installs both when they are missing
+        (winget; the Azure CLI falls back to the per-user ZIP package) and starts itself in PowerShell 7 when it is run
+        from Windows PowerShell 5.1. No PowerShell modules are needed.
+      - Azure: Owner (or Contributor + User Access Administrator) on the hub resource group (the toolkit 15 template
+        assigns the Role Based Access Control Administrator role to the hub's Data Factory), Network Contributor on
+        the virtual network, private DNS zone permissions on the DNS zone resource group, Cost Management Contributor
+        (or better) on the subscriptions to export, and Fabric capacity quota in the hub region (Azure portal > Quotas >
         Microsoft Fabric).
       - Fabric: the signed-in account must be able to use Microsoft Fabric (sign in once at
         https://app.fabric.microsoft.com), create workspaces and Fabric items (tenant settings, on by default).
@@ -93,8 +137,32 @@
     FinOps hub name. Overrides parametersFile.json. Default: finops-hub.
 
 .PARAMETER Location
-    Azure region of the hub AND the Fabric capacity (they must match). Overrides parametersFile.json. The region must
+    Azure region of the hub AND the Fabric capacity (they must match). Overrides the parameters file. The region must
     offer Fabric capacities and the subscription needs Fabric quota there; guided setup lists regions with quota.
+    Unattended runs without a location use the region of an existing capacity, else the virtual network region when
+    the hub works there, else the nearest region with Fabric quota.
+
+.PARAMETER NetworkMode
+    Private: private endpoints plus a NAT Gateway (with a static public IP) that gives the hub's internal script and
+    data subnets explicit outbound access; all hub subnets have default outbound access disabled. Required where Azure
+    Policy (for example 'Subnets should be private') denies subnets with default outbound access. Adds NAT Gateway
+    charges. VNet: private endpoints with default outbound access and no NAT Gateway. Both modes keep the hub private.
+    Default: the mode an existing hub already uses; for a new hub, Private when Azure Policy denies default outbound
+    access, otherwise asked for in guided setup and VNet for unattended runs.
+
+.PARAMETER ExportRetentionInDays
+    Days of raw exports to keep in the msexports container. Only sent to the template when passed; otherwise the hub
+    keeps its current value (0 for a new hub).
+
+.PARAMETER IngestionRetentionInMonths
+    Months of data to keep in the ingestion container. Only sent when passed; otherwise kept (13 for a new hub).
+
+.PARAMETER RawRetentionInDays
+    Days of data to keep in the Fabric *_raw tables. Only applied when passed; otherwise the current value is read back
+    from the hub (HubSettings, then the Costs_raw retention policy) and kept (0 for a new hub).
+
+.PARAMETER FinalRetentionInMonths
+    Months of data to keep in the *_final tables. Only sent when passed; otherwise kept (13 for a new hub).
 
 .PARAMETER FabricCapacitySku
     Fabric capacity SKU: F2 (lowest cost, recommended for testing), F4, F8, F16, F32, F64 ... F2048. Asked for in
@@ -123,11 +191,16 @@
     them use the dashboard and query the Hub and Ingestion databases.
 
 .PARAMETER HubVirtualNetworkAddressPrefix
-    Address space (/26 or larger) of the hub's isolated internal network. Overrides parametersFile.json.
+    Address space (/26 or larger) of the hub's isolated internal network. Overrides the parameters file.
     Default: 10.20.30.0/26. Pick a range that does not overlap your networks if you ever plan to peer it.
 
-.PARAMETER EnableRecommendations
-    Enables Azure Resource Graph recommendations and grants the hub Reader access on the export subscriptions.
+.PARAMETER SkipRecommendations
+    Do not ingest recommendations. By default the hub runs its Azure Resource Graph recommendation queries (Azure
+    Advisor cost recommendations such as reservations, savings plans and right-sizing; unattached disks, network
+    interfaces and public IP addresses; empty network security groups and App Service plans; VMs and SQL VMs without
+    Azure Hybrid Benefit; and more) every day, and this script grants the hub Data Factory Reader access on the export
+    subscriptions so the queries can see them. The optimization dashboard shows these recommendations. The deployment
+    starts the first run right away; it takes 20-30 minutes and each result loads into Fabric as its query completes.
 
 .PARAMETER Tags
     Tags for the resource groups and every Azure resource created (including the Fabric capacity).
@@ -155,60 +228,115 @@
     Do not create Cost Management exports.
 
 .PARAMETER SkipDashboard
-    Do not import the Fabric real-time dashboard.
+    Do not import the FinOps toolkit dashboard.
+
+.PARAMETER SkipInsightsDashboards
+    Do not import the FinOps insights dashboards.
+
+.PARAMETER SkipWorkbooks
+    Do not deploy the FinOps workbooks (Optimization and Governance) to the hub resource group.
+
+.PARAMETER AgentSettingsPath
+    Folder whose .ftk\environments.local.md receives the hub connection for the FinOps toolkit AI agent plugin (other
+    environments in the file are kept). Run GitHub Copilot CLI or Claude Code from this folder. Default: the folder of
+    this script.
+
+.PARAMETER SkipAgentSettings
+    Do not write the AI agent plugin connection file.
 
 .PARAMETER NoBrowser
-    Do not open the dashboard in the browser at the end.
+    Do not open the dashboards in the browser at the end.
+
+.PARAMETER AcceptDisclaimer
+    Accept the disclaimer without being asked, for unattended runs (pipelines, scheduled tasks). Without it the utility
+    shows the disclaimer and asks "Would you like to continue?" before it checks, installs or deploys anything; a
+    session that cannot ask stops.
+
+.PARAMETER CheckPrerequisites
+    Only check this computer (PowerShell 7, execution policy, Azure CLI and its sign-in, internet access to Azure and
+    Fabric, the utility files), install what is missing, and stop without deploying anything.
 
 .PARAMETER MaxDeploymentAttempts
     Number of attempts for the template deployment when a transient error occurs. Default: 3.
 
+.PARAMETER ToolkitFolder
+    Folder with the FinOps toolkit 15 files: template.json, parametersFile.json, finops-hub-dashboard.json,
+    fabric\*.kql and workbooks\azuredeploy.json. Missing files are downloaded from the toolkit 15 GitHub release and
+    checked against their SHA-256 hashes. Default: toolkit\v15 next to this script.
+
 .PARAMETER TemplateFile
-    FinOps hub ARM template. Default: template.json next to this script.
+    FinOps hub ARM template. Default: template.json in -ToolkitFolder.
 
 .PARAMETER TemplateParameterFile
-    Template parameter values. Default: parametersFile.json next to this script.
+    Template parameter values. Default: parametersFile.json in -ToolkitFolder.
 
 .PARAMETER DashboardFile
-    FinOps hub dashboard definition to import into Fabric. Default: finops-hub-dashboard.json next to this script.
+    FinOps hub dashboard definition to import into Fabric. Default: finops-hub-dashboard.json in -ToolkitFolder.
+
+.PARAMETER InsightsDashboardFolder
+    Folder with the FinOps insights dashboard definitions (*.json, imported in name order; the title is in each file).
+    Default: dashboards\insights next to this script; generated with dashboards\Build-FinOpsDashboards.ps1 when empty.
 
 .PARAMETER FabricSetupScriptFolder
     Folder with finops-hub-fabric-setup-Ingestion.kql and finops-hub-fabric-setup-Hub.kql (the FinOps toolkit release
-    assets that match template.json). Default: the fabric folder next to this script.
+    assets that match the template). Default: the fabric folder in -ToolkitFolder.
+
+.PARAMETER WorkbooksTemplateFile
+    FinOps workbooks ARM template. Default: workbooks\azuredeploy.json in -ToolkitFolder.
 
 .EXAMPLE
-    ./Deploy-FinOpsHub-V3-Fabric.ps1
+    ./Deploy-FinOpsHub-V4-Fabric.ps1
 
-    Guided setup: choose the subscription, virtual network, subnet, region, Fabric SKU and private DNS zone location.
+    Guided setup: choose the subscription, virtual network, subnet, region, network mode, Fabric SKU and private DNS
+    zone location.
 
 .EXAMPLE
-    $p = Import-PowerShellDataFile ./customer-fabric.psd1; ./Deploy-FinOpsHub-V3-Fabric.ps1 @p
+    $p = Import-PowerShellDataFile ./customer-fabric.psd1; ./Deploy-FinOpsHub-V4-Fabric.ps1 @p
 
     Unattended run with the parameters kept in a PowerShell data file (keys are the parameter names).
 
 .EXAMPLE
-    ./Deploy-FinOpsHub-V3-Fabric.ps1 -SubscriptionId 00000000-0000-0000-0000-000000000000 -ResourceGroupName rg-finops-hub `
-        -Location swedencentral -FabricCapacitySku F2 `
+    ./Deploy-FinOpsHub-V4-Fabric.ps1 -SubscriptionId 00000000-0000-0000-0000-000000000000 -ResourceGroupName rg-finops-hub `
+        -Location swedencentral -FabricCapacitySku F2 -NetworkMode Private `
         -VirtualNetworkName vnet-hub -VirtualNetworkResourceGroupName rg-network -PrivateEndpointSubnetName snet-pe
 
+.EXAMPLE
+    ./Deploy-FinOpsHub-V4-Fabric.ps1 -SubscriptionId 00000000-0000-0000-0000-000000000000 -ResourceGroupName rg-finops-hub `
+        -VirtualNetworkName vnet-hub -VirtualNetworkResourceGroupName rg-network -PrivateEndpointSubnetName snet-pe -BackfillMonths 0
+
+    Upgrades a hub deployed by version 3 (FinOps toolkit 14) in place: same region, capacity SKU, network setup and
+    retention, toolkit 15 template, database scripts, dashboard and workbooks.
+
 .NOTES
-    Solution developed by Zahir Hussain Shah, Sr. Solution Engineer, Cloud & AI - Infra, Microsoft Qatar.
-    Azure public cloud only.
+    Azure FinOps Deployment Utility - Build 2. Solution developed by Zahir Hussain Shah, Senior Cloud & AI Solution
+    Engineer, Microsoft Qatar. This is not a Microsoft product; it is provided "as is", without warranty or guarantee of
+    any kind, and the customer is responsible for its use and for the Azure resources it creates (see the disclaimer
+    the utility shows before it starts).
+    Azure public cloud only. FinOps toolkit 15: https://github.com/microsoft/finops-toolkit/releases/tag/v15
     Cost: a Fabric capacity is billed per hour while it is active, whether it is used or not. It can be paused (the
     script prints the command), but no data is loaded while it is paused; re-running the script resumes it and re-runs
-    the loads that failed.
+    the loads that failed. Private network mode adds a NAT Gateway and a static public IP (billed per hour, plus the
+    data the NAT Gateway processes). Workbooks have no charge.
     Updates: Cost Management runs the daily export (month to date) every day and the monthly export (the closed previous
     month) around the 5th of each month. The hub pipelines load every export run into the eventhouse and the dashboard
     queries it live. Exports are scheduled for 5 years. Re-run the script (it is idempotent) after adding
     subscriptions (new ones are not picked up automatically), after redeploying the hub template, and to renew the
     exports. Failed loads are listed by '.show ingestion failures' in the Ingestion database.
     Networking: Data Factory, Key Vault (when present) and the private endpoints in your virtual network are private as
-    in version 1. The hub storage firewall is set to allow all networks: the Fabric eventhouse loads data by pulling
-    the files from storage (.ingest ... ;impersonate), and neither the trusted services exception, trusted workspace
-    access nor Fabric managed private endpoints cover that (FinOps toolkit issue #2061, verified in this deployment).
-    Every request still needs authentication (Entra ID RBAC or the account key); anonymous access stays disabled.
-    Use -KeepStorageFirewallClosed where policy forbids it (data then stops at storage). Fabric itself is a SaaS
-    service protected by Entra ID and workspace roles; Fabric private links are not configured by this script.
+    in version 1. The FinOps toolkit manages the hub's internal virtual network; customer-managed private endpoints, as
+    created here, are the toolkit's preferred way to reach a private hub. The hub storage firewall is set to allow all
+    networks: the Fabric eventhouse loads data by pulling the files from storage (.ingest ... ;impersonate), and
+    neither the trusted services exception, trusted workspace access nor Fabric managed private endpoints cover that
+    (FinOps toolkit issue #2061, unchanged in toolkit 15). Every request still needs authentication (Entra ID RBAC or
+    the account key); anonymous access stays disabled. Use -KeepStorageFirewallClosed where policy forbids it (data then
+    stops at storage). Fabric itself is a SaaS service protected by Entra ID and workspace roles; Fabric private links
+    are not configured by this script.
+    AI agents: install the FinOps toolkit agent plugin with 'copilot plugin install microsoft/finops-toolkit' (GitHub
+    Copilot CLI) or '/plugin marketplace add microsoft/finops-toolkit' (Claude Code), start it in -AgentSettingsPath
+    and run /ftk/hubs-connect. Users need Viewer access to the Fabric workspace (-FabricViewers). The plugin's own hub
+    discovery only finds Data Explorer clusters and its connection check uses format_number(), which Fabric
+    eventhouses do not support; the connection file therefore names the eventhouse directly and carries notes that
+    tell the agents how to query a Fabric hub.
 #>
 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', '', Justification = 'Parameters are read by the step functions.')]
 [CmdletBinding()]
@@ -225,6 +353,11 @@ param(
     [switch] $SkipPrivateDnsZones,
     [string] $HubName,
     [string] $Location,
+    [ValidateSet('Private', 'VNet')][string] $NetworkMode,
+    [ValidateRange(0, 3650)][Nullable[int]] $ExportRetentionInDays,
+    [ValidateRange(0, 999)][Nullable[int]] $IngestionRetentionInMonths,
+    [ValidateRange(0, 36500)][Nullable[int]] $RawRetentionInDays,
+    [ValidateRange(0, 999)][Nullable[int]] $FinalRetentionInMonths,
     [ValidatePattern('^(F\d{1,4})?$')][string] $FabricCapacitySku,
     [ValidatePattern('^([a-z][a-z0-9]{2,62})?$')][string] $FabricCapacityName,
     [ValidateLength(0, 90)][string] $FabricCapacityResourceGroupName,
@@ -233,7 +366,7 @@ param(
     [ValidatePattern('^[A-Za-z0-9_.-]{1,128}$')][string] $FabricEventhouseName = 'FinOpsHub',
     [string[]] $FabricViewers = @(),
     [string] $HubVirtualNetworkAddressPrefix,
-    [switch] $EnableRecommendations,
+    [switch] $SkipRecommendations,
     [hashtable] $Tags = @{},
     [string[]] $ExportScopes,
     [ValidateRange(0, 84)][int] $BackfillMonths = 12,
@@ -243,17 +376,39 @@ param(
     [switch] $SkipHubDeployment,
     [switch] $SkipExports,
     [switch] $SkipDashboard,
+    [switch] $SkipInsightsDashboards,
+    [switch] $SkipWorkbooks,
+    [string] $AgentSettingsPath,
+    [switch] $SkipAgentSettings,
     [switch] $NoBrowser,
+    [switch] $AcceptDisclaimer,
+    [switch] $CheckPrerequisites,
     [ValidateRange(1, 5)][int] $MaxDeploymentAttempts = 3,
-    [string] $TemplateFile = (Join-Path $PSScriptRoot 'template.json'),
-    [string] $TemplateParameterFile = (Join-Path $PSScriptRoot 'parametersFile.json'),
-    [string] $DashboardFile = (Join-Path $PSScriptRoot 'finops-hub-dashboard.json'),
-    [string] $FabricSetupScriptFolder = (Join-Path $PSScriptRoot 'fabric')
+    [string] $ToolkitFolder,
+    [string] $TemplateFile,
+    [string] $TemplateParameterFile,
+    [string] $DashboardFile,
+    [string] $InsightsDashboardFolder,
+    [string] $FabricSetupScriptFolder,
+    [string] $WorkbooksTemplateFile
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
+# Kept for a restart in PowerShell 7 from Windows PowerShell 5.1 (Start-UtilityInPowerShell7).
+$script:BoundParameters = @{}
+foreach ($key in $PSBoundParameters.Keys) { $script:BoundParameters[$key] = $PSBoundParameters[$key] }
+# Windows PowerShell 5.1 has no $PSScriptRoot while it binds parameter defaults, so these defaults are set here.
+if (-not $ToolkitFolder) { $ToolkitFolder = Join-Path $PSScriptRoot 'toolkit/v15' }
+if (-not $AgentSettingsPath) { $AgentSettingsPath = $PSScriptRoot }
+
+if (-not $TemplateFile) { $TemplateFile = Join-Path $ToolkitFolder 'template.json' }
+if (-not $TemplateParameterFile) { $TemplateParameterFile = Join-Path $ToolkitFolder 'parametersFile.json' }
+if (-not $DashboardFile) { $DashboardFile = Join-Path $ToolkitFolder 'finops-hub-dashboard.json' }
+if (-not $InsightsDashboardFolder) { $InsightsDashboardFolder = Join-Path $PSScriptRoot 'dashboards/insights' }
+if (-not $FabricSetupScriptFolder) { $FabricSetupScriptFolder = Join-Path $ToolkitFolder 'fabric' }
+if (-not $WorkbooksTemplateFile) { $WorkbooksTemplateFile = Join-Path $ToolkitFolder 'workbooks/azuredeploy.json' }
 
 $script:ArmUrl = 'https://management.azure.com'
 $script:ArmResource = 'https://management.azure.com/'
@@ -263,6 +418,19 @@ $script:KustoResource = 'https://kusto.kusto.windows.net'
 $script:FabricArmApiVersion = '2023-11-01'
 $script:ExportsApiVersion = '2025-03-01'
 $script:DeploymentPrefix = 'finopshub-fabric'
+$script:ScriptName = 'Deploy-FinOpsHub-V4-Fabric.ps1'
+$script:ToolkitVersion = '15.0'
+$script:ToolkitReleaseUrl = 'https://github.com/microsoft/finops-toolkit/releases/download/v15'
+# FinOps toolkit 15 release files. Local files are used as they are; downloaded files must match these SHA-256 hashes.
+$script:ToolkitAssets = @(
+    [pscustomobject]@{ Path = 'template.json'; Asset = 'finops-hub-v15.zip'; AssetSha256 = '9E668D8CF4EEEE6264FAFBBFE9B3AC4512596349ED2633829EA95F01B14C2939'; Entry = 'azuredeploy.json'; Sha256 = 'D4C2C0362BFD677ED54CA506AB79716EF7EA0C9940AF6591F96BD0AC6828DF34' }
+    [pscustomobject]@{ Path = 'finops-hub-dashboard.json'; Asset = 'finops-hub-dashboard.json'; AssetSha256 = ''; Entry = ''; Sha256 = '6413933C985ECB1665D05744B0E4B15E0B4DE36163B6C287A08F7BBACA8AEF56' }
+    [pscustomobject]@{ Path = 'fabric/finops-hub-fabric-setup-Ingestion.kql'; Asset = 'finops-hub-fabric-setup-Ingestion.kql'; AssetSha256 = ''; Entry = ''; Sha256 = '8AD833EE0971387FD94FCEA4DDDAE6E4A3163E654D2CF77C62DC7E0C1FBB9D68' }
+    [pscustomobject]@{ Path = 'fabric/finops-hub-fabric-setup-Hub.kql'; Asset = 'finops-hub-fabric-setup-Hub.kql'; AssetSha256 = ''; Entry = ''; Sha256 = '5D84AFBD2991F5F09AEEEC782037A8D941060D0E898D03FC0654147304152E76' }
+    [pscustomobject]@{ Path = 'workbooks/azuredeploy.json'; Asset = 'finops-workbooks-v15.zip'; AssetSha256 = '0963EBC33EB6AC037AA64C3C3F5D5AA359AACE4977DEE4A7E16C845625AEBE4A'; Entry = 'azuredeploy.json'; Sha256 = '2BB84F9858A6867207C6B08F417AD02B58E2DCFF989D5C6EC7D1070236D09A69' }
+)
+# Built-in Azure Policy 'Subnets should be private' (Audit, Deny or Disabled).
+$script:PrivateSubnetPolicyId = '7bca8353-aa3b-429b-904a-9229c4385837'
 $script:TokenCache = @{}
 $script:PermissionCache = @{}
 $script:FabricSkuCatalog = $null
@@ -270,7 +438,9 @@ $script:HubServiceRegions = $null
 $script:TenantId = $null
 $script:Warnings = [System.Collections.Generic.List[string]]::new()
 $script:StepNumber = 0
-$script:TotalSteps = 10
+$script:TotalSteps = 11
+$script:LookupCache = @{}
+$script:PortalRecord = [pscustomobject]@{ Action = 'NotManaged'; Reason = 'private DNS zones are not managed by this script' }
 $script:RunStart = Get-Date
 
 #region Output helpers
@@ -300,45 +470,427 @@ function Write-Paragraph([string] $Text, [ConsoleColor] $Color = 'Gray', [string
     if ($line) { Write-Host ($Indent + $line) -ForegroundColor $Color }
 }
 
-function Write-Banner {
-    $art = @(
-        '    _      _____  _   _   ____    _____      _____   ___   _   _    ___    ____    ____'
-        '   / \    |__  / | | | | |  _ \  | ____|    |  ___| |_ _| | \ | |  / _ \  |  _ \  / ___|'
-        '  / _ \     / /  | | | | | |_) | |  _|      | |_     | |  |  \| | | | | | | |_) | \___ \'
-        ' / ___ \   / /_  | |_| | |  _ <  | |___     |  _|    | |  | |\  | | |_| | |  __/   ___) |'
-        '/_/   \_\ /____|  \___/  |_| \_\ |_____|    |_|     |___| |_| \_|  \___/  |_|     |____/'
-    )
-    $center = { param([string] $Text) (' ' * (4 + [Math]::Max(0, [int][Math]::Floor((89 - $Text.Length) / 2)))) + $Text }
-    Write-Host ''
-    Write-Rule
-    Write-Host ''
-    foreach ($line in $art) { Write-Host "    $line" -ForegroundColor Cyan }
-    Write-Host ''
-    Write-Host (& $center 'W   O   R   K   S   P   A   C   E') -ForegroundColor White
-    Write-Host (& $center 'Automated FinOps hub deployment with Microsoft Fabric  |  version 3') -ForegroundColor DarkGray
-    Write-Host ''
-    Write-Rule
-    Write-Host '    Solution developed by' -ForegroundColor DarkGray
-    Write-Host '      Zahir Hussain Shah' -ForegroundColor White
-    Write-Host '      Sr. Solution Engineer, Cloud & AI - Infra' -ForegroundColor Gray
-    Write-Host '      Microsoft Qatar' -ForegroundColor Gray
-    Write-Rule '-' 'DarkGray'
-    Write-Paragraph ('A fully automated, end-to-end deployment of the Microsoft Azure FinOps workspace. It brings the cost data of ' +
-        'your Azure subscriptions into Microsoft Fabric and keeps it current every day, for secure dashboard viewing by the ' +
-        'corporate users your administrator allows.') 'White'
-    Write-Host ''
-    foreach ($feature in @(
-            'FinOps hub (FinOps toolkit) with private endpoints in your own virtual network',
-            'Microsoft Fabric capacity, workspace, eventhouse and the real-time FinOps dashboard',
-            'Daily and monthly FOCUS cost exports per subscription, 12 months of history by default',
-            'Microsoft Entra ID sign-in and role-based access, no anonymous access',
-            'Idempotent: re-run at any time to update, repair or add new subscriptions')) {
-        Write-Host '      * ' -ForegroundColor Cyan -NoNewline
-        Write-Host $feature -ForegroundColor Gray
-    }
-    Write-Rule
+#endregion
+
+#region Branding, disclaimer and prerequisites
+# Everything in this region also runs in Windows PowerShell 5.1, which only finds (or installs) PowerShell 7 and
+# starts the utility there. Block and box characters are built from code points so the file stays ASCII.
+$script:UtilityName = 'Azure FinOps Deployment Utility'
+$script:UtilityBuild = 'Build 2'
+# Banner title font: five pixel rows per letter ('#' = lit), drawn two pixel rows per console line with half blocks.
+$script:BannerFont = @{
+    'A' = '.###.', '#...#', '#####', '#...#', '#...#'
+    'B' = '####.', '#...#', '####.', '#...#', '####.'
+    'D' = '####.', '#...#', '#...#', '#...#', '####.'
+    'E' = '#####', '#....', '####.', '#....', '#####'
+    'F' = '#####', '#....', '####.', '#....', '#....'
+    'I' = '###', '.#.', '.#.', '.#.', '###'
+    'L' = '#...', '#...', '#...', '#...', '####'
+    'M' = '#...#', '##.##', '#.#.#', '#...#', '#...#'
+    'N' = '#...#', '##..#', '#.#.#', '#..##', '#...#'
+    'O' = '.###.', '#...#', '#...#', '#...#', '.###.'
+    'P' = '####.', '#...#', '####.', '#....', '#....'
+    'R' = '####.', '#...#', '####.', '#..#.', '#...#'
+    'S' = '.####', '#....', '.###.', '....#', '####.'
+    'T' = '#####', '..#..', '..#..', '..#..', '..#..'
+    'U' = '#...#', '#...#', '#...#', '#...#', '.###.'
+    'Y' = '#...#', '.#.#.', '..#..', '..#..', '..#..'
+    'Z' = '#####', '...#.', '..#..', '.#...', '#####'
+    '2' = '.###.', '#...#', '..##.', '.#...', '#####'
+    ' ' = '...', '...', '...', '...', '...'
 }
 
+function ConvertTo-BannerPixelText([string] $Text) {
+    # The three console lines that draw $Text in the banner font.
+    $rows = @('', '', '', '', '', '')
+    $first = $true
+    foreach ($character in $Text.ToUpperInvariant().ToCharArray()) {
+        $glyph = $script:BannerFont[[string]$character]
+        if (-not $glyph) { throw "The banner font has no '$character'." }
+        for ($row = 0; $row -lt 5; $row++) { $rows[$row] += $(if ($first) { '' } else { '.' }) + $glyph[$row] }
+        $first = $false
+    }
+    $rows[5] = '.' * $rows[0].Length
+    $full = [string][char]0x2588
+    $upper = [string][char]0x2580
+    $lower = [string][char]0x2584
+    foreach ($pair in 0, 2, 4) {
+        $line = [System.Text.StringBuilder]::new()
+        for ($column = 0; $column -lt $rows[0].Length; $column++) {
+            $top = $rows[$pair][$column] -eq '#'
+            $bottom = $rows[$pair + 1][$column] -eq '#'
+            $null = $line.Append($(if ($top -and $bottom) { $full } elseif ($top) { $upper } elseif ($bottom) { $lower } else { ' ' }))
+        }
+        $line.ToString()
+    }
+}
+
+function Get-ConsoleWidth {
+    try {
+        $width = [int]$Host.UI.RawUI.WindowSize.Width
+        if ($width -gt 0) { return $width }
+    }
+    catch { Write-Verbose "Console width unknown: $($_.Exception.Message)" }
+    return 120
+}
+
+function Test-ConsoleColorCodes {
+    # True when the console shows 24-bit ANSI colours (the Microsoft logo); otherwise the console colours are used.
+    try { return [bool]$Host.UI.SupportsVirtualTerminal -and -not [Console]::IsOutputRedirected }
+    catch { return $false }
+}
+
+function Write-Wrapped {
+    # Writes $Text word-wrapped to the console (at most 100 columns): the first line after $Prefix, the next lines under it.
+    param([string] $Text, [string] $Prefix = '  ', [ConsoleColor] $Color = 'Gray', [ConsoleColor] $PrefixColor = 'Gray')
+    $width = [Math]::Min(100, (Get-ConsoleWidth) - 1)
+    $indent = ' ' * $Prefix.Length
+    $lead = $Prefix
+    $leadColor = $PrefixColor
+    $line = ''
+    foreach ($word in @($Text -split '\s+' | Where-Object { $_ })) {
+        if ($line -and ($indent.Length + $line.Length + 1 + $word.Length) -gt $width) {
+            Write-Host $lead -ForegroundColor $leadColor -NoNewline
+            Write-Host $line -ForegroundColor $Color
+            $lead = $indent
+            $leadColor = $Color
+            $line = $word
+        }
+        else { $line = if ($line) { "$line $word" } else { $word } }
+    }
+    if ($line) {
+        Write-Host $lead -ForegroundColor $leadColor -NoNewline
+        Write-Host $line -ForegroundColor $Color
+    }
+}
+
+function Write-Banner {
+    $title = @(
+        [pscustomobject]@{ Text = 'AZURE FINOPS'; Color = 'Cyan' }
+        [pscustomobject]@{ Text = 'DEPLOYMENT'; Color = 'White' }
+        [pscustomobject]@{ Text = 'UTILITY'; Color = 'Cyan' }
+    )
+    $tagline = 'One command.  Private by design.  Every Azure cost in view.'
+    $subline = 'Private FinOps workspace on Microsoft Fabric, in your landing zone'
+    $art = @(foreach ($item in $title) { [pscustomobject]@{ Lines = @(ConvertTo-BannerPixelText $item.Text); Color = $item.Color } })
+    $inner = 8 + (@($art | ForEach-Object { $_.Lines[0].Length }) + $tagline.Length + $subline.Length | Measure-Object -Maximum).Maximum
+    Write-Host ''
+    if ((Get-ConsoleWidth) -lt $inner + 4) {
+        Write-Host ('  {0}  |  {1}' -f $script:UtilityName.ToUpperInvariant(), $script:UtilityBuild.ToUpperInvariant()) -ForegroundColor Cyan
+        Write-Host "  $tagline" -ForegroundColor White
+        Write-Host "  $subline" -ForegroundColor DarkGray
+    }
+    else {
+        $horizontal = [string][char]0x2500
+        $vertical = [string][char]0x2502
+        $row = {
+            param([string] $Text, [ConsoleColor] $Color = 'White', $Background = $null)
+            $left = [int][Math]::Floor(($inner - $Text.Length) / 2)
+            Write-Host "  $vertical" -ForegroundColor DarkGray -NoNewline
+            Write-Host (' ' * $left) -NoNewline
+            if ($null -ne $Background) { Write-Host $Text -ForegroundColor $Color -BackgroundColor $Background -NoNewline }
+            else { Write-Host $Text -ForegroundColor $Color -NoNewline }
+            Write-Host (' ' * ($inner - $Text.Length - $left)) -NoNewline
+            Write-Host $vertical -ForegroundColor DarkGray
+        }
+        Write-Host ('  ' + [char]0x250C + ($horizontal * $inner) + [char]0x2510) -ForegroundColor DarkGray
+        & $row ''
+        foreach ($word in $art) {
+            foreach ($line in $word.Lines) { & $row $line $word.Color }
+            & $row ''
+        }
+        & $row " $($script:UtilityBuild.ToUpperInvariant()) " 'Black' 'Green'
+        & $row ''
+        & $row $tagline 'White'
+        & $row $subline 'DarkGray'
+        & $row ''
+        Write-Host ('  ' + [char]0x2514 + ($horizontal * $inner) + [char]0x2518) -ForegroundColor DarkGray
+    }
+    Write-Host ''
+    Write-DeveloperCredit
+}
+
+function Write-DeveloperCredit {
+    # The Microsoft logo (four 4 x 4 pixel squares with a 1-pixel gap, two pixel rows per line) next to the author.
+    $full = [string][char]0x2588
+    $logo = @(
+        @{ Glyph = $full; Left = 'Red'; Right = 'Green' }
+        @{ Glyph = $full; Left = 'Red'; Right = 'Green' }
+        @{ Glyph = [string][char]0x2584; Left = 'Blue'; Right = 'Yellow' }
+        @{ Glyph = $full; Left = 'Blue'; Right = 'Yellow' }
+        @{ Glyph = [string][char]0x2580; Left = 'Blue'; Right = 'Yellow' }
+    )
+    $rgb = @{ Red = '242;80;34'; Green = '127;186;0'; Blue = '0;164;239'; Yellow = '255;185;0' }
+    $consoleColor = @{ Red = 'Red'; Green = 'Green'; Blue = 'DarkCyan'; Yellow = 'DarkYellow' }
+    $credit = @(
+        @{ Text = 'Solution Developed by'; Color = 'DarkGray' }
+        @{ Text = 'Zahir Hussain Shah'; Color = 'White' }
+        @{ Text = 'Senior Cloud & AI Solution Engineer'; Color = 'Gray' }
+        @{ Text = 'Microsoft Qatar'; Color = 'Cyan' }
+        @{ Text = ''; Color = 'Gray' }
+    )
+    $ansi = Test-ConsoleColorCodes
+    for ($i = 0; $i -lt $logo.Count; $i++) {
+        Write-Host '  ' -NoNewline
+        foreach ($side in 'Left', 'Right') {
+            $square = $logo[$i].Glyph * 4
+            $color = $logo[$i][$side]
+            if ($ansi) { Write-Host ('{0}[38;2;{1}m{2}{0}[0m' -f [char]27, $rgb[$color], $square) -NoNewline }
+            else { Write-Host $square -ForegroundColor $consoleColor[$color] -NoNewline }
+            if ($side -eq 'Left') { Write-Host ' ' -NoNewline }
+        }
+        Write-Host ('   ' + $credit[$i].Text) -ForegroundColor $credit[$i].Color
+    }
+}
+
+function Write-Disclaimer {
+    Write-Host ''
+    Write-Host '  ' -NoNewline
+    Write-Host ' THIS UTILITY CREATES AZURE RESOURCES: PLEASE READ BEFORE YOU CONTINUE ' -ForegroundColor Black -BackgroundColor Yellow
+    Write-Host ''
+    Write-Wrapped ('With one command, this utility deploys a complete, private FinOps workspace on Microsoft Fabric and keeps the ' +
+        'cost data of your Azure subscriptions current every day:') -Color White
+    Write-Host ''
+    foreach ($feature in @(
+            'A FinOps hub in your existing landing zone, reached through private endpoints in your own virtual network and your existing private DNS zones',
+            'Private network mode with a NAT Gateway for Azure Policy compliance, or VNet mode without it',
+            'A Microsoft Fabric capacity, workspace and eventhouse with nine real-time dashboards, eight of them custom FinOps insights dashboards',
+            'Daily FOCUS cost exports for every subscription with 12 months of history, loaded into Fabric automatically every day',
+            'Azure Advisor and Azure Resource Graph savings recommendations, FinOps workbooks and an AI agent connection',
+            'Health checks that verify every component and every dashboard query; safe to re-run to update, repair or add subscriptions')) {
+        Write-Wrapped $feature -Prefix '  - ' -PrefixColor Cyan -Color Gray
+    }
+    Write-Host ''
+    Write-Host '  DISCLAIMER' -ForegroundColor Yellow
+    Write-Wrapped ('This is not a Microsoft product, and it is not owned, published or supported by Microsoft. It is a custom ' +
+        'utility developed to help Azure customers deploy and run a private FinOps workspace on Microsoft Fabric.') -Color Gray
+    Write-Host ''
+    foreach ($term in @(
+            'It is provided "as is", without warranty or guarantee of any kind, express or implied, and without support. Use it at your own risk.',
+            'The customer is solely responsible for reviewing and testing it before use, for how it is used, and for the Azure resources it creates and their cost (for example the Microsoft Fabric capacity, storage, Data Factory, private endpoints and NAT Gateway).',
+            'It creates and changes Azure resources, role assignments, Cost Management exports and a Microsoft Fabric workspace in the subscriptions, resource groups and virtual network you choose.',
+            'Prices it shows are list-price estimates; actual charges depend on your agreement and usage.')) {
+        Write-Wrapped $term -Prefix '  - ' -Color Gray
+    }
+    Write-Host ''
+    Write-Wrapped ('When you answer Yes, the utility relaxes the PowerShell execution policy for this window only (nothing is ' +
+        'saved), checks the tools it needs on this computer, installs any that are missing and starts.') -Color Gray
+    Write-Host ''
+}
+
+function Confirm-UtilityDisclaimer {
+    # True when the user accepts the disclaimer (or passed -AcceptDisclaimer); a session that cannot ask stops.
+    if ($AcceptDisclaimer) {
+        Write-Host '  Disclaimer accepted (-AcceptDisclaimer).' -ForegroundColor DarkGray
+        return $true
+    }
+    if (-not (Test-CanPrompt)) {
+        throw 'This session cannot ask for confirmation. Read the disclaimer above, then run the utility again with -AcceptDisclaimer to accept it.'
+    }
+    $choices = [System.Management.Automation.Host.ChoiceDescription[]]@(
+        [System.Management.Automation.Host.ChoiceDescription]::new('&Yes', 'Accept the disclaimer, check this computer, install what is missing and start.')
+        [System.Management.Automation.Host.ChoiceDescription]::new('&No', 'Stop now. Nothing is installed, created or changed.')
+    )
+    return $Host.UI.PromptForChoice('', 'Would you like to continue?', $choices, 1) -eq 0
+}
+
+function Write-CheckLine([string] $State, [string] $Text) {
+    $label = switch ($State) { 'ok' { '[OK]  ' } 'warn' { '[WARN]' } 'fail' { '[FAIL]' } default { '[..]  ' } }
+    $color = switch ($State) { 'ok' { 'Green' } 'warn' { 'Yellow' } 'fail' { 'Red' } default { 'Gray' } }
+    Write-Host "  $label " -ForegroundColor $color -NoNewline
+    Write-Host $Text -ForegroundColor Gray
+}
+
+function Test-MinimumVersion([string] $Version, [string] $Minimum) {
+    $match = [regex]::Match([string]$Version, '\d+(\.\d+){1,3}')
+    return $match.Success -and [version]$match.Value -ge [version]$Minimum
+}
+
+function Update-SessionPath {
+    # Picks up programs installed while this window is open (installers only change the saved PATH).
+    $saved = @([Environment]::GetEnvironmentVariable('Path', 'Machine'), [Environment]::GetEnvironmentVariable('Path', 'User')) -join ';'
+    $env:PATH = (@($env:PATH -split ';') + @($saved -split ';') | Where-Object { $_ } | Select-Object -Unique) -join ';'
+}
+
+function Find-PowerShell7 {
+    # Path of PowerShell 7.2 or later on this computer, or $null.
+    $candidates = @(
+        @(Get-Command pwsh -All -ErrorAction SilentlyContinue | ForEach-Object { $_.Source })
+        (Join-Path $env:ProgramFiles 'PowerShell\7\pwsh.exe')
+        (Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\pwsh.exe')
+    ) | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -Unique
+    foreach ($candidate in $candidates) {
+        $version = [string](& $candidate -NoLogo -NoProfile -NonInteractive -Command '$PSVersionTable.PSVersion.ToString()' 2>$null)
+        if (Test-MinimumVersion $version '7.2') { return $candidate }
+    }
+    return $null
+}
+
+function ConvertTo-ForwardedParameters([System.Collections.IDictionary] $Bound) {
+    # Script parameters for a new PowerShell process (Export-Clixml): switches become booleans.
+    $forward = @{}
+    foreach ($key in $Bound.Keys) {
+        $value = $Bound[$key]
+        $forward[$key] = if ($value -is [System.Management.Automation.SwitchParameter]) { $value.IsPresent } else { $value }
+    }
+    return $forward
+}
+
+function Get-RelaunchCommand([string] $ArgumentFile, [string] $ScriptPath) {
+    # The command PowerShell 7 runs: read the parameters, delete their file, run this script with them.
+    $quote = { param([string] $Text) "'" + $Text.Replace("'", "''") + "'" }
+    return ('& {{ $p = Import-Clixml -LiteralPath {0}; Remove-Item -LiteralPath {0} -Force; try {{ & {1} @p; exit 0 }} catch {{ exit 1 }} }}' -f (& $quote $ArgumentFile), (& $quote $ScriptPath))
+}
+
+function Start-UtilityInPowerShell7 {
+    <# Windows PowerShell 5.1 (or PowerShell 7.0/7.1): the utility runs in PowerShell 7.2 or later. Uses the one on this
+       computer, or installs it with winget once the disclaimer is accepted, then runs this script there with the same
+       parameters in this console window. Returns the exit code. #>
+    $pwsh = Find-PowerShell7
+    $forward = ConvertTo-ForwardedParameters $script:BoundParameters
+    if ($pwsh) { Write-Host "  Starting the utility in PowerShell 7 ($pwsh)..." -ForegroundColor DarkGray }
+    else {
+        Write-Banner
+        Write-Disclaimer
+        if (-not (Confirm-UtilityDisclaimer)) {
+            Write-Host '  Stopped. Nothing was installed, created or changed.' -ForegroundColor Yellow
+            return 0
+        }
+        Write-Host ''
+        Write-Host '  Checking what the utility needs on this computer' -ForegroundColor White
+        Write-CheckLine 'info' "Windows PowerShell $($PSVersionTable.PSVersion): the utility needs PowerShell 7.2 or later. Installing PowerShell 7 with winget (Windows may ask for permission)..."
+        if (Get-Command winget -ErrorAction SilentlyContinue) {
+            $null = & winget install --exact --id Microsoft.PowerShell --silent --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1
+            Update-SessionPath
+            $pwsh = Find-PowerShell7
+        }
+        if (-not $pwsh) {
+            Write-CheckLine 'fail' 'PowerShell 7 could not be installed automatically.'
+            throw 'Install PowerShell 7 (https://aka.ms/powershell), then run the utility with pwsh.'
+        }
+        Write-CheckLine 'ok' "PowerShell 7 installed: $pwsh"
+        $forward['AcceptDisclaimer'] = $true
+    }
+    $argumentFile = Join-Path ([IO.Path]::GetTempPath()) ('azure-finops-utility-' + [guid]::NewGuid().ToString('N') + '.xml')
+    $forward | Export-Clixml -LiteralPath $argumentFile
+    $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes((Get-RelaunchCommand -ArgumentFile $argumentFile -ScriptPath $PSCommandPath)))
+    $process = Start-Process -FilePath $pwsh -ArgumentList @('-NoLogo', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', $encoded) -NoNewWindow -Wait -PassThru
+    return $process.ExitCode
+}
+
+function Set-ProcessExecutionPolicy {
+    # Bypass for this window only, so the scripts of the utility (such as the dashboard builder) run without prompts.
+    if (-not $IsWindows) { return 'not used on this platform' }
+    $effective = [string](Get-ExecutionPolicy)
+    if ($effective -in 'Bypass', 'Unrestricted') { return $effective }
+    try {
+        Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force -ErrorAction Stop
+        return 'Bypass for this PowerShell window only (not saved)'
+    }
+    catch { return "$effective, kept: $($_.Exception.Message)" }
+}
+
+function Install-AzureCli {
+    # Installs the Azure CLI: winget on Windows, else the Azure CLI ZIP package for this user (no administrator rights).
+    if (-not $IsWindows) { throw 'The Azure CLI is not installed. Install it (https://aka.ms/azcli) and run the utility again.' }
+    if (Get-Command winget -ErrorAction SilentlyContinue) {
+        Write-CheckLine 'info' 'Azure CLI not found: installing it with winget (Microsoft.AzureCLI). Windows may ask for permission...'
+        $null = & winget install --exact --id Microsoft.AzureCLI --silent --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1
+        Update-SessionPath
+        if (Get-Command az -ErrorAction SilentlyContinue) { return 'winget' }
+    }
+    Write-CheckLine 'info' 'Installing the Azure CLI ZIP package for your user (no administrator rights needed)...'
+    $folder = Join-Path $env:LOCALAPPDATA 'Programs\AzureCLI'
+    $zip = Join-Path ([IO.Path]::GetTempPath()) ('azure-cli-' + [guid]::NewGuid().ToString('N') + '.zip')
+    try {
+        Invoke-WebRequest -Uri 'https://aka.ms/installazurecliwindowszipx64' -OutFile $zip -UseBasicParsing
+        Expand-Archive -LiteralPath $zip -DestinationPath $folder -Force
+    }
+    finally { Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue }
+    $az = Get-ChildItem -Path $folder -Filter 'az.cmd' -Recurse -File | Select-Object -First 1
+    if (-not $az) { throw "The Azure CLI package has no az.cmd ($folder). Install the Azure CLI (https://aka.ms/azcli) and run the utility again." }
+    $userPath = [string][Environment]::GetEnvironmentVariable('Path', 'User')
+    if (@($userPath -split ';') -notcontains $az.DirectoryName) {
+        [Environment]::SetEnvironmentVariable('Path', ((@($userPath -split ';') + $az.DirectoryName | Where-Object { $_ }) -join ';'), 'User')
+    }
+    $env:PATH = "$env:PATH;$($az.DirectoryName)"
+    return 'zip'
+}
+
+function Get-AzureCliVersion {
+    $result = Invoke-AzCli -Arguments @('version', '--output', 'json') -AllowFailure
+    if ($result.ExitCode -ne 0) { return '' }
+    try { return [string](Get-Value ($result.StdOut | ConvertFrom-Json) 'azure-cli' '') } catch { return '' }
+}
+
+function Test-UtilityEndpoints {
+    # Names of the cloud endpoints that give no answer at all (any HTTP status counts as an answer).
+    $endpoints = [ordered]@{
+        'Azure Resource Manager' = 'https://management.azure.com/'
+        'Microsoft Entra ID'     = 'https://login.microsoftonline.com/'
+        'Microsoft Fabric'       = 'https://api.fabric.microsoft.com/'
+    }
+    $silent = foreach ($name in $endpoints.Keys) {
+        try { $null = Invoke-WebRequest -Uri $endpoints[$name] -Method Head -TimeoutSec 10 -SkipHttpErrorCheck -UseBasicParsing -ErrorAction Stop }
+        catch { $name }
+    }
+    return @($silent)
+}
+
+function Invoke-UtilityPrerequisites {
+    <# Checks what the utility needs on this computer and installs what is missing: PowerShell 7.2+ (already running),
+       the execution policy for this window, the Azure CLI 2.60+ (installed or updated with winget, or the per-user ZIP
+       package), the Azure CLI sign-in, internet access to Azure and Fabric, and the utility's own files. #>
+    Write-Host ''
+    Write-Host '  Checking what the utility needs on this computer' -ForegroundColor White
+    Write-CheckLine 'ok' ('PowerShell {0} ({1})' -f $PSVersionTable.PSVersion, [System.Runtime.InteropServices.RuntimeInformation]::OSDescription.Trim())
+    $policy = Set-ProcessExecutionPolicy
+    Write-CheckLine $(if ($policy -match '^(Bypass|Unrestricted|not used)') { 'ok' } else { 'warn' }) "Execution policy: $policy"
+    Write-CheckLine 'ok' 'PowerShell modules: nothing to install (the utility needs only PowerShell 7 and the Azure CLI, no Az modules)'
+    $installed = ''
+    if (-not (Get-Command az -ErrorAction SilentlyContinue)) { $installed = Install-AzureCli }
+    $azCommand = Get-Command az -ErrorAction SilentlyContinue
+    if (-not $azCommand) {
+        Write-CheckLine 'fail' 'Azure CLI: not installed'
+        throw 'The Azure CLI could not be installed. Install it (https://aka.ms/azcli) and run the utility again.'
+    }
+    $azVersion = Get-AzureCliVersion
+    if (-not (Test-MinimumVersion $azVersion '2.60') -and $IsWindows -and (Get-Command winget -ErrorAction SilentlyContinue)) {
+        Write-CheckLine 'info' "Azure CLI $azVersion is older than 2.60: updating it with winget (Windows may ask for permission)..."
+        $null = & winget upgrade --exact --id Microsoft.AzureCLI --silent --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1
+        Update-SessionPath
+        $azVersion = Get-AzureCliVersion
+        $installed = 'updated'
+    }
+    if (-not (Test-MinimumVersion $azVersion '2.60')) {
+        Write-CheckLine 'fail' "Azure CLI $azVersion ($($azCommand.Source)): version 2.60 or later is needed"
+        throw "Update the Azure CLI to 2.60 or later ('az upgrade' or https://aka.ms/azcli) and run the utility again."
+    }
+    $how = switch ($installed) { 'winget' { ', installed now' } 'zip' { ', installed now for your user' } 'updated' { ', updated now' } default { '' } }
+    Write-CheckLine 'ok' "Azure CLI $azVersion$how ($($azCommand.Source)) - sign-in and tokens for Azure, Microsoft Fabric and the eventhouse"
+    $account = Invoke-AzCli -Arguments @('account', 'show', '--output', 'json') -AllowFailure
+    if ($account.ExitCode -eq 0) {
+        $signedIn = $account.StdOut | ConvertFrom-Json
+        Write-CheckLine 'ok' "Azure sign-in: $(Get-Value $signedIn 'user.name' '') (tenant $(Get-Value $signedIn 'tenantId' ''))"
+    }
+    else { Write-CheckLine 'info' 'Azure sign-in: not signed in yet; the pre-flight checks open the Azure sign-in' }
+    $silent = @(Test-UtilityEndpoints)
+    if ($silent.Count) { Write-CheckLine 'warn' "Internet access: no answer from $($silent -join ', ') (proxy or firewall?); the pre-flight checks will tell more" }
+    else { Write-CheckLine 'ok' 'Internet access: Azure Resource Manager, Microsoft Entra ID and Microsoft Fabric answer' }
+    $templates = @($TemplateParameterFile, (Join-Path $PSScriptRoot 'modules/private-endpoints.json'), (Join-Path $PSScriptRoot 'modules/private-dns-zones.json'))
+    $missingTemplates = @($templates | Where-Object { -not (Test-Path -LiteralPath $_) })
+    $dashboards = @(if (Test-Path $InsightsDashboardFolder) { Get-ChildItem -Path $InsightsDashboardFolder -Filter '*.json' -File }).Count + [int](Test-Path $DashboardFile)
+    $hubFiles = @($TemplateFile, $DashboardFile, $WorkbooksTemplateFile) + @(Get-ChildItem -Path $FabricSetupScriptFolder -Filter '*.kql' -File -ErrorAction SilentlyContinue | ForEach-Object FullName)
+    $download = if (@($hubFiles | Where-Object { -not (Test-Path -LiteralPath $_) }).Count -or @($hubFiles).Count -lt 5) { '; missing release files are downloaded and verified in the pre-flight checks' } else { '' }
+    if ($missingTemplates.Count) {
+        Write-CheckLine 'fail' "Utility files missing: $($missingTemplates -join ', ')"
+        throw 'Some files of the utility are missing. Copy the complete utility folder and run it again.'
+    }
+    Write-CheckLine 'ok' "Utility files: hub template, Fabric database scripts, $dashboards dashboards, workbooks, private endpoint and DNS templates$download"
+}
+#endregion
+
+#region Completion summary
 function Get-DataArrivalEstimate([int] $Scopes, [int] $Months) {
     # Measured on test deployments: exports take about 20 minutes, then Fabric loads one scope-month at a time in about 2.5 minutes.
     $minutes = 20 + [Math]::Ceiling([Math]::Max(1, $Scopes) * [Math]::Max(1, $Months) * 2.5)
@@ -358,7 +910,7 @@ function Write-CompletionSummary($Checks, [TimeSpan] $Duration, $Links, [string[
     Write-Host ('    Deployed in {0:N0} minutes' -f $Duration.TotalMinutes) -ForegroundColor Gray
     Write-Rule
     foreach ($name in $Links.Keys) {
-        Write-Host ('    {0,-19}' -f $name) -ForegroundColor Gray -NoNewline
+        Write-Host ('    {0,-44}' -f $name) -ForegroundColor Gray -NoNewline
         Write-Host $Links[$name] -ForegroundColor White
     }
     if ($Notes) {
@@ -367,9 +919,9 @@ function Write-CompletionSummary($Checks, [TimeSpan] $Duration, $Links, [string[
     }
     if ($script:Warnings.Count -gt 0) { Write-Host "    Completed with $($script:Warnings.Count) warning(s) - see above." -ForegroundColor Yellow }
     Write-Rule '-' 'DarkGray'
-    Write-Host '    PLEASE NOTE: the dashboard fills up gradually' -ForegroundColor Yellow
+    Write-Host '    PLEASE NOTE: the dashboards fill up gradually' -ForegroundColor Yellow
     if ($ExportScopes -gt 0) {
-        Write-Paragraph (('Data can take some time to appear in the dashboard. How long depends on the amount of cost data and the ' +
+        Write-Paragraph (('Data can take some time to appear in the dashboards. How long depends on the amount of cost data and the ' +
                 'number of subscriptions: Cost Management first prepares the exports (about 15-30 minutes), then Microsoft ' +
                 'Fabric loads the data one month at a time for each subscription (about 2-3 minutes each). For this deployment ' +
                 '({0} {1}, {2} month(s) each) expect the first data within about 30-60 minutes; loading the full history takes ' +
@@ -510,6 +1062,13 @@ function Invoke-Arm {
             return [pscustomobject]@{ StatusCode = $status; Content = $content; Headers = $response.Headers }
         }
         if ($status -eq 404 -and $AllowNotFound) { return $null }
+        if ($status -eq 401 -and $null -eq $content -and $attempt -lt [Math]::Min($MaxAttempts, 4)) {
+            # Cost Management intermittently answers authorized calls with an empty 401; retry with a fresh token.
+            $script:TokenCache.Remove($Resource)
+            Write-Verbose "HTTP 401 without details for $Method $uri - retrying (attempt $attempt)."
+            Start-Sleep -Seconds (5 * $attempt)
+            continue
+        }
         if ($status -eq 409 -and $RetryOnConflict -and $attempt -lt $MaxAttempts) {
             Write-Verbose "HTTP 409 for $Method $uri (resource busy) - retrying in 30 seconds."
             Start-Sleep -Seconds 30
@@ -581,6 +1140,95 @@ function Test-CidrOverlap([string] $A, [string] $B) {
     $ra = & $toRange $A
     $rb = & $toRange $B
     return ($ra[0] -le $rb[1]) -and ($rb[0] -le $ra[1])
+}
+
+function ConvertTo-ToolkitVersion([string] $Value) {
+    # Toolkit versions look like 15, v15, 15.0 or 15.0-dev.
+    $match = [regex]::Match([string]$Value, '(\d+)(?:\.(\d+))?')
+    if (-not $match.Success) { return $null }
+    return [version]::new([int]$match.Groups[1].Value, $(if ($match.Groups[2].Success) { [int]$match.Groups[2].Value } else { 0 }))
+}
+
+function Get-ToolkitTemplateVersion([string] $Path) {
+    # Bicep stores loadTextContent('ftkver.txt') in "$fxv#N" variables; the toolkit version is the most frequent value.
+    $text = Get-Content -Path $Path -Raw
+    $versions = @([regex]::Matches($text, '"\$fxv#\d+"\s*:\s*"(\d+\.\d+(?:-[0-9A-Za-z.]+)?)"') | ForEach-Object { $_.Groups[1].Value })
+    if ($versions.Count -eq 0) { return '' }
+    return [string]@($versions | Group-Object | Sort-Object Count -Descending)[0].Name
+}
+
+function Get-FileSha256([string] $Path) { return (Get-FileHash -Path $Path -Algorithm SHA256).Hash.ToUpperInvariant() }
+
+function Save-ToolkitAsset($Asset, [string] $Target) {
+    # Downloads one release file (or extracts it from a release zip) and checks the pinned SHA-256 hashes.
+    $temp = Join-Path ([IO.Path]::GetTempPath()) ("ftk-{0}-{1}" -f [guid]::NewGuid().ToString('N').Substring(0, 8), $Asset.Asset)
+    try {
+        for ($attempt = 1; ; $attempt++) {
+            try {
+                Invoke-WebRequest -Uri "$script:ToolkitReleaseUrl/$($Asset.Asset)" -OutFile $temp -TimeoutSec 300 -UserAgent $script:ScriptName
+                break
+            }
+            catch {
+                if ($attempt -ge 3) { throw }
+                Start-Sleep -Seconds (10 * $attempt)
+            }
+        }
+        $file = $temp
+        if ($Asset.Entry) {
+            if ((Get-FileSha256 $temp) -ne $Asset.AssetSha256) { throw "$($Asset.Asset) does not match the SHA-256 hash of the FinOps toolkit $script:ToolkitVersion release." }
+            Add-Type -AssemblyName System.IO.Compression.FileSystem
+            $zip = [IO.Compression.ZipFile]::OpenRead($temp)
+            try {
+                $entry = $zip.GetEntry($Asset.Entry)
+                if (-not $entry) { throw "$($Asset.Asset) has no $($Asset.Entry)." }
+                $file = "$temp.extracted"
+                [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $file, $true)
+            }
+            finally { $zip.Dispose() }
+        }
+        if ((Get-FileSha256 $file) -ne $Asset.Sha256) { throw "$($Asset.Path) does not match the SHA-256 hash of the FinOps toolkit $script:ToolkitVersion release." }
+        New-Item -ItemType Directory -Force -Path (Split-Path $Target -Parent) | Out-Null
+        Move-Item -Path $file -Destination $Target -Force
+    }
+    finally { Remove-Item -Path $temp, "$temp.extracted" -Force -ErrorAction SilentlyContinue }
+}
+
+function Initialize-ToolkitAssets {
+    <# Makes sure the FinOps toolkit files this run needs exist: missing files are downloaded from the toolkit release
+       (hash-checked). Local files that differ from the release are used as they are and reported. #>
+    $targets = @{
+        'template.json'                                = $TemplateFile
+        'finops-hub-dashboard.json'                    = $DashboardFile
+        'fabric/finops-hub-fabric-setup-Ingestion.kql' = (Join-Path $FabricSetupScriptFolder 'finops-hub-fabric-setup-Ingestion.kql')
+        'fabric/finops-hub-fabric-setup-Hub.kql'       = (Join-Path $FabricSetupScriptFolder 'finops-hub-fabric-setup-Hub.kql')
+        'workbooks/azuredeploy.json'                   = $WorkbooksTemplateFile
+    }
+    $results = foreach ($asset in $script:ToolkitAssets) {
+        if (($asset.Path -eq 'finops-hub-dashboard.json' -and $SkipDashboard) -or ($asset.Path -eq 'workbooks/azuredeploy.json' -and $SkipWorkbooks)) { continue }
+        $target = $targets[$asset.Path]
+        $state = 'release'
+        if (-not (Test-Path $target)) {
+            Write-Info "Downloading $($asset.Path) from the FinOps toolkit $script:ToolkitVersion release..."
+            try { Save-ToolkitAsset -Asset $asset -Target $target }
+            catch { throw "Required file not found: $target, and it could not be downloaded from $script:ToolkitReleaseUrl ($($_.Exception.Message)). Copy the FinOps toolkit $script:ToolkitVersion release files to $ToolkitFolder (https://github.com/microsoft/finops-toolkit/releases/tag/v15)." }
+            $state = 'downloaded'
+        }
+        elseif ((Get-FileSha256 $target) -ne $asset.Sha256) { $state = 'local' }
+        [pscustomobject]@{ Path = $asset.Path; File = $target; State = $state }
+    }
+    return @($results)
+}
+
+function Get-LatestToolkitRelease {
+    # Best effort: anonymous GitHub API calls are rate limited, and the computer may not reach github.com.
+    try {
+        $release = Invoke-RestMethod -Uri 'https://api.github.com/repos/microsoft/finops-toolkit/releases/latest' -Headers @{ Accept = 'application/vnd.github+json' } -UserAgent $script:ScriptName -TimeoutSec 20
+        return [pscustomobject]@{ Tag = [string]$release.tag_name; Version = (ConvertTo-ToolkitVersion $release.tag_name); Url = [string]$release.html_url }
+    }
+    catch {
+        Write-Verbose "The latest FinOps toolkit release could not be read: $($_.Exception.Message)"
+        return $null
+    }
 }
 #endregion
 
@@ -770,6 +1418,171 @@ function Get-DeploymentFailures([string] $DeploymentPath, [int] $Depth = 0) {
             catch { $log = $null }
         }
         [pscustomobject]@{ Resource = "$type/$(Get-Value $target 'resourceName' '')"; Code = $code; Message = $message.Trim(); Log = $log }
+    }
+}
+
+function Invoke-TemplateValidation {
+    <# Preflight validation by Azure Resource Manager (template, parameters, Azure Policy deny effects) before any
+       resource is created. Returns Valid, Fatal (an error the real deployment would hit too) and the error text. #>
+    param([string] $Subscription, [string] $ResourceGroup, [string] $TemplateJson, [hashtable] $Parameters)
+    $parameterObject = [ordered]@{}
+    foreach ($key in $Parameters.Keys) { $parameterObject[$key] = @{ value = $Parameters[$key] } }
+    $body = '{"properties":{"mode":"Incremental","template":' + $TemplateJson + ',"parameters":' + ($parameterObject | ConvertTo-Json -Depth 50 -Compress) + '}}'
+    $name = '{0}-validate-{1}' -f $script:DeploymentPrefix, (Get-Date).ToUniversalTime().ToString('yyyyMMddHHmmss')
+    $response = Invoke-Arm -Method POST -Path "/subscriptions/$Subscription/resourcegroups/$ResourceGroup/providers/Microsoft.Resources/deployments/$name/validate?api-version=2024-03-01" -Body $body -OkStatus 200, 202, 400 -MaxAttempts 4
+    $deadline = (Get-Date).AddMinutes(15)
+    while ($response.StatusCode -eq 202) {
+        $location = [string](@($response.Headers['Location']) | Select-Object -First 1)
+        if (-not $location) { break }
+        if ((Get-Date) -gt $deadline) { throw 'The template validation did not finish within 15 minutes.' }
+        Start-Sleep -Seconds 10
+        $response = Invoke-Arm -Path $location -OkStatus 200, 202, 400
+    }
+    $errorObject = Get-Value $response.Content 'error'
+    if ($response.StatusCode -ne 400 -and -not $errorObject) { return [pscustomobject]@{ Valid = $true; Fatal = $false; Codes = @(); Message = '' } }
+    if (-not $errorObject) { $errorObject = $response.Content }
+    $details = @(Get-Value $errorObject 'details' @())
+    $codes = @([string](Get-Value $errorObject 'code' '')) + @($details | ForEach-Object { [string](Get-Value $_ 'code' '') }) | Where-Object { $_ }
+    $fatalCodes = @('RequestDisallowedByPolicy', 'InvalidTemplate', 'AuthorizationFailed', 'LinkedAuthorizationFailed', 'InvalidResourceLocation',
+        'LocationNotAvailableForResourceType', 'SkuNotAvailable', 'QuotaExceeded', 'MissingSubscriptionRegistration', 'NoRegisteredProviderFound', 'InvalidParameter')
+    $message = (@("$(Get-Value $errorObject 'code' ''): $(Get-Value $errorObject 'message' '')") + @($details | ForEach-Object { "$(Get-Value $_ 'code' ''): $(Get-Value $_ 'message' '')" })) -join ' | '
+    return [pscustomobject]@{ Valid = $false; Fatal = (@($codes | Where-Object { $_ -in $fatalCodes }).Count -gt 0); Codes = $codes; Message = $message }
+}
+
+function New-HubNetworkContent([string] $Name, [string] $RegionName, [string[]] $AddressPrefixes, $Subnets) {
+    return [ordered]@{
+        type       = 'Microsoft.Network/virtualNetworks'
+        name       = $Name
+        location   = $RegionName
+        properties = [ordered]@{ addressSpace = @{ addressPrefixes = @($AddressPrefixes) }; subnets = @($Subnets) }
+    }
+}
+
+function Invoke-PolicyRestrictionCheck([string] $Subscription, [string] $ResourceGroup, $Content) {
+    # Azure Policy evaluation of a resource before it exists (deny and audit effects, any assignment level).
+    $body = @{ resourceDetails = @{ resourceContent = $Content; apiVersion = '2023-11-01'; scope = "/subscriptions/$Subscription/resourceGroups/$ResourceGroup" }; includeAuditEffect = $true }
+    $result = (Invoke-Arm -Method POST -Path "/subscriptions/$Subscription/providers/Microsoft.PolicyInsights/checkPolicyRestrictions?api-version=2023-03-01" -Body $body -MaxAttempts 3).Content
+    foreach ($evaluation in @(Get-Value $result 'contentEvaluationResult.policyEvaluations' @() | Where-Object { (Get-Value $_ 'evaluationResult' '') -eq 'NonCompliant' })) {
+        $name = [string](Get-Value $evaluation 'evaluationDetails.reason' '')
+        if (-not $name) { $name = [string](Get-Value $evaluation 'policyInfo.policyAssignmentName' 'unnamed assignment') }
+        [pscustomobject]@{
+            Key        = ('{0}|{1}|{2}' -f (Get-Value $evaluation 'policyInfo.policyAssignmentId' ''), (Get-Value $evaluation 'policyInfo.policyDefinitionId' ''), (Get-Value $evaluation 'policyInfo.policyDefinitionReferenceId' '')).ToLowerInvariant()
+            Name       = $name
+            Effect     = [string](Get-Value $evaluation 'policyInfo.policyDefinitionEffect' (Get-Value $evaluation 'effectDetails.policyEffect' ''))
+            BuiltIn    = ([string](Get-Value $evaluation 'policyInfo.policyDefinitionName' '')) -eq $script:PrivateSubnetPolicyId
+            Assignment = [string](Get-Value $evaluation 'policyInfo.policyAssignmentId' '')
+        }
+    }
+}
+
+function Get-NetworkModePolicy([string] $Subscription, [string] $ResourceGroup, [string] $RegionName, [string] $AddressPrefix) {
+    <# Asks Azure Policy whether the hub network may keep default outbound access (VNet mode) in the hub resource group.
+       The same network is evaluated with default outbound access on and off: only policies that object to the first
+       and not to the second are about outbound access (the built-in 'Subnets should be private' or custom ones). #>
+    $subnet = { param([bool] $Open) @{ name = 'script-subnet'; properties = [ordered]@{ addressPrefix = $AddressPrefix; defaultOutboundAccess = $Open } } }
+    try {
+        $open = @(Invoke-PolicyRestrictionCheck -Subscription $Subscription -ResourceGroup $ResourceGroup -Content (New-HubNetworkContent 'finops-hub-network-check' $RegionName @($AddressPrefix) @(& $subnet $true)))
+        $closedKeys = @(Invoke-PolicyRestrictionCheck -Subscription $Subscription -ResourceGroup $ResourceGroup -Content (New-HubNetworkContent 'finops-hub-network-check' $RegionName @($AddressPrefix) @(& $subnet $false)) | ForEach-Object Key)
+    }
+    catch { return [pscustomobject]@{ Checked = $false; Deny = @(); Audit = @(); Keys = @(); Error = $_.Exception.Message } }
+    $entries = @($open | Where-Object { $_.BuiltIn -or $_.Key -notin $closedKeys })
+    return [pscustomobject]@{
+        Checked = $true
+        Deny    = @($entries | Where-Object { $_.Effect -ieq 'Deny' })
+        Audit   = @($entries | Where-Object { $_.Effect -ine 'Deny' })
+        Keys    = @($entries | ForEach-Object Key)
+        Error   = ''
+    }
+}
+
+function Test-HubNetworkPolicy([string] $Subscription, [string] $ResourceGroup, $Policy) {
+    # Evaluates the deployed hub network against the policies that restrict default outbound access; returns the violations.
+    $network = @(Get-ArmList "/subscriptions/$Subscription/resourceGroups/$ResourceGroup/providers/Microsoft.Network/virtualNetworks?api-version=2024-05-01" | Where-Object { (Get-Value $_ 'tags.ftk-tool' '') -eq 'FinOps hubs' }) | Select-Object -First 1
+    if (-not $network -or @($Policy.Keys).Count -eq 0) { return @() }
+    $subnets = @(foreach ($item in @(Get-Value $network 'properties.subnets' @())) {
+            $properties = [ordered]@{ addressPrefix = [string](Get-Value $item 'properties.addressPrefix' '') }
+            $outbound = Get-Value $item 'properties.defaultOutboundAccess'
+            if ($null -ne $outbound) { $properties['defaultOutboundAccess'] = [bool]$outbound }
+            @{ name = [string]$item.name; properties = $properties }
+        })
+    $content = New-HubNetworkContent ([string]$network.name) ([string]$network.location) @(Get-Value $network 'properties.addressSpace.addressPrefixes' @()) $subnets
+    return @(Invoke-PolicyRestrictionCheck -Subscription $Subscription -ResourceGroup $ResourceGroup -Content $content | Where-Object { $_.Key -in @($Policy.Keys) })
+}
+
+function Get-NatGatewayPrice([string] $RegionName) {
+    # Pay-as-you-go list prices of the NAT Gateway (a global meter) and its Standard static public IP (best effort).
+    try {
+        $retail = 'https://prices.azure.com/api/retail/prices?$filter='
+        $nat = @((Invoke-RestMethod -Uri ($retail + [uri]::EscapeDataString("serviceName eq 'NAT Gateway' and priceType eq 'Consumption' and armRegionName eq 'Global' and skuName eq 'Standard'")) -TimeoutSec 20).Items)
+        $ip = @((Invoke-RestMethod -Uri ($retail + [uri]::EscapeDataString("serviceName eq 'Virtual Network' and priceType eq 'Consumption' and armRegionName eq '$RegionName' and meterName eq 'Standard IPv4 Static Public IP'")) -TimeoutSec 20).Items) | Select-Object -First 1
+        $hourly = @($nat | Where-Object { $_.unitOfMeasure -eq '1 Hour' }) | Select-Object -First 1
+        $perGb = @($nat | Where-Object { $_.unitOfMeasure -eq '1 GB' }) | Select-Object -First 1
+        if (-not $hourly) { return $null }
+        $ipHourly = if ($ip) { [double]$ip.retailPrice } else { 0 }
+        return [pscustomobject]@{ PerHour = [double]$hourly.retailPrice + $ipHourly; PerGb = $(if ($perGb) { [double]$perGb.retailPrice } else { 0 }); Currency = [string]$hourly.currencyCode }
+    }
+    catch {
+        Write-Verbose "NAT Gateway prices could not be read: $($_.Exception.Message)"
+        return $null
+    }
+}
+
+function Format-NatGatewayCost($Price) {
+    if (-not $Price) { return 'NAT Gateway and public IP charges apply (see Azure pricing)' }
+    return '~{0:N3} {1}/hour (~{2:N0} {1}/month) plus {3:N3} {1} per GB processed' -f $Price.PerHour, $Price.Currency, ($Price.PerHour * 730), $Price.PerGb
+}
+
+function Get-HubNetworkState([string] $Subscription, [string] $ResourceGroup) {
+    <# The hub's own (toolkit-managed) network: Private mode routes the script and Data Explorer subnets through a NAT
+       Gateway with default outbound access disabled, VNet mode keeps default outbound access, Public has no network. #>
+    $base = "/subscriptions/$Subscription/resourceGroups/$ResourceGroup/providers/Microsoft.Network"
+    $network = @(Get-ArmList "$base/virtualNetworks?api-version=2024-05-01" | Where-Object { (Get-Value $_ 'tags.ftk-tool' '') -eq 'FinOps hubs' }) | Select-Object -First 1
+    $natGateways = @(Get-ArmList "$base/natGateways?api-version=2024-05-01" | Where-Object { (Get-Value $_ 'tags.ftk-tool' '') -eq 'FinOps hubs' })
+    $subnets = @(foreach ($subnet in @(Get-Value $network 'properties.subnets' @())) {
+            [pscustomobject]@{
+                Name                  = [string]$subnet.name
+                DefaultOutboundAccess = Get-Value $subnet 'properties.defaultOutboundAccess'
+                NatGateway            = [string](Get-Value $subnet 'properties.natGateway.id' '')
+            }
+        })
+    $mode = if (-not $network) { 'Public' } elseif (@($subnets | Where-Object NatGateway).Count -gt 0) { 'Private' } else { 'VNet' }
+    return [pscustomobject]@{
+        Mode           = $mode
+        VirtualNetwork = [string](Get-Value $network 'name' '')
+        Subnets        = $subnets
+        NatGateways    = @($natGateways | ForEach-Object { [pscustomobject]@{ Id = [string]$_.id; Name = [string]$_.name; Subnets = @(Get-Value $_ 'properties.subnets' @()).Count; PublicIps = @(Get-Value $_ 'properties.publicIpAddresses' @() | ForEach-Object { [string]$_.id }) } })
+    }
+}
+
+function Remove-UnusedNatGateway([string] $Subscription, [string] $ResourceGroup) {
+    # After a switch from Private to VNet mode the template detaches the NAT Gateway but leaves it (and its public IP) billed.
+    $state = Get-HubNetworkState -Subscription $Subscription -ResourceGroup $ResourceGroup
+    $removed = foreach ($natGateway in @($state.NatGateways | Where-Object { $_.Subnets -eq 0 })) {
+        Wait-ArmAsyncOperation (Invoke-Arm -Method DELETE -Path "$($natGateway.Id)?api-version=2024-05-01" -OkStatus 200, 202, 204 -AllowNotFound -RetryOnConflict)
+        foreach ($ipId in $natGateway.PublicIps) { Wait-ArmAsyncOperation (Invoke-Arm -Method DELETE -Path "$($ipId)?api-version=2024-05-01" -OkStatus 200, 202, 204 -AllowNotFound -RetryOnConflict) }
+        $natGateway.Name
+    }
+    return @($removed)
+}
+
+function Get-ExistingHub([string] $Subscription, [string] $ResourceGroup) {
+    <# The FinOps hub already in the resource group (deployed by version 3, version 4 or the toolkit itself): toolkit
+       version, storage account, Data Factory and network mode, or $null when there is none. #>
+    if (-not (Invoke-Arm -Path "/subscriptions/$Subscription/resourcegroups/$ResourceGroup`?api-version=2021-04-01" -AllowNotFound)) { return $null }
+    $resources = @(Get-ArmList "/subscriptions/$Subscription/resourceGroups/$ResourceGroup/resources?api-version=2021-04-01" | Where-Object { (Get-Value $_ 'tags.ftk-tool' '') -eq 'FinOps hubs' })
+    $factory = @($resources | Where-Object { $_.type -eq 'Microsoft.DataFactory/factories' }) | Select-Object -First 1
+    if (-not $factory) { return $null }
+    $versions = @($resources | ForEach-Object { [string](Get-Value $_ 'tags.ftk-version' '') } | Where-Object { $_ })
+    $version = if ($versions.Count) { [string]@($versions | Group-Object | Sort-Object Count -Descending)[0].Name } else { '' }
+    $storage = @($resources | Where-Object { $_.type -eq 'Microsoft.Storage/storageAccounts' -and (Get-Value $_ 'kind' '') -eq 'BlockBlobStorage' }) | Select-Object -First 1
+    if (-not $storage) { $storage = @($resources | Where-Object { $_.type -eq 'Microsoft.Storage/storageAccounts' }) | Select-Object -First 1 }
+    $network = Get-HubNetworkState -Subscription $Subscription -ResourceGroup $ResourceGroup
+    return [pscustomobject]@{
+        Version         = $version
+        DataFactoryName = [string]$factory.name
+        StorageName     = [string](Get-Value $storage 'name' '')
+        NetworkMode     = $network.Mode
+        Network         = $network
     }
 }
 #endregion
@@ -1024,13 +1837,19 @@ function Find-FabricWorkspace([string] $Name) {
 }
 
 function Set-FabricWorkspace([string] $Name, [string] $CapacityGuid) {
+    $description = "Private FinOps workspace - $script:UtilityName, $script:UtilityBuild (managed by $script:ScriptName)"
     $workspace = Find-FabricWorkspace $Name
     if (-not $workspace) {
-        $workspace = Invoke-Fabric -Method POST -Path '/workspaces' -Body @{ displayName = $Name; capacityId = $CapacityGuid; description = 'FinOps hub (FinOps toolkit) data store - managed by Deploy-FinOpsHub-V3-Fabric.ps1' }
+        $workspace = Invoke-Fabric -Method POST -Path '/workspaces' -Body @{ displayName = $Name; capacityId = $CapacityGuid; description = $description }
         if (-not (Get-Value $workspace 'id')) { $workspace = Find-FabricWorkspace $Name }
         Write-Ok "Created Fabric workspace '$Name'"
     }
     else {
+        # Workspaces created by earlier versions of this script get the current description.
+        $current = [string](Get-Value $workspace 'description' '')
+        if ($current -ne $description -and $current -match 'managed by Deploy-FinOpsHub') {
+            Invoke-Fabric -Method PATCH -Path "/workspaces/$($workspace.id)" -Body @{ description = $description } | Out-Null
+        }
         $assigned = [string](Get-Value $workspace 'capacityId' '')
         if (-not $assigned) {
             Invoke-Fabric -Method POST -Path "/workspaces/$($workspace.id)/assignToCapacity" -Body @{ capacityId = $CapacityGuid } | Out-Null
@@ -1246,6 +2065,87 @@ function Get-FabricIngestionHealth([string] $QueryUri, [DateTime] $SinceUtc) {
     }
 }
 
+function Get-HubSettings([string] $QueryUri) {
+    # Latest settings the hub initialization pipeline loaded (version and retention from settings.json), or $null.
+    try { $row = @(Invoke-KustoCommand -ClusterUri $QueryUri -Database 'Ingestion' -Command 'HubSettings | project version, retention = tostring(retention)' -Query -MaxAttempts 2) | Select-Object -First 1 }
+    catch {
+        Write-Verbose "HubSettings could not be read: $($_.Exception.Message)"
+        return $null
+    }
+    if (-not $row) { return $null }
+    $retention = $null
+    $retentionText = [string](Get-Value $row 'retention' '')
+    if ($retentionText) { try { $retention = $retentionText | ConvertFrom-Json } catch { $retention = $null } }
+    return [pscustomobject]@{
+        Version          = [string](Get-Value $row 'version' '')
+        RawDays          = Get-Value $retention 'raw.days'
+        FinalMonths      = Get-Value $retention 'final.months'
+        IngestionMonths  = Get-Value $retention 'ingestion.months'
+        MsexportsDays    = Get-Value $retention 'msexports.days'
+    }
+}
+
+function Get-FabricRawRetention([string] $QueryUri) {
+    # Raw-table retention (days) the setup script applied last time, or $null when the table does not exist yet.
+    try {
+        $policy = @(Invoke-KustoCommand -ClusterUri $QueryUri -Database 'Ingestion' -Command '.show table Costs_raw policy retention' -MaxAttempts 2) | Select-Object -First 1
+        $json = [string](Get-Value $policy 'Policy' '')
+        if (-not $json -or $json -eq 'null') { return $null }
+        $period = [string](Get-Value ($json | ConvertFrom-Json) 'SoftDeletePeriod' '')
+        if (-not $period) { return $null }
+        return [int][Math]::Round([TimeSpan]::Parse($period, [Globalization.CultureInfo]::InvariantCulture).TotalDays)
+    }
+    catch {
+        Write-Verbose "The Costs_raw retention policy could not be read: $($_.Exception.Message)"
+        return $null
+    }
+}
+
+function ConvertTo-UtcDateTime($Value) {
+    # JSON values arrive as DateTime (kind Utc); a string round trip would lose the kind and shift them by the local offset.
+    if ($null -eq $Value -or [string]$Value -eq '') { return $null }
+    if ($Value -is [DateTimeOffset]) { return $Value.UtcDateTime }
+    if ($Value -is [DateTime]) { return $(if ($Value.Kind -eq [DateTimeKind]::Unspecified) { [DateTime]::SpecifyKind($Value, [DateTimeKind]::Utc) } else { $Value.ToUniversalTime() }) }
+    return [DateTime]::Parse([string]$Value, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::AdjustToUniversal -bor [Globalization.DateTimeStyles]::AssumeUniversal)
+}
+
+function Get-HubDataFreshness([string] $QueryUri) {
+    try {
+        $row = @(Invoke-KustoCommand -ClusterUri $QueryUri -Database 'Hub' -Command 'Costs() | summarize Rows = count(), Months = dcount(startofmonth(ChargePeriodStart)), LastCharge = max(ChargePeriodStart), LastLoad = max(x_IngestionTime)' -Query -MaxAttempts 2) | Select-Object -First 1
+        $last = ConvertTo-UtcDateTime (Get-Value $row 'LastCharge' $null)
+        return [pscustomobject]@{
+            Rows       = [long](Get-Value $row 'Rows' 0)
+            Months     = [int](Get-Value $row 'Months' 0)
+            LastCharge = $(if ($last) { $last.ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture) } else { '' })
+            LastLoad   = ConvertTo-UtcDateTime (Get-Value $row 'LastLoad' $null)
+        }
+    }
+    catch {
+        Write-Verbose "Data freshness could not be read: $($_.Exception.Message)"
+        return $null
+    }
+}
+
+function Get-HubLoadsInProgress([string] $FactoryId) {
+    # Cost data loads (export ingestion pipelines) that are queued or running; the initial history loads one month at a time.
+    try {
+        $query = @{ lastUpdatedAfter = [DateTime]::UtcNow.AddHours(-12).ToString('o'); lastUpdatedBefore = [DateTime]::UtcNow.AddMinutes(5).ToString('o') }
+        return @(Get-Value (Invoke-Arm -Method POST -Path "$FactoryId/queryPipelineRuns?api-version=2018-06-01" -Body $query).Content 'value' @() |
+                Where-Object { (Get-Value $_ 'status' '') -in 'InProgress', 'Queued' -and ([string](Get-Value $_ 'pipelineName' '')) -match '(msexports|ingestion)_(ExecuteETL|ETL_\w+)$' }).Count
+    }
+    catch {
+        Write-Verbose "Data Factory runs could not be read: $($_.Exception.Message)"
+        return 0
+    }
+}
+
+function Get-EventhouseQueryUri([string] $WorkspaceId, [string] $Name) {
+    # Query URI of an existing eventhouse (re-runs and upgrades), or '' when it does not exist yet.
+    $eventhouse = @(Get-FabricList "/workspaces/$WorkspaceId/eventhouses" | Where-Object { (Get-Value $_ 'displayName' '') -ieq $Name }) | Select-Object -First 1
+    if (-not $eventhouse) { return '' }
+    return ([string](Get-Value (Invoke-Fabric -Path "/workspaces/$WorkspaceId/eventhouses/$($eventhouse.id)") 'properties.queryServiceUri' '')).TrimEnd('/')
+}
+
 function Restart-FailedHubIngestion([string] $FactoryId, [int] $Days = 7) {
     # Re-queues every folder whose most recent ingestion run failed or was cancelled (for example, before storage access worked).
     $pipeline = @(Get-ArmList "$FactoryId/pipelines?api-version=2018-06-01" | Where-Object { ([string]$_.name) -like '*ingestion_ExecuteETL' }) | Select-Object -First 1
@@ -1274,10 +2174,26 @@ function Restart-FailedHubIngestion([string] $FactoryId, [int] $Days = 7) {
     return @($restarted)
 }
 
-function Invoke-HubPipeline([string] $FactoryId, [string] $NameSuffix, [int] $TimeoutMinutes = 20) {
+function Get-LatestHubPipelineRun([string] $FactoryId, [string] $NameSuffix, [int] $Hours = 24) {
+    # Most recent run of a hub pipeline in the last hours (RunId, Status, Start in UTC), or $null.
+    $pipeline = @(Get-ArmList "$FactoryId/pipelines?api-version=2018-06-01" | Where-Object { ([string]$_.name) -like "*$NameSuffix" }) | Select-Object -First 1
+    if (-not $pipeline) { return $null }
+    $query = @{
+        lastUpdatedAfter  = [DateTime]::UtcNow.AddHours(-$Hours).ToString('o')
+        lastUpdatedBefore = [DateTime]::UtcNow.AddMinutes(5).ToString('o')
+        filters           = @(@{ operand = 'PipelineName'; operator = 'Equals'; values = @([string]$pipeline.name) })
+    }
+    $latest = @(Get-Value (Invoke-Arm -Method POST -Path "$FactoryId/queryPipelineRuns?api-version=2018-06-01" -Body $query).Content 'value' @() |
+            Sort-Object { ConvertTo-UtcDateTime (Get-Value $_ 'runStart' ([DateTime]::MinValue)) } -Descending) | Select-Object -First 1
+    if (-not $latest) { return $null }
+    return [pscustomobject]@{ Pipeline = [string]$pipeline.name; RunId = [string](Get-Value $latest 'runId' ''); Status = [string](Get-Value $latest 'status' ''); Start = (ConvertTo-UtcDateTime (Get-Value $latest 'runStart' $null)); Error = '' }
+}
+
+function Invoke-HubPipeline([string] $FactoryId, [string] $NameSuffix, [int] $TimeoutMinutes = 20, [string] $Description = 'initialization', [switch] $NoWait) {
     <# The template starts the initialization pipeline at the end of its deployment, before Data Factory can use the Fabric
        databases; that run retries (up to 2 hours) until it has access. The pipeline allows one run at a time, so a run in
-       progress is awaited instead of queueing another; a new run is started when none is active or the awaited run failed. #>
+       progress is awaited instead of queueing another; a new run is started when none is active or the awaited run failed.
+       -NoWait starts the run (or picks up the one in progress) and returns without waiting for it to finish. #>
     $pipeline = @(Get-ArmList "$FactoryId/pipelines?api-version=2018-06-01" | Where-Object { ([string]$_.name) -like "*$NameSuffix" }) | Select-Object -First 1
     if (-not $pipeline) { return [pscustomobject]@{ Pipeline = "*$NameSuffix"; RunId = ''; Status = 'NotFound'; Error = 'Pipeline not found in the Data Factory.' } }
     $query = @{
@@ -1292,9 +2208,11 @@ function Invoke-HubPipeline([string] $FactoryId, [string] $NameSuffix, [int] $Ti
     foreach ($attempt in $attempts) {
         if ($attempt -eq 'existing') {
             $runId = [string]$active[0].runId
-            Write-Info "Waiting for the initialization run the template started ($runId); it continues as soon as Data Factory can use the databases..."
+            if ($NoWait) { return [pscustomobject]@{ Pipeline = [string]$pipeline.name; RunId = $runId; Status = [string](Get-Value $active[0] 'status' 'InProgress'); Error = '' } }
+            Write-Info "Waiting for the $Description run already in progress ($runId)..."
         }
         else { $runId = [string](Get-Value (Invoke-Arm -Method POST -Path "$FactoryId/pipelines/$($pipeline.name)/createRun?api-version=2018-06-01" -Body @{}).Content 'runId' '') }
+        if ($NoWait) { return [pscustomobject]@{ Pipeline = [string]$pipeline.name; RunId = $runId; Status = 'Queued'; Error = '' } }
         $started = [DateTime]::UtcNow
         $deadline = $started.AddMinutes($TimeoutMinutes)
         do {
@@ -1318,10 +2236,75 @@ function Invoke-HubPipeline([string] $FactoryId, [string] $NameSuffix, [int] $Ti
     }
     return $result
 }
+#endregion
 
-function Import-FabricDashboard([string] $WorkspaceId, [string] $QueryUri, [string] $HubDatabaseId, [string] $Title) {
-    # Same result as the documented "Replace with file" + "Data sources > Eventhouse / KQL database > Hub".
-    $document = [System.Text.Json.Nodes.JsonNode]::Parse((Get-Content -Path $DashboardFile -Raw))
+#region Dashboards
+function Repair-ToolkitDashboard([System.Text.Json.Nodes.JsonNode] $Document) {
+    <# Repairs FinOps toolkit 15 dashboard queries that fail on hubs without data (or without commitment discounts or
+       FinOps hub cost tags): the Currency parameter returns no value on an empty hub, so every tile shows "An error
+       occurred", the tables that pivot by month sort by (or compute percentages of) a Total column that only
+       exists when the pivoted data has rows, and the cost forecast builds its series from the first to the last day
+       with cost, which are null while the hub has no cost in the forecast window (make-series rejects null bounds).
+       Changes the document in place; returns the names of the repaired queries. #>
+    $names = @{}
+    foreach ($tile in $Document['tiles'].AsArray()) {
+        $reference = $tile['queryRef']
+        if ($reference -and $reference['queryId']) { $names[[string]$reference['queryId']] = "tile '$([string]$tile['title'])'" }
+    }
+    $currencyQueries = @{}
+    foreach ($parameter in $Document['parameters'].AsArray()) {
+        # Assigned directly: PowerShell would enumerate a JsonObject written to the output of an if block.
+        $source = $parameter['dataSource']
+        if (-not $source) { continue }
+        $reference = $source['queryRef']
+        if (-not $reference -or -not $reference['queryId']) { continue }
+        $names[[string]$reference['queryId']] = "parameter '$([string]$parameter['displayName'])'"
+        if ([string]$parameter['variableName'] -eq 'selectedBillingCurrency') { $currencyQueries[[string]$reference['queryId']] = $true }
+    }
+    $repaired = foreach ($query in $Document['queries'].AsArray()) {
+        $id = [string]$query['id']
+        $text = [string]$query['text']
+        $new = $text
+        if ($currencyQueries.ContainsKey($id)) {
+            # Offer the "All" choice also when there is no currency yet, so the parameter always has a value.
+            $new = [regex]::Replace($new, "(Label\s*=\s*)('[^'\r\n]*')(\s*,\s*_Order\s*=\s*0\s*\|\s*where\s+currencyCount\s*)>\s*1\b", '${1}iff(currencyCount == 0, ''All (no data yet)'', ${2})${3}!= 1')
+        }
+        if ($new -match 'evaluate\s+pivot\s*\(') {
+            $new = [regex]::Replace($new, "(?<![\w'.])Total(?=\s+desc\b|\s*\*\s*1000\b)", "column_ifexists('Total', 0.0)")
+        }
+        if ($new -match '\bmake-series\b') {
+            $new = [regex]::Replace($new, '(\bmake-series\b[^|]*?\bfrom\s+)([A-Za-z_]\w*)(\s+to\s+)([A-Za-z_]\w*)\b(?!\s*\()', '${1}coalesce(${2}, startofday(now()))${3}coalesce(${4}, startofday(now()))')
+        }
+        if ($new -ne $text) {
+            $query['text'] = [System.Text.Json.Nodes.JsonValue]::Create($new)
+            if ($names.ContainsKey($id)) { $names[$id] } else { "query $id" }
+        }
+    }
+    return @($repaired)
+}
+
+function Get-DashboardDefinition([string] $Path, [switch] $Repair) {
+    # The JSON document is wrapped because PowerShell would enumerate a returned JsonObject.
+    $document = [System.Text.Json.Nodes.JsonNode]::Parse((Get-Content -Path $Path -Raw))
+    $repairs = @(if ($Repair) { Repair-ToolkitDashboard $document })
+    return [pscustomobject]@{ Document = $document; Repairs = $repairs }
+}
+
+function Import-FabricDashboard {
+    <# Imports a real-time dashboard definition into the Fabric workspace (or updates the dashboard with the same title),
+       connected to the Hub database. Same result as the documented "Replace with file" + "Data sources > Eventhouse /
+       KQL database > Hub". -Repair applies Repair-ToolkitDashboard first. #>
+    param(
+        [Parameter(Mandatory)][string] $WorkspaceId,
+        [Parameter(Mandatory)][string] $QueryUri,
+        [Parameter(Mandatory)][string] $HubDatabaseId,
+        [Parameter(Mandatory)][string] $Title,
+        [Parameter(Mandatory)][string] $Path,
+        [string] $Description = '',
+        [switch] $Repair
+    )
+    $dashboardDefinition = Get-DashboardDefinition -Path $Path -Repair:$Repair
+    $document = $dashboardDefinition.Document
     foreach ($key in @('$schema', 'id', 'eTag')) { $null = $document.AsObject().Remove($key) }
     $document['title'] = [System.Text.Json.Nodes.JsonValue]::Create($Title)
     $sources = 0
@@ -1334,7 +2317,7 @@ function Import-FabricDashboard([string] $WorkspaceId, [string] $QueryUri, [stri
         $dataSource['workspace'] = [System.Text.Json.Nodes.JsonValue]::Create($WorkspaceId)
         $sources++
     }
-    if ($sources -eq 0) { throw "No Kusto data source found in $DashboardFile." }
+    if ($sources -eq 0) { throw "No Kusto data source found in $Path." }
     $payload = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($document.ToJsonString()))
     $definition = @{ parts = @(@{ path = 'RealTimeDashboard.json'; payload = $payload; payloadType = 'InlineBase64' }) }
     $find = { @(Get-FabricList "/workspaces/$WorkspaceId/kqlDashboards" | Where-Object { (Get-Value $_ 'displayName' '') -ieq $Title }) | Select-Object -First 1 }
@@ -1345,22 +2328,203 @@ function Import-FabricDashboard([string] $WorkspaceId, [string] $QueryUri, [stri
         Write-Ok "Updated the existing Fabric real-time dashboard '$Title'"
     }
     else {
-        $created = Invoke-Fabric -Method POST -Path "/workspaces/$WorkspaceId/kqlDashboards" -Body @{ displayName = $Title; description = 'FinOps hub dashboard (FinOps toolkit)'; definition = $definition }
+        $created = Invoke-Fabric -Method POST -Path "/workspaces/$WorkspaceId/kqlDashboards" -Body @{ displayName = $Title; description = $Description; definition = $definition }
         $dashboardId = [string](Get-Value $created 'id' '')
         if (-not $dashboardId) { $dashboardId = [string](Get-Value (& $find) 'id' '') }
         Write-Ok "Imported the Fabric real-time dashboard '$Title'"
     }
-    # Read the definition back to confirm Fabric kept the tiles and the Hub database connection.
+    # Read the definition back to confirm Fabric kept the pages, tiles and the Hub database connection.
     $tiles = 0
+    $pages = 0
     $connected = $false
     $saved = Invoke-Fabric -Method POST -Path "/workspaces/$WorkspaceId/kqlDashboards/$dashboardId/getDefinition"
     $part = @(Get-Value $saved 'definition.parts' @() | Where-Object { (Get-Value $_ 'path' '') -eq 'RealTimeDashboard.json' }) | Select-Object -First 1
     if ($part) {
         $content = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String([string]$part.payload)) | ConvertFrom-Json -Depth 100
         $tiles = @(Get-Value $content 'tiles' @()).Count
+        $pages = @(Get-Value $content 'pages' @()).Count
         $connected = @(Get-Value $content 'dataSources' @() | Where-Object { (Get-Value $_ 'database' '') -eq $HubDatabaseId }).Count -gt 0
     }
-    return [pscustomobject]@{ Id = $dashboardId; Title = $Title; Tiles = $tiles; Connected = $connected; Url = "https://app.fabric.microsoft.com/groups/$WorkspaceId/kustodashboards/$dashboardId`?experience=fabric-developer" }
+    return [pscustomobject]@{
+        Id        = $dashboardId
+        Title     = $Title
+        Pages     = $pages
+        Tiles     = $tiles
+        Connected = $connected
+        Repairs   = $dashboardDefinition.Repairs
+        Url       = "https://app.fabric.microsoft.com/groups/$WorkspaceId/kustodashboards/$dashboardId`?experience=fabric-developer"
+    }
+}
+
+function ConvertTo-DashboardParameterLiteral($Parameter, $Value) {
+    # Kusto literal of a dashboard parameter value, as the dashboard declares it in front of the queries that use it.
+    $kind = [string](Get-Value $Parameter 'kind' 'string')
+    $format = {
+        param($Item)
+        if ($null -eq $Item) { return $(if ($kind -eq 'string') { "''" } elseif ($kind -eq 'duration') { 'timespan(null)' } else { "$kind(null)" }) }
+        switch ($kind) {
+            'string' { return "'" + ([string]$Item).Replace('\', '\\').Replace("'", "\'").Replace("`r", '\r').Replace("`n", '\n') + "'" }
+            'bool' { return ([string]$Item).ToLowerInvariant() }
+            'datetime' { return "datetime($Item)" }
+            'duration' { return "timespan($Item)" }
+            { $_ -in @('real', 'decimal', 'int', 'long') } { return "$kind(" + [string]::Format([Globalization.CultureInfo]::InvariantCulture, '{0}', $Item) + ')' }
+            default { return [string]::Format([Globalization.CultureInfo]::InvariantCulture, '{0}', $Item) }
+        }
+    }
+    if ((Get-Value $Parameter 'selectionType' '') -eq 'array') {
+        # "All" is sent as null when allIsNull is set, otherwise as every value of the drop-down.
+        if ($null -eq $Value) { return 'dynamic(null)' }
+        return 'dynamic(' + (ConvertTo-Json -InputObject @($Value) -Compress -Depth 5) + ')'
+    }
+    return & $format $Value
+}
+
+function Test-FabricDashboardQueries {
+    <# Runs every tile and parameter query of a dashboard definition against the Hub database the way the Fabric
+       real-time dashboard does when it opens: parameters take their default values (query-based defaults run their own
+       query first) and base queries are declared in front of the queries that use them. Read-only. A tile whose query
+       fails shows "An error occurred" in the dashboard; a tile whose query returns no rows shows "No results". #>
+    param(
+        [Parameter(Mandatory)][string] $Path,
+        [Parameter(Mandatory)][string] $QueryUri,
+        [string] $Database = 'Hub',
+        [switch] $Repair,
+        [hashtable] $ParameterValues = @{},
+        [string] $Prelude = ''
+    )
+    $started = Get-Date
+    $definition = (Get-DashboardDefinition -Path $Path -Repair:$Repair).Document.ToJsonString() | ConvertFrom-Json -Depth 100
+    $queries = @{}
+    foreach ($query in @(Get-Value $definition 'queries' @())) { $queries[[string]$query.id] = $query }
+    $bases = @{}
+    foreach ($base in @(Get-Value $definition 'baseQueries' @())) { $bases[[string]$base.variableName] = [string]$base.queryId }
+    $pages = @{}
+    foreach ($page in @(Get-Value $definition 'pages' @())) { $pages[[string]$page.id] = [string]$page.name }
+    $parameters = @(Get-Value $definition 'parameters' @())
+    # Variable names in the order the dashboard declares them; a time range parameter declares a start and an end.
+    $variables = [System.Collections.Generic.List[object]]::new()
+    foreach ($parameter in $parameters) {
+        $label = [string](Get-Value $parameter 'displayName' '')
+        if ((Get-Value $parameter 'kind' '') -eq 'duration') {
+            foreach ($name in @((Get-Value $parameter 'beginVariableName' '_startTime'), (Get-Value $parameter 'endVariableName' '_endTime'))) { $variables.Add([pscustomobject]@{ Name = [string]$name; Label = $label }) }
+        }
+        else { $variables.Add([pscustomobject]@{ Name = [string](Get-Value $parameter 'variableName' ''); Label = $label }) }
+    }
+    $values = [ordered]@{}
+    $missing = @{}
+    $run = { param([string] $Text) @(Invoke-KustoCommand -ClusterUri $QueryUri -Database $Database -Command $Text -Query -MaxAttempts 2 -TimeoutSec 180) }
+    $compose = {
+        param([string] $QueryId)
+        $text = [string]$queries[$QueryId].text
+        if ($text.TrimStart().StartsWith('.')) { return $text }
+        $order = [System.Collections.Generic.List[string]]::new()
+        $visit = {
+            param([string] $Name)
+            if ($order.Contains($Name) -or -not $bases.ContainsKey($Name)) { return }
+            foreach ($dependency in @(Get-Value $queries[$bases[$Name]] 'usedVariables' @())) { & $visit ([string]$dependency) }
+            $order.Add($Name)
+        }
+        foreach ($variable in @(Get-Value $queries[$QueryId] 'usedVariables' @())) { & $visit ([string]$variable) }
+        $body = (@(foreach ($name in $order) { "let $name = view () {`n$([string]$queries[$bases[$name]].text)`n};" }) + $text) -join "`n"
+        $declarations = foreach ($variable in $variables) {
+            $name = $variable.Name
+            if (-not $name -or $body -cnotmatch "(?<!\w)$([regex]::Escape($name))(?!\w)") { continue }
+            if ($missing.ContainsKey($name)) { throw "the '$($variable.Label)' parameter has no value ($($missing[$name]))" }
+            if ($values.Contains($name)) { "let $name = $($values[$name]);" }
+        }
+        return (@($Prelude) + @($declarations) + $body | Where-Object { $_ }) -join "`n"
+    }
+    foreach ($parameter in $parameters) {
+        $default = Get-Value $parameter 'defaultValue'
+        if ((Get-Value $parameter 'kind' '') -eq 'duration') {
+            # Default time range: "last N units" (dynamic) or fixed start and end (milliseconds since 1970).
+            $begin = [string](Get-Value $parameter 'beginVariableName' '_startTime')
+            $end = [string](Get-Value $parameter 'endVariableName' '_endTime')
+            if ((Get-Value $default 'kind' '') -eq 'fixed') {
+                $values[$begin] = "unixtime_milliseconds_todatetime($([long](Get-Value $default 'start' 0)))"
+                $values[$end] = "unixtime_milliseconds_todatetime($([long](Get-Value $default 'end' 0)))"
+            }
+            else {
+                $unit = ([string](Get-Value $default 'unit' 'days')).TrimEnd('s')
+                $values[$begin] = "datetime_add('$unit', -$([int](Get-Value $default 'count' 1)), now())"
+                $values[$end] = 'now()'
+            }
+            foreach ($name in @($begin, $end)) { if ($ParameterValues.ContainsKey($name)) { $values[$name] = [string]$ParameterValues[$name] } }
+            continue
+        }
+        $name = [string](Get-Value $parameter 'variableName' '')
+        if ($ParameterValues.ContainsKey($name)) {
+            $values[$name] = ConvertTo-DashboardParameterLiteral $parameter $ParameterValues[$name]
+            continue
+        }
+        $source = Get-Value $parameter 'dataSource'
+        $queryId = [string](Get-Value $source 'queryRef.queryId' '')
+        $valueColumn = [string](Get-Value $source 'columns.value' '')
+        $isArray = (Get-Value $parameter 'selectionType' '') -eq 'array'
+        switch ([string](Get-Value $default 'kind' 'no-selection')) {
+            'value' { $values[$name] = ConvertTo-DashboardParameterLiteral $parameter (Get-Value $default 'value') }
+            'values' { $values[$name] = ConvertTo-DashboardParameterLiteral $parameter @(Get-Value $default 'values' @()) }
+            'all' {
+                if (-not $isArray -or (Get-Value $parameter 'allIsNull' $false)) { $values[$name] = ConvertTo-DashboardParameterLiteral $parameter $null }
+                elseif ($queryId) {
+                    try {
+                        $rows = @(& $run (& $compose $queryId))
+                        $column = if ($valueColumn) { $valueColumn } elseif ($rows.Count) { @($rows[0].PSObject.Properties)[0].Name } else { '' }
+                        $values[$name] = ConvertTo-DashboardParameterLiteral $parameter @($rows | ForEach-Object { Get-Value $_ $column })
+                    }
+                    catch { $missing[$name] = "its query failed: $($_.Exception.Message)" }
+                }
+                else { $values[$name] = ConvertTo-DashboardParameterLiteral $parameter @(Get-Value $source 'values' @() | ForEach-Object { Get-Value $_ 'value' }) }
+            }
+            'query-result' {
+                try {
+                    $rows = @(& $run (& $compose $queryId))
+                    if ($rows.Count -eq 0) { $missing[$name] = 'its query returned no rows' }
+                    else {
+                        $column = if ($valueColumn) { $valueColumn } else { @($rows[0].PSObject.Properties)[0].Name }
+                        $values[$name] = ConvertTo-DashboardParameterLiteral $parameter (Get-Value $rows[0] $column)
+                    }
+                }
+                catch { $missing[$name] = "its query failed: $($_.Exception.Message)" }
+            }
+            default {
+                if ($isArray) { $values[$name] = 'dynamic([])' }
+                else { $missing[$name] = 'no default value' }
+            }
+        }
+    }
+    $targets = [ordered]@{}
+    foreach ($tile in @(Get-Value $definition 'tiles' @())) {
+        $queryId = [string](Get-Value $tile 'queryRef.queryId' '')
+        if ($queryId -and -not $targets.Contains($queryId)) { $targets[$queryId] = "$($pages[[string]$tile.pageId]) / $([string](Get-Value $tile 'title' ''))" }
+    }
+    foreach ($parameter in $parameters) {
+        $queryId = [string](Get-Value $parameter 'dataSource.queryRef.queryId' '')
+        if ($queryId -and -not $targets.Contains($queryId)) { $targets[$queryId] = "parameter $([string](Get-Value $parameter 'displayName' (Get-Value $parameter 'variableName' '')))" }
+    }
+    $results = foreach ($queryId in $targets.Keys) {
+        try {
+            $rows = @(& $run (& $compose $queryId))
+            [pscustomobject]@{ Name = $targets[$queryId]; Ok = $true; Rows = $rows.Count; Error = '' }
+        }
+        catch {
+            $message = (($_.Exception.Message -split '\r?\n')[0]).Trim() -replace '^HTTP \d+ for POST \S+ : ', ''
+            [pscustomobject]@{ Name = $targets[$queryId]; Ok = $false; Rows = 0; Error = $message }
+        }
+    }
+    $results = @($results)
+    return [pscustomobject]@{
+        Dashboard  = [string](Get-Value $definition 'title' (Split-Path $Path -Leaf))
+        Queries    = $results.Count
+        Passed     = @($results | Where-Object Ok).Count
+        WithRows   = @($results | Where-Object { $_.Ok -and $_.Rows -gt 0 }).Count
+        Failed     = @($results | Where-Object { -not $_.Ok })
+        Empty      = @($results | Where-Object { $_.Ok -and $_.Rows -eq 0 })
+        Parameters = $values
+        NoValue    = $missing
+        Seconds    = [int]((Get-Date) - $started).TotalSeconds
+        Results    = $results
+    }
 }
 #endregion
 
@@ -1381,16 +2545,48 @@ function Get-EffectiveTemplateParameters {
     $values['dataExplorerName'] = ''
     $values['fabricQueryUri'] = ''
     if ($HubVirtualNetworkAddressPrefix) { $values['virtualNetworkAddressPrefix'] = $HubVirtualNetworkAddressPrefix }
-    if ($EnableRecommendations) { $values['enableRecommendations'] = $true }
+    # Recommendations (Azure Resource Graph queries, including Azure Hybrid Benefit) feed the optimization dashboard.
+    $values['enableRecommendations'] = -not $SkipRecommendations
+    $values['enableAHBRecommendations'] = -not $SkipRecommendations
     # This script creates the exports itself; managed exports stay off unless explicitly enabled in the file.
     if (-not $values.Contains('enableManagedExports')) { $values['enableManagedExports'] = $false }
+    # Toolkit 15 keeps the hub's current retention (settings.json) when a value is not passed, so only explicit values are sent.
+    if ($null -ne $ExportRetentionInDays) { $values['exportRetentionInDays'] = [int]$ExportRetentionInDays }
+    if ($null -ne $IngestionRetentionInMonths) { $values['ingestionRetentionInMonths'] = [int]$IngestionRetentionInMonths }
+    if ($null -ne $RawRetentionInDays) { $values['dataExplorerRawRetentionInDays'] = [int]$RawRetentionInDays }
+    if ($null -ne $FinalRetentionInMonths) { $values['dataExplorerFinalRetentionInMonths'] = [int]$FinalRetentionInMonths }
+    # Always private: VNet mode (default outbound access) or Private mode (NAT Gateway); enableNatGateway is set once the mode is known.
     $values['enablePublicAccess'] = $false
+    $values['enableNatGateway'] = $false
     $mergedTags = @{}
     foreach ($source in @((Get-Value $values 'tags' @{}), $Tags)) { foreach ($key in $source.Keys) { $mergedTags[$key] = $source[$key] } }
     $values['tags'] = $mergedTags
     $prefix = [string](Get-Value $values 'virtualNetworkAddressPrefix' '10.20.30.0/26')
     if ($prefix -notmatch '^\d{1,3}(\.\d{1,3}){3}/(\d|1\d|2[0-6])$') { throw "virtualNetworkAddressPrefix '$prefix' must be a valid CIDR of /26 or larger." }
     return $values
+}
+
+function Get-RetentionPlan($TemplateValues, $Settings) {
+    # Effective retention per setting: a value sent to the template (parameter or parameters file), else the hub's current
+    # value (HubSettings), else the toolkit default for a new hub.
+    $pick = {
+        param([string] $Key, $Current, [int] $Default)
+        if ($TemplateValues.Contains($Key)) { return [pscustomobject]@{ Value = [int]$TemplateValues[$Key]; Source = 'set' } }
+        if ($null -ne $Current) { return [pscustomobject]@{ Value = [int]$Current; Source = 'kept' } }
+        return [pscustomobject]@{ Value = $Default; Source = 'default' }
+    }
+    return [pscustomobject]@{
+        Raw       = & $pick 'dataExplorerRawRetentionInDays' (Get-Value $Settings 'RawDays') 0
+        Final     = & $pick 'dataExplorerFinalRetentionInMonths' (Get-Value $Settings 'FinalMonths') 13
+        Ingestion = & $pick 'ingestionRetentionInMonths' (Get-Value $Settings 'IngestionMonths') 13
+        Msexports = & $pick 'exportRetentionInDays' (Get-Value $Settings 'MsexportsDays') 0
+    }
+}
+
+function Format-RetentionPlan($Plan) {
+    $sources = @{ set = 'set'; kept = 'kept'; default = 'new hub default' }
+    return 'raw tables {0} day(s) [{1}], final tables {2} month(s) [{3}], ingestion {4} month(s) [{5}], msexports {6} day(s) [{7}]' -f
+    $Plan.Raw.Value, $sources[$Plan.Raw.Source], $Plan.Final.Value, $sources[$Plan.Final.Source], $Plan.Ingestion.Value, $sources[$Plan.Ingestion.Source], $Plan.Msexports.Value, $sources[$Plan.Msexports.Source]
 }
 
 function Get-HubResourceIds($Outputs, [hashtable] $TemplateValues) {
@@ -1448,6 +2644,26 @@ function Get-PrivateDnsZonePlan([string[]] $ZoneNames, [string] $VirtualNetworkI
     }
 }
 
+function Get-PortalRecordOwner($Record) {
+    <# A private DNS record written by a private endpoint names that endpoint (and its resource GUID) in its metadata.
+       The shared Data Factory Studio (portal) record is only worth reusing while that endpoint and the data factory
+       behind it exist; a record left behind by a deleted hub resolves Data Factory Studio to an address that no
+       longer works. Records that cannot be traced are reused, as before. #>
+    $creator = [string](Get-Value $Record 'properties.metadata.creator' '')
+    $match = [regex]::Match($creator, 'private endpoint (?<name>\S+) with resource guid (?<guid>[0-9a-fA-F-]{36})')
+    if (-not $match.Success) { return [pscustomobject]@{ Reusable = $true; Reason = 'record not written by a private endpoint, so it is managed outside this script' } }
+    $endpointName = $match.Groups['name'].Value
+    $owner = @(Invoke-ResourceGraph ("resources | where type =~ 'microsoft.network/privateendpoints' | where tostring(properties.resourceGuid) =~ '{0}' " -f $match.Groups['guid'].Value +
+            "| project id, target = tostring(properties.privateLinkServiceConnections[0].properties.privateLinkServiceId), manualTarget = tostring(properties.manualPrivateLinkServiceConnections[0].properties.privateLinkServiceId)")) | Select-Object -First 1
+    if (-not $owner) { return [pscustomobject]@{ Reusable = $true; Reason = "owned by private endpoint $endpointName, which is not visible to you" } }
+    $target = if ($owner.target) { [string]$owner.target } else { [string]$owner.manualTarget }
+    if (-not $target) { return [pscustomobject]@{ Reusable = $true; Reason = "owned by private endpoint $endpointName" } }
+    try { $exists = [bool](Invoke-Arm -Path "$target`?api-version=2018-06-01" -AllowNotFound -MaxAttempts 3) }
+    catch { return [pscustomobject]@{ Reusable = $true; Reason = "owned by private endpoint $endpointName (its data factory could not be checked)" } }
+    if (-not $exists) { return [pscustomobject]@{ Reusable = $false; Reason = "its private endpoint $endpointName points to data factory $($target.Split('/')[-1]), which no longer exists" } }
+    return [pscustomobject]@{ Reusable = $true; Reason = "owned by private endpoint $endpointName of data factory $($target.Split('/')[-1])" }
+}
+
 function Set-HubPrivateEndpoints($Hub, $VirtualNetwork, [string] $SubnetId, [string] $VnetSubscription, [string] $EndpointResourceGroup,
     [string] $DnsSubscription, [string] $DnsResourceGroup, [hashtable] $ResourceTags) {
     $zones = @{
@@ -1497,13 +2713,23 @@ function Set-HubPrivateEndpoints($Hub, $VirtualNetwork, [string] $SubnetId, [str
         }
 
         # There is a single Data Factory Studio (portal) endpoint for all factories: one portal private endpoint per
-        # DNS zone. Keep ours if it exists, otherwise reuse a portal record that another private endpoint already owns.
+        # DNS zone. Keep ours if it exists, otherwise reuse a portal record that another private endpoint already owns,
+        # unless that endpoint or the data factory behind it is gone - then this hub's portal endpoint takes it over.
         $portalDefinition = $definitions | Where-Object { $_.GroupId -eq 'portal' } | Select-Object -First 1
         $ourPortal = Invoke-Arm -Path "/subscriptions/$VnetSubscription/resourceGroups/$EndpointResourceGroup/providers/Microsoft.Network/privateEndpoints/$($portalDefinition.Name)?api-version=2024-05-01" -AllowNotFound
         $portalRecord = Invoke-Arm -Path "$($zoneIds[$zones.portal])/A/portal?api-version=2024-06-01" -AllowNotFound
+        $script:PortalRecord = [pscustomobject]@{ Action = $(if ($ourPortal) { 'Own' } else { 'Created' }); Reason = '' }
         if (-not $ourPortal -and $portalRecord) {
-            Write-Info "Data Factory Studio already resolves privately through an existing portal record in $($zones.portal); reusing it instead of creating a second portal endpoint."
-            $null = $definitions.Remove($portalDefinition)
+            $owner = Get-PortalRecordOwner -Record $portalRecord.Content
+            if ($owner.Reusable) {
+                Write-Info "Data Factory Studio already resolves privately through an existing portal record in $($zones.portal) ($($owner.Reason)); reusing it instead of creating a second portal endpoint."
+                $null = $definitions.Remove($portalDefinition)
+                $script:PortalRecord = [pscustomobject]@{ Action = 'Reused'; Reason = $owner.Reason }
+            }
+            else {
+                Write-Info "The Data Factory Studio (portal) record in $($zones.portal) is stale: $($owner.Reason). This hub's portal private endpoint takes it over."
+                $script:PortalRecord = [pscustomobject]@{ Action = 'TakenOver'; Reason = $owner.Reason }
+            }
         }
     }
 
@@ -1537,7 +2763,7 @@ function Set-HubPrivateEndpoints($Hub, $VirtualNetwork, [string] $SubnetId, [str
             $targetConnections = @(Get-Value (Invoke-Arm -Path "$($definition.ResourceId)/privateEndpointConnections?api-version=$(Get-PrivateLinkApiVersion $definition.ResourceId)").Content 'value' @())
             foreach ($targetConnection in $targetConnections) {
                 if ((Get-Value $targetConnection 'properties.privateEndpoint.id' '') -ieq $peId) {
-                    $approval = @{ properties = @{ privateLinkServiceConnectionState = @{ status = 'Approved'; description = 'Approved by Deploy-FinOpsHub-V3-Fabric.ps1' } } }
+                    $approval = @{ properties = @{ privateLinkServiceConnectionState = @{ status = 'Approved'; description = "Approved by $script:ScriptName" } } }
                     Invoke-Arm -Method PUT -Path "$($targetConnection.id)?api-version=$(Get-PrivateLinkApiVersion $definition.ResourceId)" -Body $approval | Out-Null
                     $status = 'Approved'
                 }
@@ -1558,9 +2784,11 @@ function Set-HubPrivateEndpoints($Hub, $VirtualNetwork, [string] $SubnetId, [str
             $dnsIssues = @(Get-EndpointDnsIssue -PrivateEndpointId $peId -EndpointIps $endpointIps.ToArray())
             $zoneGroupPath = "$peId/privateDnsZoneGroups/default?api-version=2024-05-01"
             $zoneGroup = Invoke-Arm -Path $zoneGroupPath -AllowNotFound
-            if ($zoneGroup -and @($dnsIssues | Where-Object { $_ -like '*no record*' }).Count -gt 0) {
-                # Records can disappear when another private endpoint sharing the zone is deleted: re-register ours.
-                Write-Info "Re-registering missing DNS records of $($definition.Name)..."
+            $staleRecord = @($dnsIssues | Where-Object { $_ -like '*no record*' }).Count -gt 0 -or ($definition.GroupId -eq 'portal' -and $dnsIssues.Count -gt 0 -and $script:PortalRecord.Action -eq 'TakenOver')
+            if ($zoneGroup -and $staleRecord) {
+                # Records can disappear when another private endpoint sharing the zone is deleted, and a taken-over portal
+                # record can still hold the old address: re-register ours.
+                Write-Info "Re-registering the DNS records of $($definition.Name)..."
                 $configs = @(Get-Value $zoneGroup.Content 'properties.privateDnsZoneConfigs' @() | ForEach-Object { @{ name = $_.name; properties = @{ privateDnsZoneId = $_.properties.privateDnsZoneId } } })
                 Wait-ArmAsyncOperation (Invoke-Arm -Method DELETE -Path $zoneGroupPath -OkStatus 200, 202, 204)
                 Wait-ArmAsyncOperation (Invoke-Arm -Method PUT -Path $zoneGroupPath -Body @{ properties = @{ privateDnsZoneConfigs = $configs } } -OkStatus 200, 201)
@@ -1627,7 +2855,7 @@ function Sync-ManagedPrivateEndpoints($Hub) {
                 if ($connection) {
                     $status = Get-Value $connection 'properties.privateLinkServiceConnectionState.status' $factoryStatus
                     if ($status -eq 'Pending') {
-                        $approval = @{ properties = @{ privateLinkServiceConnectionState = @{ status = 'Approved'; description = 'Approved by Deploy-FinOpsHub-V3-Fabric.ps1' } } }
+                        $approval = @{ properties = @{ privateLinkServiceConnectionState = @{ status = 'Approved'; description = "Approved by $script:ScriptName" } } }
                         Invoke-Arm -Method PUT -Path "$($connection.id)?api-version=$apiVersion" -Body $approval -RetryOnConflict | Out-Null
                         $status = 'Approved'
                         Write-Info "Approved Data Factory managed private endpoint '$($endpoint.name)' on $(($targetId -split '/')[-1])."
@@ -1649,7 +2877,7 @@ function Set-HubCostExport([string] $Scope, [string] $Name, [string] $Recurrence
         identity   = @{ type = 'SystemAssigned' }
         location   = 'global'
         properties = [ordered]@{
-            exportDescription     = "FOCUS cost export for FinOps hub storage $($StorageId.Split('/')[-1]) (Deploy-FinOpsHub-V3-Fabric.ps1)"
+            exportDescription     = "FOCUS cost export for FinOps hub storage $($StorageId.Split('/')[-1]) ($script:ScriptName)"
             schedule              = [ordered]@{
                 status           = 'Active'
                 recurrence       = $Recurrence
@@ -1744,6 +2972,108 @@ function Get-DefaultExportScopes {
     $subscriptions = (Invoke-AzCli -Arguments @('account', 'list', '--all', '--output', 'json')).StdOut | ConvertFrom-Json
     return @($subscriptions | Where-Object { $_.tenantId -eq $script:TenantId -and $_.state -eq 'Enabled' } | ForEach-Object { "/subscriptions/$($_.id)" } | Sort-Object -Unique)
 }
+
+function Sync-MissedExportRuns($Hub, [string[]] $ExportIds, [int] $Days = 3) {
+    <# The hub template stops the Data Factory triggers while it deploys, so an export run that finishes in that window
+       (or whose storage event is lost) is never processed. Completed export runs of the last days without a matching
+       msexports_ExecuteETL run are processed now; the pipeline output is keyed by the export run folder. #>
+    $pipeline = @(Get-ArmList "$($Hub.DataFactoryId)/pipelines?api-version=2018-06-01" | Where-Object { ([string]$_.name) -like '*msexports_ExecuteETL' }) | Select-Object -First 1
+    if (-not $pipeline -or @($ExportIds).Count -eq 0) { return @() }
+    $since = [DateTime]::UtcNow.AddDays(-$Days)
+    $window = @{
+        lastUpdatedAfter  = $since.ToString('o')
+        lastUpdatedBefore = [DateTime]::UtcNow.AddMinutes(5).ToString('o')
+        filters           = @(@{ operand = 'PipelineName'; operator = 'Equals'; values = @([string]$pipeline.name) })
+    }
+    $processed = @{}
+    $body = $window
+    do {
+        $page = (Invoke-Arm -Method POST -Path "$($Hub.DataFactoryId)/queryPipelineRuns?api-version=2018-06-01" -Body $body).Content
+        foreach ($run in @(Get-Value $page 'value' @())) { $processed[([string](Get-Value $run 'parameters.folderPath' '')).Trim('/').ToLowerInvariant()] = $true }
+        $continuation = [string](Get-Value $page 'continuationToken' '')
+        $body = if ($continuation) { $window + @{ continuationToken = $continuation } } else { $null }
+    } while ($body)
+    $replayed = foreach ($exportId in @($ExportIds)) {
+        $history = @(Get-Value (Invoke-Arm -Path "$exportId`?api-version=$script:ExportsApiVersion&`$expand=runHistory" -MaxAttempts 6).Content 'properties.runHistory.value' @())
+        foreach ($run in $history) {
+            $manifest = ([string](Get-Value $run 'properties.manifestFile' '')).Trim('/')
+            $ended = Get-Value $run 'properties.processingEndTime'
+            if ((Get-Value $run 'properties.status' '') -ne 'Completed' -or -not $manifest -or -not $ended -or ([DateTime]$ended).ToUniversalTime() -lt $since) { continue }
+            $folder = "msexports/$manifest"
+            if ($processed.ContainsKey($folder.ToLowerInvariant())) { continue }
+            Invoke-Arm -Method POST -Path "$($Hub.DataFactoryId)/pipelines/$($pipeline.name)/createRun?api-version=2018-06-01" -Body @{ folderPath = $folder; fileName = 'manifest.json' } | Out-Null
+            $processed[$folder.ToLowerInvariant()] = $true
+            $folder
+        }
+    }
+    return @($replayed)
+}
+
+function Set-HubWorkbooks([string] $RegionName, [hashtable] $ResourceTags) {
+    # FinOps workbooks (toolkit release): Optimization and Governance, in the hub resource group. Re-runs update them in place.
+    $template = ConvertTo-Minified (Get-Content -Path $WorkbooksTemplateFile -Raw)
+    $deployment = Invoke-GroupDeployment -Subscription $SubscriptionId -ResourceGroup $ResourceGroupName -NamePrefix 'finops-workbooks' -TemplateJson $template -MaxAttempts 2 -TimeoutMinutes 30 -Parameters @{
+        location = $RegionName
+        tags     = $ResourceTags
+    }
+    return [pscustomobject]@{
+        Deployment      = $deployment.Name
+        OptimizationId  = [string](Get-Value $deployment.Outputs 'optimizationId.value' '')
+        OptimizationUrl = [string](Get-Value $deployment.Outputs 'optimizationUrl.value' '')
+        GovernanceId    = [string](Get-Value $deployment.Outputs 'governanceId.value' '')
+        GovernanceUrl   = [string](Get-Value $deployment.Outputs 'governanceUrl.value' '')
+    }
+}
+
+function Set-AgentPluginSettings([string] $Folder, [string] $Name, [System.Collections.Specialized.OrderedDictionary] $Values) {
+    <# Adds or updates one environment in .ftk/environments.local.md, the settings file of the FinOps toolkit agent plugin
+       (YAML front matter: default + environments), keeping other environments and any notes below the front matter.
+       The agents read the notes too, so a marked block tells them how a Fabric-based hub differs from Data Explorer. #>
+    $path = Join-Path $Folder '.ftk/environments.local.md'
+    $default = ''
+    $environments = [ordered]@{}
+    $body = "`n# FinOps hub environments`n"
+    if (Test-Path $path) {
+        $match = [regex]::Match((Get-Content -Path $path -Raw), '(?s)\A---\r?\n(?<yaml>.*?)\r?\n---[ \t]*(?:\r?\n(?<body>.*))?\z')
+        if (-not $match.Success) { throw "$path exists but has no YAML front matter; fix or remove it and re-run." }
+        if ($match.Groups['body'].Success) { $body = "`n" + $match.Groups['body'].Value.TrimStart("`r", "`n") }
+        $current = $null
+        foreach ($line in ($match.Groups['yaml'].Value -split '\r?\n')) {
+            if ($line -match '^default:\s*(?<value>.*?)\s*$') { $default = $Matches['value'].Trim('"', "'") }
+            elseif ($line -match '^\s{2}(?<env>[^\s#][^:]*):\s*$') { $current = $Matches['env'].Trim('"', "'"); $environments[$current] = [ordered]@{} }
+            elseif ($current -and $line -match '^\s{4}(?<key>[A-Za-z0-9_-]+):\s*(?<value>.*?)\s*$') { $environments[$current][$Matches['key']] = $Matches['value'].Trim('"', "'") }
+        }
+    }
+    $environments[$Name] = $Values
+    if (-not $default -or -not $environments.Contains($default)) { $default = $Name }
+    $notes = @(
+        '<!-- ftk-fabric-notes:start -->'
+        '## Microsoft Fabric hubs'
+        ''
+        "Environments whose cluster-uri ends with kusto.fabric.microsoft.com were written by $script:ScriptName and use a Microsoft Fabric eventhouse instead of Azure Data Explorer:"
+        ''
+        '- Azure Resource Graph discovery in /ftk/hubs-connect only finds Data Explorer clusters; use these environments directly.'
+        '- Query the Hub database with the cluster-uri. HubSettings (hub version, scopes and retention) is in the Ingestion database: database(''Ingestion'').HubSettings.'
+        '- Fabric eventhouses do not support format_number(): use round() or tostring() in queries and format numbers in the answer.'
+        '- Users need at least Viewer access to the Fabric workspace of the hub to query it.'
+        '<!-- ftk-fabric-notes:end -->'
+    ) -join "`n"
+    $body = [regex]::Replace($body, '(?s)\r?\n?<!-- ftk-fabric-notes:start -->.*?<!-- ftk-fabric-notes:end -->\r?\n?', "`n")
+    $body = $body.TrimEnd() + "`n`n" + $notes
+    $quote = { param([string] $Value) if ($Value -match '^[A-Za-z0-9._:/()+-]*$' -and $Value -notmatch ':\s') { $Value } else { '"' + $Value.Replace('\', '\\').Replace('"', '\"') + '"' } }
+    $lines = [System.Collections.Generic.List[string]]::new()
+    $lines.Add('---')
+    $lines.Add("default: $(& $quote $default)")
+    $lines.Add('environments:')
+    foreach ($environment in $environments.Keys) {
+        $lines.Add("  $(& $quote $environment):")
+        foreach ($key in $environments[$environment].Keys) { $lines.Add("    ${key}: $(& $quote ([string]$environments[$environment][$key]))") }
+    }
+    $lines.Add('---')
+    New-Item -ItemType Directory -Force -Path (Split-Path $path -Parent) | Out-Null
+    [IO.File]::WriteAllText($path, (($lines -join "`n") + "`n" + $body.TrimEnd() + "`n"), [Text.UTF8Encoding]::new($false))
+    return [pscustomobject]@{ Path = $path; Environment = $Name; Default = $default; Environments = @($environments.Keys) }
+}
 #endregion
 
 #region Guided setup
@@ -1798,6 +3128,90 @@ function Read-YesNo([string] $Prompt) {
         if ($answer -match '^(y|yes)?$') { return $true }
         if ($answer -match '^(n|no)$') { return $false }
     }
+}
+
+function Get-SuggestedHubRegion([string] $Subscription, [string] $Group, [string] $VnetRegion) {
+    <# Region for the hub and its Fabric capacity: the region of an existing capacity, else the virtual network region
+       when the hub works there with Fabric quota, else the nearest region (great-circle distance) with Fabric quota. #>
+    $capacityName = if ($FabricCapacityName) { $FabricCapacityName.ToLowerInvariant() } else { Get-DefaultFabricCapacityName -Hub (Get-HubNameValue) -Subscription $Subscription -Group $Group }
+    $capacityGroup = if ($FabricCapacityResourceGroupName) { $FabricCapacityResourceGroupName } else { $Group }
+    $existingCapacity = Get-Value (Invoke-Arm -Path "/subscriptions/$Subscription/resourceGroups/$capacityGroup/providers/Microsoft.Fabric/capacities/$capacityName`?api-version=$script:FabricArmApiVersion" -AllowNotFound) 'Content'
+    if ($existingCapacity) {
+        return [pscustomobject]@{ Region = ([string]$existingCapacity.location).ToLowerInvariant().Replace(' ', ''); ExistingCapacity = $capacityName; Regions = @(); Candidates = @() }
+    }
+    $locations = @(Get-ArmList "/subscriptions/$Subscription/locations?api-version=2022-12-01" | Where-Object { (Get-Value $_ 'metadata.regionType' '') -eq 'Physical' })
+    $regions = @($locations | ForEach-Object name)
+    Register-Providers -Subscription $Subscription -Namespaces @('Microsoft.Fabric')
+    $suggestion = $VnetRegion
+    $candidates = @()
+    if ((Get-HubRegionProblem -Subscription $Subscription -RegionName $VnetRegion) -or (Get-FabricRegionProblem -Subscription $Subscription -RegionName $VnetRegion)) {
+        Write-Info "The hub cannot use $VnetRegion (no Fabric capacity quota or a missing service there); looking for the nearest regions that work..."
+        $coordinates = @{}
+        foreach ($region in $locations) {
+            $latitude = 0.0
+            $longitude = 0.0
+            $style = [Globalization.NumberStyles]::Float
+            $culture = [Globalization.CultureInfo]::InvariantCulture
+            if ([double]::TryParse([string](Get-Value $region 'metadata.latitude' ''), $style, $culture, [ref]$latitude) -and
+                [double]::TryParse([string](Get-Value $region 'metadata.longitude' ''), $style, $culture, [ref]$longitude)) { $coordinates[[string]$region.name] = @($latitude, $longitude) }
+        }
+        $distance = {
+            param([string] $Name)
+            $from = $coordinates[$VnetRegion]
+            $to = $coordinates[$Name]
+            if (-not $from -or -not $to) { return [double]::MaxValue }
+            $radians = [Math]::PI / 180
+            $h = [Math]::Pow([Math]::Sin(($to[0] - $from[0]) * $radians / 2), 2) +
+            [Math]::Cos($from[0] * $radians) * [Math]::Cos($to[0] * $radians) * [Math]::Pow([Math]::Sin(($to[1] - $from[1]) * $radians / 2), 2)
+            return 12742 * [Math]::Asin([Math]::Sqrt($h))
+        }
+        $null = Get-FabricRegionSkus -Subscription $Subscription -RegionName ''
+        $fabricRegions = @($script:FabricSkuCatalog | Where-Object Sku -eq 'F2' | ForEach-Object Region | Sort-Object -Unique | Where-Object { $regions -contains $_ } | Sort-Object { & $distance $_ })
+        $candidates = @(Get-FabricRegionsWithQuota -Subscription $Subscription -Regions $fabricRegions -Limit 6)
+        if ($candidates.Count -eq 0) { throw 'The subscription has no Microsoft Fabric capacity quota in any region where the hub can be deployed. Request quota (Azure portal > Quotas > Microsoft Fabric) or use another subscription. Nothing was deployed.' }
+        $suggestion = $candidates[0]
+        Write-Info "Nearest regions with Fabric capacity quota: $($candidates -join ', ')"
+    }
+    return [pscustomobject]@{ Region = $suggestion; ExistingCapacity = ''; Regions = $regions; Candidates = $candidates }
+}
+
+function Get-HubAddressPrefix {
+    if ($HubVirtualNetworkAddressPrefix) { return $HubVirtualNetworkAddressPrefix }
+    $fromFile = [string](Get-Value (Get-Content -Path $TemplateParameterFile -Raw | ConvertFrom-Json -AsHashtable) 'parameters.virtualNetworkAddressPrefix.value' '')
+    if ($fromFile) { return $fromFile }
+    return '10.20.30.0/26'
+}
+
+function Get-ExistingHubCached([string] $Subscription, [string] $ResourceGroup) {
+    $key = "hub|$Subscription|$ResourceGroup".ToLowerInvariant()
+    if (-not $script:LookupCache.ContainsKey($key)) { $script:LookupCache[$key] = Get-ExistingHub -Subscription $Subscription -ResourceGroup $ResourceGroup }
+    return $script:LookupCache[$key]
+}
+
+function Get-NetworkModePolicyCached([string] $Subscription, [string] $ResourceGroup, [string] $RegionName) {
+    $key = "policy|$Subscription|$ResourceGroup|$RegionName".ToLowerInvariant()
+    if (-not $script:LookupCache.ContainsKey($key)) { $script:LookupCache[$key] = Get-NetworkModePolicy -Subscription $Subscription -ResourceGroup $ResourceGroup -RegionName $RegionName -AddressPrefix (Get-HubAddressPrefix) }
+    return $script:LookupCache[$key]
+}
+
+function Read-NetworkMode($Policy, [string] $ExistingMode, $Price) {
+    Write-Host ''
+    Write-Info 'Both network modes keep the hub private: private endpoints in your virtual network and no public access to Data Factory.'
+    if ($Policy.Deny.Count -gt 0) {
+        Write-Info "Azure Policy denies subnets with default outbound access in this resource group ($(@($Policy.Deny | ForEach-Object Name) -join '; ')): the hub uses Private mode with a NAT Gateway ($(Format-NatGatewayCost $Price))."
+        return 'Private'
+    }
+    if (-not $Policy.Checked) { Write-Info "Azure Policy could not be checked ($($Policy.Error)). Choose Private if your organization requires private subnets." }
+    $recommended = if ($ExistingMode -in 'Private', 'VNet') { $ExistingMode } elseif ($Policy.Audit.Count -gt 0) { 'Private' } else { 'VNet' }
+    $note = if ($ExistingMode -in 'Private', 'VNet') { '  <- current mode of this hub' }
+    elseif ($Policy.Audit.Count -gt 0) { "  <- recommended: Azure Policy audits default outbound access ($(@($Policy.Audit | ForEach-Object Name) -join '; '))" }
+    else { '  <- recommended: no policy requires private subnets, lowest cost' }
+    $choices = @(
+        [pscustomobject]@{ Mode = 'Private'; Label = "Private  NAT Gateway for explicit outbound access, default outbound access disabled ($(Format-NatGatewayCost $Price))" }
+        [pscustomobject]@{ Mode = 'VNet'; Label = 'VNet     default outbound access, no NAT Gateway charges' }
+    ) | Sort-Object { $_.Mode -ne $recommended }
+    $labels = @($choices | ForEach-Object { if ($_.Mode -eq $recommended) { $_.Label + $note } else { $_.Label } })
+    return (Read-Selection -Title 'Network mode of the hub' -Items @($choices) -Labels $labels).Mode
 }
 
 function Invoke-GuidedSetup([string] $CurrentSubscriptionId) {
@@ -1875,51 +3289,17 @@ function Invoke-GuidedSetup([string] $CurrentSubscriptionId) {
     $hubRegion = $Location.ToLowerInvariant().Replace(' ', '')
     if (-not $hubRegion) {
         # The hub and the Fabric capacity share one region, which must offer Fabric and have capacity quota.
-        $capacityName = if ($FabricCapacityName) { $FabricCapacityName.ToLowerInvariant() } else { Get-DefaultFabricCapacityName -Hub (Get-HubNameValue) -Subscription $hubSubscription -Group $hubGroup }
-        $capacityGroup = if ($FabricCapacityResourceGroupName) { $FabricCapacityResourceGroupName } else { $hubGroup }
-        $existingCapacity = Get-Value (Invoke-Arm -Path "/subscriptions/$hubSubscription/resourceGroups/$capacityGroup/providers/Microsoft.Fabric/capacities/$capacityName`?api-version=$script:FabricArmApiVersion" -AllowNotFound) 'Content'
-        if ($existingCapacity) {
-            $hubRegion = ([string]$existingCapacity.location).ToLowerInvariant().Replace(' ', '')
+        $suggested = Get-SuggestedHubRegion -Subscription $hubSubscription -Group $hubGroup -VnetRegion $vnetRegion
+        if ($suggested.ExistingCapacity) {
+            $hubRegion = $suggested.Region
             Write-Host ''
-            Write-Info "Fabric capacity $capacityName already exists in $hubRegion; the hub uses the same region."
+            Write-Info "Fabric capacity $($suggested.ExistingCapacity) already exists in $hubRegion; the hub uses the same region."
         }
         else {
-            $locations = @(Get-ArmList "/subscriptions/$hubSubscription/locations?api-version=2022-12-01" | Where-Object { (Get-Value $_ 'metadata.regionType' '') -eq 'Physical' })
-            $regions = @($locations | ForEach-Object name)
-            Register-Providers -Subscription $hubSubscription -Namespaces @('Microsoft.Fabric')
+            $regions = @($suggested.Regions)
             Write-Host ''
             Write-Info 'The hub and its Fabric capacity must be in the same region, and the subscription needs Fabric capacity quota there.'
-            $suggestion = $vnetRegion
-            if ((Get-HubRegionProblem -Subscription $hubSubscription -RegionName $vnetRegion) -or (Get-FabricRegionProblem -Subscription $hubSubscription -RegionName $vnetRegion)) {
-                Write-Info "The hub cannot use $vnetRegion (no Fabric capacity quota or a missing service there); looking for the nearest regions that work..."
-                # Rank the Fabric regions by great-circle distance from the virtual network, then check them nearest first.
-                $coordinates = @{}
-                foreach ($region in $locations) {
-                    $latitude = 0.0
-                    $longitude = 0.0
-                    $style = [Globalization.NumberStyles]::Float
-                    $culture = [Globalization.CultureInfo]::InvariantCulture
-                    if ([double]::TryParse([string](Get-Value $region 'metadata.latitude' ''), $style, $culture, [ref]$latitude) -and
-                        [double]::TryParse([string](Get-Value $region 'metadata.longitude' ''), $style, $culture, [ref]$longitude)) { $coordinates[[string]$region.name] = @($latitude, $longitude) }
-                }
-                $distance = {
-                    param([string] $Name)
-                    $from = $coordinates[$vnetRegion]
-                    $to = $coordinates[$Name]
-                    if (-not $from -or -not $to) { return [double]::MaxValue }
-                    $radians = [Math]::PI / 180
-                    $h = [Math]::Pow([Math]::Sin(($to[0] - $from[0]) * $radians / 2), 2) +
-                    [Math]::Cos($from[0] * $radians) * [Math]::Cos($to[0] * $radians) * [Math]::Pow([Math]::Sin(($to[1] - $from[1]) * $radians / 2), 2)
-                    return 12742 * [Math]::Asin([Math]::Sqrt($h))
-                }
-                $null = Get-FabricRegionSkus -Subscription $hubSubscription -RegionName ''
-                $fabricRegions = @($script:FabricSkuCatalog | Where-Object Sku -eq 'F2' | ForEach-Object Region | Sort-Object -Unique | Where-Object { $regions -contains $_ } | Sort-Object { & $distance $_ })
-                $candidates = @(Get-FabricRegionsWithQuota -Subscription $hubSubscription -Regions $fabricRegions -Limit 6)
-                if ($candidates.Count -eq 0) { throw 'The subscription has no Microsoft Fabric capacity quota in any region where the hub can be deployed. Request quota (Azure portal > Quotas > Microsoft Fabric) or use another subscription. Nothing was deployed.' }
-                $suggestion = $candidates[0]
-                Write-Info "Nearest regions with Fabric capacity quota: $($candidates -join ', ')"
-            }
-            $hubRegion = (Read-Text -Prompt "Azure region for the hub and the Fabric capacity (the virtual network is in $vnetRegion)" -Default $suggestion -Validate {
+            $hubRegion = (Read-Text -Prompt "Azure region for the hub and the Fabric capacity (the virtual network is in $vnetRegion)" -Default $suggested.Region -Validate {
                     param($value)
                     $name = $value.ToLowerInvariant().Replace(' ', '')
                     if ($regions.Count -gt 0 -and $regions -notcontains $name) { return "Unknown region '$value' (example: swedencentral)." }
@@ -1929,6 +3309,12 @@ function Invoke-GuidedSetup([string] $CurrentSubscriptionId) {
                 }).ToLowerInvariant().Replace(' ', '')
         }
         $answers['Location'] = $hubRegion
+    }
+
+    if (-not $NetworkMode) {
+        $existingHub = Get-ExistingHubCached -Subscription $hubSubscription -ResourceGroup $hubGroup
+        $policy = Get-NetworkModePolicyCached -Subscription $hubSubscription -ResourceGroup $hubGroup -RegionName $hubRegion
+        $answers['NetworkMode'] = Read-NetworkMode -Policy $policy -ExistingMode $(if ($existingHub) { $existingHub.NetworkMode } else { '' }) -Price (Get-NatGatewayPrice -RegionName $hubRegion)
     }
 
     if (-not $SkipPrivateDnsZones -and -not $PrivateDnsZoneResourceGroupName) {
@@ -1975,14 +3361,32 @@ function Invoke-GuidedSetup([string] $CurrentSubscriptionId) {
 }
 #endregion
 
+# Dot-sourcing the script (for example from tests) loads the functions without starting a deployment.
+if ($MyInvocation.InvocationName -eq '.') { return }
+
 #region Main
+# Windows PowerShell 5.1 (or PowerShell 7.0/7.1): continue in PowerShell 7.2 or later, installed first when needed.
+if ($PSVersionTable.PSVersion.Major -lt 7 -or ($PSVersionTable.PSVersion.Major -eq 7 -and $PSVersionTable.PSVersion.Minor -lt 2)) {
+    exit (Start-UtilityInPowerShell7)
+}
 $logDirectory = Join-Path $PSScriptRoot 'logs'
 New-Item -ItemType Directory -Force -Path $logDirectory | Out-Null
 $runStamp = (Get-Date).ToString('yyyyMMdd-HHmmss')
-Start-Transcript -Path (Join-Path $logDirectory "Deploy-FinOpsHub-V3-Fabric-$runStamp.log") -UseMinimalHeader | Out-Null
+Start-Transcript -Path (Join-Path $logDirectory "Deploy-FinOpsHub-V4-Fabric-$runStamp.log") -UseMinimalHeader | Out-Null
 $overallStart = Get-Date
 try {
     Write-Banner
+    Write-Disclaimer
+    if (-not (Confirm-UtilityDisclaimer)) {
+        Write-Host '  Stopped. Nothing was installed, created or changed.' -ForegroundColor Yellow
+        return
+    }
+    Invoke-UtilityPrerequisites
+    if ($CheckPrerequisites) {
+        Write-Host ''
+        Write-Host '  This computer is ready. Run the utility without -CheckPrerequisites to deploy.' -ForegroundColor Green
+        return
+    }
 
     # --- 1. Pre-flight -------------------------------------------------------------------------------------
     Write-Step 'Pre-flight checks'
@@ -1992,12 +3396,41 @@ try {
         throw "Missing parameter(s): -$($missing -join ', -'). Pass them (see Get-Help $PSCommandPath -Full) or run the script in an interactive PowerShell session for guided setup."
     }
     if (-not (Get-Command az -ErrorAction SilentlyContinue)) { throw 'Azure CLI (az) is not installed. See https://aka.ms/azcli.' }
+    foreach ($file in @($TemplateParameterFile, (Join-Path $PSScriptRoot 'modules/private-endpoints.json'), (Join-Path $PSScriptRoot 'modules/private-dns-zones.json'))) {
+        if (-not (Test-Path $file)) { throw "Required file not found: $file" }
+    }
+    $toolkitFiles = @(Initialize-ToolkitAssets)
     $ingestionScript = Join-Path $FabricSetupScriptFolder 'finops-hub-fabric-setup-Ingestion.kql'
     $hubScript = Join-Path $FabricSetupScriptFolder 'finops-hub-fabric-setup-Hub.kql'
-    foreach ($file in @($TemplateFile, $TemplateParameterFile, (Join-Path $PSScriptRoot 'modules/private-endpoints.json'), (Join-Path $PSScriptRoot 'modules/private-dns-zones.json'), $ingestionScript, $hubScript)) {
-        if (-not (Test-Path $file)) { throw "Required file not found: $file (the Fabric setup scripts are FinOps toolkit release assets: https://github.com/microsoft/finops-toolkit/releases)" }
+    $templateVersion = Get-ToolkitTemplateVersion $TemplateFile
+    if (-not $templateVersion) { throw "$TemplateFile is not a FinOps hub template (no FinOps toolkit version found in it)." }
+    if ((ConvertTo-ToolkitVersion $templateVersion) -lt [version]'15.0') {
+        throw "$TemplateFile is FinOps toolkit $templateVersion. This script needs FinOps toolkit 15 or later (network modes and retention handling); use -ToolkitFolder with the toolkit 15 files, or Deploy-FinOpsHub-V3-Fabric.ps1 for toolkit 14."
     }
-    if (-not $SkipDashboard -and -not (Test-Path $DashboardFile)) { throw "Dashboard file not found: $DashboardFile" }
+    $downloadedFiles = @($toolkitFiles | Where-Object State -eq 'downloaded').Count
+    Write-Ok ("FinOps toolkit {0} files ready ({1} of {2} match the release{3})" -f $templateVersion, @($toolkitFiles | Where-Object State -ne 'local').Count, $toolkitFiles.Count, $(if ($downloadedFiles) { ", $downloadedFiles downloaded" } else { '' }))
+    foreach ($file in @($toolkitFiles | Where-Object State -eq 'local')) { Write-Info "Using the local $($file.Path), which differs from the FinOps toolkit $script:ToolkitVersion release file." }
+    $insightsDashboards = @()
+    if (-not $SkipInsightsDashboards) {
+        $dashboardBuilder = Join-Path $PSScriptRoot 'dashboards/Build-FinOpsDashboards.ps1'
+        $hasDefinitions = (Test-Path $InsightsDashboardFolder) -and @(Get-ChildItem -Path $InsightsDashboardFolder -Filter '*.json' -File).Count -gt 0
+        if (-not $hasDefinitions -and (Test-Path $dashboardBuilder)) {
+            try { & $dashboardBuilder -OutputFolder $InsightsDashboardFolder 6>$null }
+            catch { Write-Warn "The FinOps insights dashboard definitions could not be generated: $($_.Exception.Message)" }
+        }
+        $insightsDashboards = @(if (Test-Path $InsightsDashboardFolder) {
+                Get-ChildItem -Path $InsightsDashboardFolder -Filter '*.json' -File | Sort-Object Name | ForEach-Object {
+                    $title = [string](Get-Value (Get-Content -Path $_.FullName -Raw | ConvertFrom-Json -Depth 100) 'title' '')
+                    [pscustomobject]@{ Path = $_.FullName; Title = $(if ($title) { $title } else { $_.BaseName }) }
+                }
+            })
+        if ($insightsDashboards.Count) { Write-Ok "FinOps insights dashboards ready: $($insightsDashboards.Count) ($(@($insightsDashboards | ForEach-Object { $_.Title }) -join '; '))" }
+        else {
+            Write-Warn "No FinOps insights dashboard definitions found in $InsightsDashboardFolder; only the FinOps toolkit dashboard is imported."
+            $SkipInsightsDashboards = $true
+        }
+    }
+    $templateJson = ConvertTo-Minified (Get-Content -Path $TemplateFile -Raw)
 
     $account = Invoke-AzCli -Arguments @('account', 'show', '--output', 'json') -AllowFailure
     if ($account.ExitCode -ne 0) {
@@ -2044,11 +3477,19 @@ try {
         throw 'PrivateDnsZoneResourceGroupName cannot be the hub resource group: the hub creates its own internal zones with the same names there.'
     }
 
+    $fileLocation = [string](Get-Value (Get-Content -Path $TemplateParameterFile -Raw | ConvertFrom-Json -AsHashtable) 'parameters.location.value' '')
+    if (-not $Location -and -not $fileLocation) {
+        $vnetLookup = Invoke-Arm -Path "/subscriptions/$VirtualNetworkSubscriptionId/resourceGroups/$VirtualNetworkResourceGroupName/providers/Microsoft.Network/virtualNetworks/$VirtualNetworkName`?api-version=2024-05-01" -AllowNotFound
+        if (-not $vnetLookup) { throw "Virtual network $VirtualNetworkName was not found in resource group $VirtualNetworkResourceGroupName (subscription $VirtualNetworkSubscriptionId)." }
+        $suggested = Get-SuggestedHubRegion -Subscription $SubscriptionId -Group $ResourceGroupName -VnetRegion ([string]$vnetLookup.Content.location).ToLowerInvariant().Replace(' ', '')
+        $Location = $suggested.Region
+        Write-Ok "No -Location given: using $Location ($(if ($suggested.ExistingCapacity) { "region of the existing Fabric capacity $($suggested.ExistingCapacity)" } elseif ($suggested.Candidates.Count) { 'nearest region with Fabric capacity quota' } else { 'region of the virtual network' }))"
+    }
+
     $templateValues = Get-EffectiveTemplateParameters
     $hubLocation = [string]$templateValues['location']
     $resourceTags = [hashtable]$templateValues['tags']
-    $rawRetentionInDays = [int](Get-Value $templateValues 'dataExplorerRawRetentionInDays' 0)
-    Write-Ok "Hub '$($templateValues['hubName'])' in $hubLocation with Microsoft Fabric as the data store"
+    Write-Ok "Hub '$($templateValues['hubName'])' in $hubLocation with Microsoft Fabric as the data store (FinOps toolkit $templateVersion)"
     $leftoverClusters = @()
     try { $leftoverClusters = @(Get-ArmList "/subscriptions/$SubscriptionId/resourceGroups/$ResourceGroupName/providers/Microsoft.Kusto/clusters?api-version=2023-08-15") }
     catch { Write-Verbose "No Data Explorer clusters listed (the resource group may not exist yet): $($_.Exception.Message)" }
@@ -2056,12 +3497,53 @@ try {
         Write-Warn "Azure Data Explorer cluster $($cluster.name) is in $ResourceGroupName (for example from version 1). This version switches the hub to Fabric, so the cluster is no longer used; delete it to stop its cost."
     }
 
-    $hubProviders = @('Microsoft.Storage', 'Microsoft.DataFactory', 'Microsoft.EventGrid', 'Microsoft.ManagedIdentity', 'Microsoft.Network', 'Microsoft.ContainerInstance', 'Microsoft.KeyVault', 'Microsoft.CostManagementExports', 'Microsoft.Fabric')
+    $hubProviders = @('Microsoft.Storage', 'Microsoft.DataFactory', 'Microsoft.EventGrid', 'Microsoft.ManagedIdentity', 'Microsoft.Network', 'Microsoft.ContainerInstance', 'Microsoft.KeyVault', 'Microsoft.CostManagementExports', 'Microsoft.Fabric', 'Microsoft.PolicyInsights')
+    if (-not $SkipWorkbooks) { $hubProviders += 'Microsoft.Insights' }
     Register-Providers -Subscription $SubscriptionId -Namespaces $hubProviders
     if ($VirtualNetworkSubscriptionId -ne $SubscriptionId) { Register-Providers -Subscription $VirtualNetworkSubscriptionId -Namespaces @('Microsoft.Network') }
     Write-Ok 'Resource providers registered'
     $hubRegionProblem = Get-HubRegionProblem -Subscription $SubscriptionId -RegionName $hubLocation
     if ($hubRegionProblem) { throw "$hubRegionProblem Use -Location with another region." }
+
+    # Existing hub: updated or upgraded in place, never downgraded.
+    $existingHub = Get-ExistingHubCached -Subscription $SubscriptionId -ResourceGroup $ResourceGroupName
+    $hubChange = 'new hub'
+    if ($existingHub) {
+        $fromVersion = ConvertTo-ToolkitVersion $existingHub.Version
+        $toVersion = ConvertTo-ToolkitVersion $templateVersion
+        if ($fromVersion -and $fromVersion -gt $toVersion) {
+            throw "The FinOps hub in $ResourceGroupName is FinOps toolkit $($existingHub.Version), newer than the files in $ToolkitFolder ($templateVersion). Downgrading a hub is not supported; use the toolkit files that match the hub. Nothing was deployed."
+        }
+        $hubChange = if ($fromVersion -and $fromVersion -lt $toVersion) { "upgrade from FinOps toolkit $($existingHub.Version) to $templateVersion" } else { "update of the existing FinOps toolkit $(if ($existingHub.Version) { $existingHub.Version } else { 'hub' })" }
+        Write-Ok "Existing FinOps hub found (storage $($existingHub.StorageName), Data Factory $($existingHub.DataFactoryName), $($existingHub.NetworkMode) network): $hubChange"
+    }
+
+    # Network mode (toolkit 15): Private (NAT Gateway, default outbound access disabled) or VNet (default outbound access).
+    $networkPolicy = Get-NetworkModePolicyCached -Subscription $SubscriptionId -ResourceGroup $ResourceGroupName -RegionName $hubLocation
+    $networkModeSource = if ($PSBoundParameters.ContainsKey('NetworkMode')) { '-NetworkMode' } elseif ($NetworkMode -and $networkPolicy.Deny.Count -gt 0) { 'required by Azure Policy' } else { 'your choice' }
+    if (-not $NetworkMode) {
+        if ($existingHub -and $existingHub.NetworkMode -in 'Private', 'VNet') { $NetworkMode = $existingHub.NetworkMode; $networkModeSource = 'current mode of the hub' }
+        elseif ($networkPolicy.Deny.Count -gt 0) { $NetworkMode = 'Private'; $networkModeSource = 'required by Azure Policy' }
+        else { $NetworkMode = 'VNet'; $networkModeSource = 'default, no policy requires private subnets' }
+    }
+    $NetworkMode = if ($NetworkMode -ieq 'Private') { 'Private' } else { 'VNet' }
+    $denyNames = @($networkPolicy.Deny | ForEach-Object Name) -join '; '
+    $auditNames = @($networkPolicy.Audit | ForEach-Object Name) -join '; '
+    if ($NetworkMode -eq 'VNet' -and $networkPolicy.Deny.Count -gt 0) {
+        throw "Azure Policy denies subnets with default outbound access in $ResourceGroupName ($denyNames), so VNet mode would fail. Use -NetworkMode Private (NAT Gateway). Nothing was deployed."
+    }
+    if ($NetworkMode -eq 'VNet' -and $networkPolicy.Audit.Count -gt 0) { Write-Warn "Azure Policy audits subnets with default outbound access ($auditNames): the hub network will show as non-compliant in VNet mode. Use -NetworkMode Private to comply." }
+    if (-not $networkPolicy.Checked) { Write-Warn "Azure Policy could not be checked for the network mode ($($networkPolicy.Error)); the template validation in step 2 still stops on a policy denial." }
+    $templateValues['enableNatGateway'] = ($NetworkMode -eq 'Private')
+    $natPrice = if ($NetworkMode -eq 'Private') { Get-NatGatewayPrice -RegionName $hubLocation } else { $null }
+    $networkModeText = if ($NetworkMode -eq 'Private') { "Private - NAT Gateway for outbound access, default outbound access disabled ($(Format-NatGatewayCost $natPrice))" } else { 'VNet - default outbound access, no NAT Gateway' }
+    Write-Ok "Network mode: $networkModeText [$networkModeSource]"
+    if ($networkPolicy.Checked) {
+        Write-Ok ("Azure Policy for the hub network: {0}" -f $(if ($denyNames) { "default outbound access denied by $denyNames (Private mode complies)" } elseif ($auditNames) { "default outbound access audited by $auditNames" } else { "no policy restricts default outbound access in $ResourceGroupName" }))
+    }
+    if ($existingHub -and $existingHub.NetworkMode -in 'Private', 'VNet' -and $existingHub.NetworkMode -ne $NetworkMode) {
+        Write-Info "The network mode changes from $($existingHub.NetworkMode) to $NetworkMode$(if ($NetworkMode -eq 'VNet') { '; the NAT Gateway and its public IP are removed after the template deployment' })."
+    }
 
     # Fabric capacity: same region as the hub, SKU offered there, enough quota, valid name, caller is an administrator.
     $capacityGroup = if ($FabricCapacityResourceGroupName) { $FabricCapacityResourceGroupName } else { $ResourceGroupName }
@@ -2123,6 +3605,19 @@ try {
     }
     else { Write-Ok "Fabric workspace '$FabricWorkspaceName' will be created (eventhouse '$FabricEventhouseName', databases Ingestion + Hub)" }
 
+    # Retention (toolkit 15 keeps current values): explicit values win, then the hub's current settings, then new-hub defaults.
+    $existingSettings = $null
+    $capacityActive = (-not $existingCapacity) -or ((Get-Value $existingCapacity 'properties.state' '') -eq 'Active')
+    if ($existingWorkspace -and $capacityActive) {
+        $existingQueryUri = ''
+        try { $existingQueryUri = Get-EventhouseQueryUri -WorkspaceId ([string]$existingWorkspace.id) -Name $FabricEventhouseName }
+        catch { Write-Verbose "The existing eventhouse could not be read: $($_.Exception.Message)" }
+        if ($existingQueryUri) { $existingSettings = Get-HubSettings -QueryUri $existingQueryUri }
+    }
+    $retentionPlan = Get-RetentionPlan -TemplateValues $templateValues -Settings $existingSettings
+    if ($existingWorkspace -and -not $capacityActive) { Write-Ok 'Data retention: kept as configured in the hub (read once the paused capacity is resumed)' }
+    else { Write-Ok "Data retention: $(Format-RetentionPlan $retentionPlan)" }
+
     $vnetPath = "/subscriptions/$VirtualNetworkSubscriptionId/resourceGroups/$VirtualNetworkResourceGroupName/providers/Microsoft.Network/virtualNetworks/$VirtualNetworkName"
     $vnetResponse = Invoke-Arm -Path "$vnetPath`?api-version=2024-05-01" -AllowNotFound
     if (-not $vnetResponse) { throw "Virtual network $VirtualNetworkName was not found in resource group $VirtualNetworkResourceGroupName (subscription $VirtualNetworkSubscriptionId)." }
@@ -2172,8 +3667,13 @@ try {
         if (-not @($requiredPermissions | Where-Object { $_.Scope -eq $Scope -and $_.Action -eq $Action }).Count) { $requiredPermissions.Add(@{ Scope = $Scope; Action = $Action; Why = $Why }) }
     }
     & $require $hubScope 'Microsoft.Resources/deployments/write' 'deploy the hub'
-    & $require $hubScope 'Microsoft.Authorization/roleAssignments/write' 'grant hub managed identities access (Owner or User Access Administrator)'
+    & $require $hubScope 'Microsoft.Authorization/roleAssignments/write' 'grant hub managed identities access, including Role Based Access Control Administrator for Data Factory (Owner or User Access Administrator)'
     & $require $hubScope 'Microsoft.Storage/storageAccounts/write' 'set the storage firewall for Fabric ingestion'
+    if ($NetworkMode -eq 'Private') {
+        & $require $hubScope 'Microsoft.Network/natGateways/write' 'create the NAT Gateway (Private network mode)'
+        & $require $hubScope 'Microsoft.Network/publicIPAddresses/write' 'create the NAT Gateway public IP (Private network mode)'
+    }
+    if (-not $SkipWorkbooks) { & $require $hubScope 'Microsoft.Insights/workbooks/write' 'deploy the FinOps workbooks' }
     & $require $capacityScope 'Microsoft.Fabric/capacities/write' 'create or update the Fabric capacity'
     & $require $subnet.id 'Microsoft.Network/virtualNetworks/subnets/join/action' 'place private endpoints in the subnet'
     & $require $peScope 'Microsoft.Network/privateEndpoints/write' 'create private endpoints'
@@ -2193,7 +3693,8 @@ try {
     if ($missingPermissions.Count -gt 0) {
         throw "Missing permissions: " + (($missingPermissions | ForEach-Object { "$($_.Action) on $($_.Scope) (to $($_.Why))" }) -join '; ')
     }
-    Write-Ok "Permissions verified ($($requiredPermissions.Count) checks: deployments, role assignments, storage, Fabric capacity, subnet, private endpoints$(if ($dnsPlan.Count) { ', private DNS zones and links' }))"
+    Write-Ok "Permissions verified ($($requiredPermissions.Count) checks: deployments, role assignments, storage, Fabric capacity$(if ($NetworkMode -eq 'Private') { ', NAT Gateway' }), subnet, private endpoints$(if ($dnsPlan.Count) { ', private DNS zones and links' })$(if (-not $SkipWorkbooks) { ', workbooks' }))"
+    $agentFolder = if ($AgentSettingsPath) { $AgentSettingsPath } else { $PSScriptRoot }
 
     if ($guided) {
         $planScopes = if ($SkipExports) { 0 } elseif ($ExportScopes) { @($ExportScopes).Count } else { @(Get-DefaultExportScopes).Count }
@@ -2201,8 +3702,12 @@ try {
         Write-Host ''
         Write-Host '  Deployment plan' -ForegroundColor Cyan
         Write-Info "FinOps hub:        $($templateValues['hubName']) in resource group $ResourceGroupName ($hubLocation), subscription '$($account.name)'"
+        Write-Info "FinOps toolkit:    $templateVersion ($hubChange)"
+        Write-Info "Network mode:      $networkModeText"
         Write-Info "Fabric capacity:   $FabricCapacityName $FabricCapacitySku ($capacityUnits CU) in $capacityGroup - $(Format-FabricCost -Price $fabricPrice -Units $capacityUnits) while active$(if ($existingCapacity) { ' (existing)' })"
-        Write-Info "Fabric workspace:  $FabricWorkspaceName - eventhouse $FabricEventhouseName with the Ingestion and Hub databases, real-time dashboard"
+        Write-Info "Fabric workspace:  $FabricWorkspaceName - eventhouse $FabricEventhouseName with the Ingestion and Hub databases"
+        $dashboardPlan = @(@(if (-not $SkipDashboard) { "FinOps toolkit $templateVersion (with repairs for hubs without data)" }) + @(if (-not $SkipInsightsDashboards) { "$($insightsDashboards.Count) FinOps insights dashboards (executive, cost explorer, allocation, anomalies and budgets, optimization, services, AI, governance)" }))
+        Write-Info "Dashboards:        $(if ($dashboardPlan) { $dashboardPlan -join '; ' } else { 'skipped' })"
         Write-Info "Private endpoints: $VirtualNetworkName / $PrivateEndpointSubnetName (endpoint resources in $PrivateEndpointResourceGroupName)"
         $dnsSummary = if ($SkipPrivateDnsZones) { 'not managed by this script' } else {
             '{0} already linked (reused); {1} to link and {2} to create in {3} (subscription {4})' -f @($dnsPlan | Where-Object Action -eq 'Reuse').Count,
@@ -2210,7 +3715,10 @@ try {
         }
         Write-Info "Private DNS zones: $dnsSummary"
         Write-Info "Cost exports:      $exportPlan"
+        Write-Info "Data retention:    $(if ($existingWorkspace -and -not $capacityActive) { 'kept as configured in the hub' } else { Format-RetentionPlan $retentionPlan })"
         Write-Info "Storage firewall:  $(if ($KeepStorageFirewallClosed) { 'kept closed (-KeepStorageFirewallClosed): data will not reach Fabric' } else { 'allows all networks with Entra ID/RBAC (required for Fabric ingestion)' })"
+        Write-Info "Workbooks:         $(if ($SkipWorkbooks) { 'skipped' } else { "FinOps - Optimization and FinOps - Governance in $ResourceGroupName" })"
+        Write-Info "AI agent plugin:   $(if ($SkipAgentSettings) { 'skipped' } else { "connection saved to $(Join-Path $agentFolder '.ftk/environments.local.md')" })"
         Write-Info 'Duration:          about 35-60 minutes'
         if ($planScopes -gt 0) { Write-Info "Data in Fabric:    first data about 30-60 minutes after the deployment, full history $(Get-DataArrivalEstimate -Scopes $planScopes -Months ($BackfillMonths + 1))" }
         if (-not (Read-YesNo 'Start the deployment?')) {
@@ -2219,10 +3727,37 @@ try {
         }
     }
 
-    # --- 2. Fabric capacity --------------------------------------------------------------------------------
-    Write-Step "Fabric capacity $FabricCapacityName ($FabricCapacitySku)"
+    # --- 2. Template validation and Fabric capacity ---------------------------------------------------------
+    Write-Step "Template validation and Fabric capacity $FabricCapacityName ($FabricCapacitySku)"
     Set-ResourceGroup -Subscription $SubscriptionId -Name $ResourceGroupName -RegionName $hubLocation -ResourceTags $resourceTags -MergeTags | Out-Null
     if ($capacityGroup -ne $ResourceGroupName) { Set-ResourceGroup -Subscription $SubscriptionId -Name $capacityGroup -RegionName $hubLocation -ResourceTags $resourceTags -MergeTags | Out-Null }
+    $validation = $null
+    if ($SkipHubDeployment) { Write-Info 'Template validation skipped (-SkipHubDeployment).' }
+    else {
+        # The eventhouse does not exist yet on a first run; any Fabric query URI validates the same way.
+        Write-Info 'Validating the hub template with Azure Resource Manager (template, parameters and Azure Policy) before anything is created...'
+        $validationValues = @{}
+        foreach ($key in $templateValues.Keys) { $validationValues[$key] = $templateValues[$key] }
+        $validationValues['fabricQueryUri'] = 'https://finopshub-validation.z0.kusto.fabric.microsoft.com'
+        $validation = Invoke-TemplateValidation -Subscription $SubscriptionId -ResourceGroup $ResourceGroupName -TemplateJson $templateJson -Parameters $validationValues
+        if (-not $validation.Valid -and $validation.Codes -contains 'RequestDisallowedByPolicy' -and $NetworkMode -eq 'VNet' -and $networkModeSource -notin '-NetworkMode', 'your choice') {
+            # Azure Policy can deny default outbound access without the pre-flight seeing it (for example a policy assigned moments ago).
+            Write-Info "Azure Policy denied the hub network in VNet mode ($($validation.Message)); switching to Private mode (NAT Gateway) and validating again..."
+            $NetworkMode = 'Private'
+            $networkModeSource = 'required by Azure Policy (template validation)'
+            $templateValues['enableNatGateway'] = $true
+            $validationValues['enableNatGateway'] = $true
+            $natPrice = Get-NatGatewayPrice -RegionName $hubLocation
+            $networkModeText = "Private - NAT Gateway for outbound access, default outbound access disabled ($(Format-NatGatewayCost $natPrice))"
+            $validation = Invoke-TemplateValidation -Subscription $SubscriptionId -ResourceGroup $ResourceGroupName -TemplateJson $templateJson -Parameters $validationValues
+            foreach ($action in 'Microsoft.Network/natGateways/write', 'Microsoft.Network/publicIPAddresses/write') {
+                if (-not (Test-ArmPermission -Scope "/subscriptions/$SubscriptionId/resourceGroups/$ResourceGroupName" -Action $action)) { throw "Private mode needs $action on $ResourceGroupName (to create the NAT Gateway). Nothing was deployed." }
+            }
+        }
+        if ($validation.Valid) { Write-Ok "Hub template validated by Azure Resource Manager ($NetworkMode mode, Azure Policy included)" }
+        elseif ($validation.Fatal) { throw "Azure Resource Manager rejected the hub template, so nothing was deployed: $($validation.Message)" }
+        else { Write-Warn "The template validation reported a problem that may be transient; continuing (the deployment retries transient errors): $($validation.Message)" }
+    }
     $capacity = Set-FabricCapacity -CapacityId $capacityArmId -RegionName $hubLocation -Sku $FabricCapacitySku -Admins $FabricCapacityAdmins -ResourceTags $resourceTags
     Write-Ok "Fabric capacity $FabricCapacityName is $(Get-Value $capacity 'properties.state' '') ($(Get-Value $capacity 'sku.name' '')) | administrators: $(@(Get-Value $capacity 'properties.administration.members' @()) -join ', ')"
     $capacityGuid = Get-FabricCapacityGuid -CapacityName $FabricCapacityName -RegionName $hubLocation
@@ -2240,9 +3775,18 @@ try {
     Write-Ok "Eventhouse query URI: $queryUri"
     $ingestionDatabase = Set-FabricKqlDatabase -WorkspaceId $workspaceId -EventhouseId $eventhouse.id -Name 'Ingestion'
     $hubDatabase = Set-FabricKqlDatabase -WorkspaceId $workspaceId -EventhouseId $eventhouse.id -Name 'Hub'
+    # Keep the raw-table retention the hub already has (toolkit 15 behavior) unless a value was passed.
+    $hubSettingsBefore = Get-HubSettings -QueryUri $queryUri
+    $rawRetention = (Get-RetentionPlan -TemplateValues $templateValues -Settings $hubSettingsBefore).Raw
+    if ($rawRetention.Source -eq 'default') {
+        $tableRetention = Get-FabricRawRetention -QueryUri $queryUri
+        if ($null -ne $tableRetention) { $rawRetention = [pscustomobject]@{ Value = $tableRetention; Source = 'kept' } }
+    }
+    $rawRetentionInDays = [int]$rawRetention.Value
+    if ($hubSettingsBefore -and $hubSettingsBefore.Version) { Write-Info "The Hub database reports FinOps hub version $($hubSettingsBefore.Version); running the FinOps toolkit $templateVersion setup scripts." }
     $setupResults = [System.Collections.Generic.List[object]]::new()
     foreach ($setup in @(@{ Database = 'Ingestion'; Path = $ingestionScript }, @{ Database = 'Hub'; Path = $hubScript })) {
-        Write-Info "Running $(Split-Path $setup.Path -Leaf) in the $($setup.Database) database (raw retention $rawRetentionInDays day(s))..."
+        Write-Info "Running $(Split-Path $setup.Path -Leaf) in the $($setup.Database) database (raw retention $rawRetentionInDays day(s), $(@{ set = 'set'; kept = 'kept from the hub'; default = 'new hub default' }[$rawRetention.Source]))..."
         $result = Invoke-FabricSetupScript -QueryUri $queryUri -Database $setup.Database -ScriptPath $setup.Path -RawRetentionInDays $rawRetentionInDays
         $setupResults.Add($result)
         if ($result.Failed -gt 0) { throw "The $($setup.Database) setup script had $($result.Failed) failed command(s) of $($result.Commands) after $($result.Attempts) attempt(s): $($result.Errors -join ' | '). Re-run the script (the setup scripts are idempotent)." }
@@ -2251,10 +3795,10 @@ try {
     $templateValues['fabricQueryUri'] = $queryUri
 
     # --- 4. FinOps hub template ----------------------------------------------------------------------------
-    Write-Step 'Deploying the FinOps hub template (private access, Fabric data store)'
+    Write-Step "Deploying the FinOps hub $templateVersion template ($NetworkMode network mode, Fabric data store)"
     if ($SkipHubDeployment) {
         $previous = @(Get-ArmList "/subscriptions/$SubscriptionId/resourcegroups/$ResourceGroupName/providers/Microsoft.Resources/deployments?api-version=2024-03-01" |
-            Where-Object { $_.name -like "$script:DeploymentPrefix-*" -and $_.properties.provisioningState -eq 'Succeeded' } |
+            Where-Object { $_.name -like "$script:DeploymentPrefix-*" -and $_.name -notlike "$script:DeploymentPrefix-validate-*" -and $_.properties.provisioningState -eq 'Succeeded' } |
             Sort-Object { [DateTime](Get-Value $_ 'properties.timestamp') } -Descending)
         if ($previous.Count -eq 0) { throw "-SkipHubDeployment was used but no successful '$script:DeploymentPrefix-*' deployment exists in $ResourceGroupName." }
         $hubDeployment = [pscustomobject]@{ Name = $previous[0].name; Outputs = (Get-Value $previous[0] 'properties.outputs') }
@@ -2262,8 +3806,7 @@ try {
     }
     else {
         if (-not $templateValues['fabricQueryUri']) { throw 'The eventhouse query URI is missing; the template cannot be deployed without it.' }
-        Write-Info 'This takes 20-35 minutes (private networking, deployment scripts).'
-        $templateJson = ConvertTo-Minified (Get-Content -Path $TemplateFile -Raw)
+        Write-Info "This takes 20-35 minutes (private networking, deployment scripts$(if ($NetworkMode -eq 'Private') { ', NAT Gateway' }))."
         $hubDeployment = Invoke-GroupDeployment -Subscription $SubscriptionId -ResourceGroup $ResourceGroupName -NamePrefix $script:DeploymentPrefix `
             -TemplateJson $templateJson -Parameters ([hashtable]$templateValues) -MaxAttempts $MaxDeploymentAttempts -TimeoutMinutes 180 -ShowNestedProgress -ResumeRunning `
             -BeforeAttempt { Clear-HubDeploymentScripts -Subscription $SubscriptionId -ResourceGroup $ResourceGroupName }
@@ -2273,6 +3816,15 @@ try {
     if ($hub.QueryUri -and $hub.QueryUri.TrimEnd('/') -ne $queryUri) { Write-Warn "The hub deployment points to $($hub.QueryUri), not to eventhouse $queryUri. Re-run without -SkipHubDeployment." }
     $factoryPrincipalId = [string](Get-Value (Invoke-Arm -Path "$($hub.DataFactoryId)?api-version=2018-06-01").Content 'identity.principalId' $hub.PrincipalId)
     Write-Ok "Storage: $($hub.StorageName) | Data Factory: $($hub.DataFactoryName) | data store: $queryUri"
+    $removedNatGateways = @()
+    if ($NetworkMode -eq 'VNet' -and -not $SkipHubDeployment) {
+        $removedNatGateways = @(Remove-UnusedNatGateway -Subscription $SubscriptionId -ResourceGroup $ResourceGroupName)
+        if ($removedNatGateways.Count -gt 0) { Write-Ok "Removed the NAT Gateway left over from Private mode and its public IP: $($removedNatGateways -join ', ')" }
+    }
+    $hubNetwork = Get-HubNetworkState -Subscription $SubscriptionId -ResourceGroup $ResourceGroupName
+    $privateSubnets = @($hubNetwork.Subnets | Where-Object { $_.DefaultOutboundAccess -eq $false }).Count
+    Write-Ok ("Hub network {0}: {1} mode | {2} of {3} subnets without default outbound access{4}" -f $hubNetwork.VirtualNetwork, $hubNetwork.Mode, $privateSubnets, $hubNetwork.Subnets.Count,
+        $(if ($hubNetwork.NatGateways.Count) { " | NAT Gateway $(@($hubNetwork.NatGateways | ForEach-Object Name) -join ', ') on $(@($hubNetwork.Subnets | Where-Object NatGateway | ForEach-Object Name) -join ', ')" } else { '' }))
 
     # --- 5. Private endpoints ------------------------------------------------------------------------------
     Write-Step "Private endpoints in $VirtualNetworkName/$PrivateEndpointSubnetName"
@@ -2329,23 +3881,105 @@ try {
         $grantReader = [bool](Get-Value $templateValues 'enableRecommendations' $false)
         $exportResults = @(Set-AllCostExports -Hub $hub -Scopes $ExportScopes -GrantReader $grantReader)
     }
-
-    # --- 9. Dashboard -------------------------------------------------------------------------------------------
-    Write-Step 'Fabric real-time dashboard'
-    $dashboard = $null
-    if ($SkipDashboard) { Write-Info 'Skipped (-SkipDashboard).' }
-    else {
+    $replayedExports = @()
+    if (-not $KeepStorageFirewallClosed) {
         try {
-            $dashboard = Import-FabricDashboard -WorkspaceId $workspaceId -QueryUri $queryUri -HubDatabaseId $hubDatabase.id -Title "FinOps hub - $($templateValues['hubName'])"
-            Write-Info "Tiles: $($dashboard.Tiles) | connected to the Hub database: $($dashboard.Connected)"
-            Write-Info "URL: $($dashboard.Url)"
-            if (-not $NoBrowser) { try { Start-Process $dashboard.Url } catch { Write-Info 'Open the URL above in your browser.' } }
+            $exportIds = @($exportResults | ForEach-Object { $_.Exports } | Where-Object { $_ })
+            $replayedExports = @(Sync-MissedExportRuns -Hub $hub -ExportIds $exportIds)
+            if ($replayedExports.Count -gt 0) { Write-Ok "Processing $($replayedExports.Count) export run(s) that finished while the Data Factory triggers were stopped (template deployment)" }
         }
-        catch { Write-Warn "Dashboard import failed: $($_.Exception.Message)" }
+        catch { Write-Warn "Export runs missed by the Data Factory triggers could not be checked: $($_.Exception.Message)" }
+    }
+    $recommendationRun = $null
+    if ([bool](Get-Value $templateValues 'enableRecommendations' $false)) {
+        # The schedule runs the Resource Graph queries later; start them now so the optimization dashboard has data.
+        # Role assignments take a moment to reach Azure Resource Graph. The queries run one after another (20-30 minutes),
+        # and each result loads into Fabric as soon as its query completes, so the deployment does not wait for them.
+        # Each run loads ~20 results one at a time; a re-run does not start another when one ran within the last day.
+        try {
+            $recommendationRun = Get-LatestHubPipelineRun -FactoryId $hub.DataFactoryId -NameSuffix 'queries_ExecuteETL' -Hours 20
+            if ($recommendationRun -and $recommendationRun.Status -in 'Succeeded', 'InProgress', 'Queued') {
+                Write-Ok "Recommendation queries already ran today (run $($recommendationRun.RunId), $($recommendationRun.Status), started $($recommendationRun.Start.ToString('HH:mm')) UTC); the daily schedule refreshes them"
+            }
+            else {
+                Write-Info 'Starting the hub recommendation queries (Azure Advisor and Resource Graph) once the new Reader roles reach Resource Graph...'
+                Start-Sleep -Seconds 60
+                $recommendationRun = Invoke-HubPipeline -FactoryId $hub.DataFactoryId -NameSuffix 'queries_ExecuteETL' -Description 'recommendation queries' -NoWait
+                if ($recommendationRun.RunId) { Write-Ok "Started the recommendation queries (Azure Advisor and Resource Graph, run $($recommendationRun.RunId)); they take 20-30 minutes and each result loads into Fabric as it completes" }
+                else { Write-Warn "Recommendation queries: $($recommendationRun.Status) $($recommendationRun.Error) - the daily schedule runs them." }
+            }
+        }
+        catch { Write-Warn "The recommendation queries could not be started: $($_.Exception.Message) - the daily schedule runs them." }
     }
 
-    # --- 10. Verification ---------------------------------------------------------------------------------------
-    Write-Step 'Verification'
+    # --- 9. Dashboards ------------------------------------------------------------------------------------------
+    Write-Step "Fabric real-time dashboards (FinOps toolkit $templateVersion and FinOps insights)"
+    $dashboard = $null
+    $dashboardTitle = "FinOps hub - $($templateValues['hubName'])"
+    if ($SkipDashboard) { Write-Info 'FinOps toolkit dashboard skipped (-SkipDashboard).' }
+    else {
+        try {
+            $dashboard = Import-FabricDashboard -WorkspaceId $workspaceId -QueryUri $queryUri -HubDatabaseId $hubDatabase.id -Title $dashboardTitle -Path $DashboardFile -Description "FinOps hub dashboard (FinOps toolkit $templateVersion)" -Repair
+            Write-Info "FinOps toolkit dashboard: $($dashboard.Pages) pages, $($dashboard.Tiles) tiles | connected to the Hub database: $($dashboard.Connected)"
+            if ($dashboard.Repairs.Count) { Write-Info "Repaired $($dashboard.Repairs.Count) toolkit queries that fail while the hub has no data, commitment discounts or hub cost tags (Currency filter, monthly pivot tables, cost forecast)." }
+            Write-Info "URL: $($dashboard.Url)"
+        }
+        catch { Write-Warn "FinOps toolkit dashboard import failed: $($_.Exception.Message)" }
+    }
+    $insightsResults = [System.Collections.Generic.List[object]]::new()
+    if ($SkipInsightsDashboards) { Write-Info 'FinOps insights dashboards skipped.' }
+    else {
+        foreach ($item in $insightsDashboards) {
+            try {
+                $imported = Import-FabricDashboard -WorkspaceId $workspaceId -QueryUri $queryUri -HubDatabaseId $hubDatabase.id -Title $item.Title -Path $item.Path `
+                    -Description "FinOps insights dashboard ($script:UtilityName - $script:UtilityBuild) on the FinOps hub Hub database"
+                $imported | Add-Member -NotePropertyName Path -NotePropertyValue $item.Path
+                $insightsResults.Add($imported)
+                Write-Info "  $($imported.Pages) pages, $($imported.Tiles) tiles, Hub connected: $($imported.Connected) | $($imported.Url)"
+            }
+            catch { Write-Warn "Dashboard '$($item.Title)' could not be imported: $($_.Exception.Message)" }
+        }
+        # Version 4 builds before the FinOps insights dashboards imported a single "Advanced insights" dashboard.
+        foreach ($legacy in @(Get-FabricList "/workspaces/$workspaceId/kqlDashboards" | Where-Object { (Get-Value $_ 'displayName' '') -ieq "$dashboardTitle - Advanced insights" })) {
+            try {
+                Invoke-Fabric -Method DELETE -Path "/workspaces/$workspaceId/kqlDashboards/$($legacy.id)" | Out-Null
+                Write-Info "Removed the earlier '$dashboardTitle - Advanced insights' dashboard (its pages are part of the FinOps insights dashboards)."
+            }
+            catch { Write-Warn "The earlier 'Advanced insights' dashboard could not be removed: $($_.Exception.Message)" }
+        }
+    }
+    if (-not $NoBrowser) {
+        foreach ($item in @(@(@($insightsResults) | Select-Object -First 1) + @($dashboard) | Where-Object { $_ })) { try { Start-Process $item.Url } catch { Write-Info 'Open the URL above in your browser.' } }
+    }
+
+    # --- 10. Workbooks and AI agent plugin --------------------------------------------------------------------
+    Write-Step 'FinOps workbooks and AI agent plugin connection'
+    $workbooks = $null
+    if ($SkipWorkbooks) { Write-Info 'Skipped (-SkipWorkbooks).' }
+    else {
+        try {
+            $workbooks = Set-HubWorkbooks -RegionName $hubLocation -ResourceTags $resourceTags
+            Write-Ok "Workbooks 'FinOps - Optimization' and 'FinOps - Governance' deployed to $ResourceGroupName (they query Azure Resource Graph live, no data load needed)"
+        }
+        catch { Write-Warn "Workbooks deployment failed: $($_.Exception.Message)" }
+    }
+    $agentSettings = $null
+    $agentEnvironment = '{0}.{1}' -f ([string]$templateValues['hubName']).ToLowerInvariant(), $hubLocation
+    if ($SkipAgentSettings) { Write-Info 'Skipped (-SkipAgentSettings).' }
+    else {
+        try {
+            $agentValues = [ordered]@{ 'cluster-uri' = $queryUri; tenant = $script:TenantId; subscription = $SubscriptionId; 'resource-group' = $ResourceGroupName }
+            $agentSettings = Set-AgentPluginSettings -Folder $agentFolder -Name $agentEnvironment -Values $agentValues
+            Write-Ok "AI agent plugin connection saved: $($agentSettings.Path) (environment '$agentEnvironment'$(if ($agentSettings.Default -eq $agentEnvironment) { ', default' }))"
+            $clients = @(@('copilot', 'claude') | Where-Object { Get-Command $_ -ErrorAction SilentlyContinue })
+            Write-Info "Install the FinOps toolkit agent plugin$(if ($clients) { " ($($clients -join ' and ') found on this computer)" }): GitHub Copilot CLI 'copilot plugin install microsoft/finops-toolkit'; Claude Code '/plugin marketplace add microsoft/finops-toolkit' then '/plugin install microsoft-finops-toolkit@finops-toolkit'."
+            Write-Info "Then start it in $agentFolder and run /ftk/hubs-connect, /ftk/hubs-health-check, /ftk/mom-report or /ftk/ytd-report. Users need Viewer access to the Fabric workspace (-FabricViewers). The file's notes tell the agents how a Fabric hub differs (no Resource Graph discovery, no format_number())."
+        }
+        catch { Write-Warn "The AI agent plugin connection could not be saved: $($_.Exception.Message)" }
+    }
+
+    # --- 11. Verification and health check -----------------------------------------------------------------------
+    Write-Step 'Verification and hub health check'
     $checks = [System.Collections.Generic.List[object]]::new()
     $capacityNow = (Invoke-Arm -Path "$capacityArmId`?api-version=$script:FabricArmApiVersion").Content
     $checks.Add([pscustomobject]@{ Check = 'Fabric capacity active'; Result = "$(Get-Value $capacityNow 'sku.name' '') $(Get-Value $capacityNow 'properties.state' '')"; Pass = ((Get-Value $capacityNow 'properties.state' '') -eq 'Active') })
@@ -2364,6 +3998,18 @@ try {
     $ruleNow = @(Get-Value $storageNow 'properties.networkAcls.resourceAccessRules' @() | Where-Object { (Get-Value $_ 'resourceId' '') -ieq $fabricRuleId }).Count -gt 0
     $checks.Add([pscustomobject]@{ Check = 'Fabric workspace resource instance rule'; Result = $(if ($ruleNow) { 'present' } else { 'missing' }); Pass = $ruleNow })
     # Firewall changes take up to about a minute to apply; loads that failed before that are re-run in step 7.
+    # Loads still running at step 7 can fail afterwards (the template deployment closes the storage firewall on re-runs):
+    # a second pass re-queues them, so no month of history goes missing.
+    if (-not $KeepStorageFirewallClosed) {
+        try {
+            $lateRestarts = @(Restart-FailedHubIngestion -FactoryId $hub.DataFactoryId)
+            if ($lateRestarts.Count -gt 0) {
+                Write-Info "Re-queued $($lateRestarts.Count) more data load(s) that failed while the storage firewall was closed."
+                $restartedFolders = @($restartedFolders) + $lateRestarts
+            }
+        }
+        catch { Write-Warn "Failed data loads could not be checked: $($_.Exception.Message)" }
+    }
     $ingestion = Get-FabricIngestionHealth -QueryUri $queryUri -SinceUtc $storageAccessUtc.AddMinutes(2)
     $ingestionText = if ($ingestion.StorageAccessFails -gt 0) { "$($ingestion.StorageAccessFails) storage access failure(s) since $($ingestion.Since)" }
     elseif ($KeepStorageFirewallClosed) { 'storage firewall kept closed (-KeepStorageFirewallClosed): data cannot reach Fabric' }
@@ -2390,17 +4036,110 @@ try {
         $checks.Add([pscustomobject]@{ Check = 'Export scopes configured'; Result = "$okScopes of $($exportResults.Count)"; Pass = ($okScopes -eq $exportResults.Count -and $okScopes -gt 0) })
     }
     if (-not $SkipDashboard) {
-        $checks.Add([pscustomobject]@{ Check = 'Fabric dashboard imported'; Result = $(if ($dashboard) { "$($dashboard.Tiles) tiles, Hub connected: $($dashboard.Connected)" } else { 'failed' }); Pass = ([bool]$dashboard -and $dashboard.Connected -and $dashboard.Tiles -gt 0) })
+        $repairText = if ($dashboard -and $dashboard.Repairs.Count) { ", $($dashboard.Repairs.Count) queries repaired" } else { '' }
+        $checks.Add([pscustomobject]@{ Check = 'FinOps toolkit dashboard imported'; Result = $(if ($dashboard) { "$($dashboard.Pages) pages, $($dashboard.Tiles) tiles, Hub connected: $($dashboard.Connected)$repairText" } else { 'failed' }); Pass = ([bool]$dashboard -and $dashboard.Connected -and $dashboard.Tiles -gt 0) })
     }
+    if (-not $SkipInsightsDashboards) {
+        $connectedInsights = @($insightsResults | Where-Object { $_.Connected -and $_.Tiles -gt 0 })
+        $insightsText = "$($connectedInsights.Count) of $($insightsDashboards.Count) imported ($((@($insightsResults | ForEach-Object { $_.Pages }) | Measure-Object -Sum).Sum) pages, $((@($insightsResults | ForEach-Object { $_.Tiles }) | Measure-Object -Sum).Sum) tiles), Hub connected"
+        $checks.Add([pscustomobject]@{ Check = 'FinOps insights dashboards'; Result = $insightsText; Pass = ($insightsDashboards.Count -gt 0 -and $connectedInsights.Count -eq $insightsDashboards.Count) })
+    }
+    # Every dashboard query is run the way the dashboard runs it when it opens; a failing query shows "An error occurred".
+    $dashboardQueries = @()
+    $queryTargets = @(@([pscustomobject]@{ Label = 'toolkit'; Dashboard = $dashboard; Path = $DashboardFile; Repair = $true }) +
+        @($insightsResults | ForEach-Object { [pscustomobject]@{ Label = $_.Title; Dashboard = $_; Path = $_.Path; Repair = $false } }))
+    foreach ($item in $queryTargets) {
+        if (-not $item.Dashboard) { continue }
+        try {
+            $test = Test-FabricDashboardQueries -Path $item.Path -QueryUri $queryUri -Repair:$item.Repair
+            $dashboardQueries += [pscustomobject]@{ Dashboard = $item.Label; Title = $item.Dashboard.Title; Queries = $test.Queries; Passed = $test.Passed; WithRows = $test.WithRows; Failed = $test.Failed; Empty = @($test.Empty | ForEach-Object { $_.Name }); Seconds = $test.Seconds }
+        }
+        catch { Write-Warn "The queries of '$($item.Label)' could not be checked: $($_.Exception.Message)" }
+    }
+    if ($dashboardQueries.Count) {
+        $failedQueries = @($dashboardQueries | ForEach-Object { $_.Failed })
+        $totalQueries = ($dashboardQueries | Measure-Object -Property Queries -Sum).Sum
+        $passedQueries = ($dashboardQueries | Measure-Object -Property Passed -Sum).Sum
+        $queryText = "$passedQueries of $totalQueries queries in $($dashboardQueries.Count) dashboards run without errors, $(($dashboardQueries | Measure-Object -Property WithRows -Sum).Sum) return data"
+        if ($ingestion.CostRows -eq 0) { $queryText += ' (no cost data yet: tiles show "No results" until the first load)' }
+        $checks.Add([pscustomobject]@{ Check = 'Dashboard queries'; Result = $queryText; Pass = ($failedQueries.Count -eq 0) })
+    }
+    if ([bool](Get-Value $templateValues 'enableRecommendations' $false)) {
+        $recommendationRows = 0
+        try { $recommendationRows = [long](@(Invoke-KustoCommand -ClusterUri $queryUri -Database 'Hub' -Command 'Recommendations() | count' -Query -MaxAttempts 2) | Select-Object -First 1 | ForEach-Object { Get-Value $_ 'Count' 0 }) }
+        catch { Write-Verbose "Recommendations could not be counted: $($_.Exception.Message)" }
+        $runStatus = 'not started'
+        if ($recommendationRun -and $recommendationRun.RunId) {
+            $runStatus = [string]$recommendationRun.Status
+            try { $runStatus = [string](Get-Value (Invoke-Arm -Path "$($hub.DataFactoryId)/pipelineruns/$($recommendationRun.RunId)?api-version=2018-06-01").Content 'status' $runStatus) }
+            catch { Write-Verbose "The recommendation run could not be read: $($_.Exception.Message)" }
+            $recommendationRun.Status = $runStatus
+        }
+        $running = $runStatus -in 'Queued', 'InProgress'
+        $recommendationText = if ($recommendationRows -gt 0) { "$recommendationRows recommendation rows in Hub.Recommendations() (Azure Advisor and Resource Graph queries, daily)" } else { "no rows yet; query run $runStatus" }
+        if ($running) { $recommendationText += ' (queries still running; results keep loading for up to 30 minutes)' }
+        $checks.Add([pscustomobject]@{ Check = 'Recommendations'; Result = $recommendationText; Pass = ($recommendationRows -gt 0 -or $running -or $runStatus -eq 'Succeeded') })
+    }
+    # FinOps toolkit 15: network mode, Azure Policy, hub version, retention, data freshness, workbooks and AI agent connection.
+    $networkNow = Get-HubNetworkState -Subscription $SubscriptionId -ResourceGroup $ResourceGroupName
+    $openSubnets = @($networkNow.Subnets | Where-Object { $_.DefaultOutboundAccess -ne $false })
+    $natSubnets = @($networkNow.Subnets | Where-Object NatGateway | ForEach-Object Name)
+    $networkOk = if ($NetworkMode -eq 'Private') { $networkNow.Mode -eq 'Private' -and $networkNow.Subnets.Count -gt 0 -and $openSubnets.Count -eq 0 } else { $networkNow.Mode -eq 'VNet' -and $networkNow.NatGateways.Count -eq 0 }
+    $networkText = if ($NetworkMode -eq 'Private') { "NAT Gateway on $(if ($natSubnets) { $natSubnets -join ', ' } else { 'no subnet' }); $($networkNow.Subnets.Count - $openSubnets.Count) of $($networkNow.Subnets.Count) subnets without default outbound access" }
+    else { "default outbound access on $($openSubnets.Count) of $($networkNow.Subnets.Count) subnets, $($networkNow.NatGateways.Count) NAT Gateway(s)" }
+    $checks.Add([pscustomobject]@{ Check = "Hub network mode ($NetworkMode)"; Result = $networkText; Pass = [bool]$networkOk })
+    $policyViolations = @()
+    if ($networkPolicy.Checked -and @($networkPolicy.Keys).Count -gt 0) {
+        $policyViolations = @(Test-HubNetworkPolicy -Subscription $SubscriptionId -ResourceGroup $ResourceGroupName -Policy $networkPolicy)
+        $policyNames = @(@($networkPolicy.Deny) + @($networkPolicy.Audit) | ForEach-Object Name) -join '; '
+        $checks.Add([pscustomobject]@{ Check = 'Azure Policy (private subnets)'; Result = $(if ($policyViolations.Count) { "non-compliant: $(@($policyViolations | ForEach-Object Name) -join '; ')" } else { "compliant: $policyNames" }); Pass = ($policyViolations.Count -eq 0) })
+    }
+    $hubSettingsAfter = Get-HubSettings -QueryUri $queryUri
+    $hubVersion = if ($hubSettingsAfter) { [string]$hubSettingsAfter.Version } else { '' }
+    $checks.Add([pscustomobject]@{ Check = 'Hub version in the database'; Result = $(if ($hubVersion) { "$hubVersion (HubSettings) | template $templateVersion$(if ($existingHub -and $existingHub.Version -and $existingHub.Version -ne $hubVersion) { " | upgraded from $($existingHub.Version)" })" } else { 'not reported yet (the initialization pipeline has not loaded the settings)' }); Pass = [bool]($hubVersion -and (ConvertTo-ToolkitVersion $hubVersion) -eq (ConvertTo-ToolkitVersion $templateVersion)) })
+    $latestRelease = Get-LatestToolkitRelease
+    $latestText = if (-not $latestRelease) { 'could not be checked (api.github.com not reachable)' }
+    elseif ($latestRelease.Version -gt (ConvertTo-ToolkitVersion $templateVersion)) { "FinOps toolkit $($latestRelease.Tag) is available ($($latestRelease.Url)); this hub runs $templateVersion" }
+    else { "up to date (latest release $($latestRelease.Tag))" }
+    $checks.Add([pscustomobject]@{ Check = 'Latest FinOps toolkit release'; Result = $latestText; Pass = $true })
+    $retentionExpected = Get-RetentionPlan -TemplateValues $templateValues -Settings $hubSettingsBefore
+    $tableRetentionNow = Get-FabricRawRetention -QueryUri $queryUri
+    $retentionActual = if ($hubSettingsAfter) { @($hubSettingsAfter.RawDays, $hubSettingsAfter.FinalMonths, $hubSettingsAfter.IngestionMonths, $hubSettingsAfter.MsexportsDays) -join '/' } else { '' }
+    $retentionWanted = @($rawRetentionInDays, $retentionExpected.Final.Value, $retentionExpected.Ingestion.Value, $retentionExpected.Msexports.Value) -join '/'
+    $retentionOk = $retentionActual -eq $retentionWanted -and $tableRetentionNow -eq $rawRetentionInDays
+    $checks.Add([pscustomobject]@{ Check = 'Data retention (raw/final/ingestion/msexports)'; Result = "$(if ($retentionActual) { $retentionActual } else { 'not reported' }) (expected $retentionWanted; raw tables $tableRetentionNow day(s))"; Pass = [bool]$retentionOk })
+    $freshness = Get-HubDataFreshness -QueryUri $queryUri
+    $freshText = if (-not $freshness) { 'could not be read' } elseif ($freshness.Rows -eq 0) { 'no cost data yet (exports and loads are still running)' } else { "$($freshness.Rows) cost rows over $($freshness.Months) month(s), latest charge $($freshness.LastCharge)" }
+    $fresh = (-not $freshness) -or $freshness.Rows -eq 0 -or ([DateTime]::Parse($freshness.LastCharge, [Globalization.CultureInfo]::InvariantCulture) -ge [DateTime]::UtcNow.Date.AddDays(-3))
+    if (-not $fresh) {
+        # The first history load brings the months in any order: an old latest charge is expected while loads still run.
+        $loadsRunning = Get-HubLoadsInProgress -FactoryId $hub.DataFactoryId
+        $recentLoad = $freshness.LastLoad -and $freshness.LastLoad -ge [DateTime]::UtcNow.AddHours(-2)
+        if ($loadsRunning -gt 0 -or $recentLoad) {
+            $fresh = $true
+            $freshText += "; history still loading ($(if ($loadsRunning) { "$loadsRunning data load(s) running, " })last load $($freshness.LastLoad.ToString('HH:mm')) UTC) - recent days follow as the exports finish"
+        }
+    }
+    $checks.Add([pscustomobject]@{ Check = 'Data freshness'; Result = $freshText; Pass = [bool]$fresh })
+    if ($script:PortalRecord.Action -in 'Reused', 'TakenOver') {
+        $checks.Add([pscustomobject]@{ Check = 'Data Factory Studio DNS record'; Result = "$(if ($script:PortalRecord.Action -eq 'TakenOver') { 'stale record taken over' } else { 'existing record reused' }): $($script:PortalRecord.Reason)"; Pass = $true })
+    }
+    if (-not $SkipWorkbooks) { $checks.Add([pscustomobject]@{ Check = 'FinOps workbooks'; Result = $(if ($workbooks) { 'Optimization and Governance deployed' } else { 'failed' }); Pass = [bool]$workbooks }) }
+    if (-not $SkipAgentSettings) { $checks.Add([pscustomobject]@{ Check = 'AI agent plugin connection'; Result = $(if ($agentSettings) { "environment '$agentEnvironment' in $($agentSettings.Path)" } else { 'not saved' }); Pass = [bool]$agentSettings }) }
     foreach ($check in $checks) {
-        if ($check.Pass) { Write-Ok ("{0,-42} {1}" -f $check.Check, $check.Result) } else { Write-Warn ("{0,-42} {1}" -f $check.Check, $check.Result) }
+        if ($check.Pass) { Write-Ok ("{0,-46} {1}" -f $check.Check, $check.Result) } else { Write-Warn ("{0,-46} {1}" -f $check.Check, $check.Result) }
     }
     if ($ingestion.StorageAccessFails -gt 0) {
         Write-Warn "The Fabric eventhouse could not read storage account $($hub.StorageName) ($($ingestion.StorageAccessFails) Download_Forbidden failure(s) since $($ingestion.Since)). Check that no policy closes the storage firewall again, then re-run the script to re-queue the failed loads."
     }
     if ($ingestion.OtherFailures.Count -gt 0) { Write-Warn "Other Fabric ingestion failures since $($ingestion.Since): $($ingestion.OtherFailures -join ', ')" }
+    foreach ($test in $dashboardQueries) {
+        foreach ($failure in $test.Failed) { Write-Warn "Dashboard query failed ($($test.Dashboard)) - $($failure.Name): $($failure.Error)" }
+    }
 
     $summary = [ordered]@{
+        utility          = "$script:UtilityName - $script:UtilityBuild"
+        disclaimerAccepted = $true
         completedUtc     = [DateTime]::UtcNow.ToString('o')
         durationMinutes  = [Math]::Round(((Get-Date) - $overallStart).TotalMinutes, 1)
         hubDeployment    = $hubDeployment.Name
@@ -2426,30 +4165,66 @@ try {
             initialization     = $initialization
             storageFirewall    = $storageAccess
             restartedLoads     = $restartedFolders
+            replayedExports    = $replayedExports
             ingestion          = $ingestion
         }
         privateEndpoints = $privateEndpoints
         exports          = $exportResults
+        recommendations  = [ordered]@{ enabled = [bool](Get-Value $templateValues 'enableRecommendations' $false); run = $recommendationRun }
         dashboard        = $dashboard
+        insightsDashboards = @($insightsResults | ForEach-Object { [ordered]@{ title = $_.Title; id = $_.Id; pages = $_.Pages; tiles = $_.Tiles; url = $_.Url } })
+        dashboardQueries = $dashboardQueries
+        toolkit          = [ordered]@{
+            version         = $templateVersion
+            change          = $hubChange
+            previousVersion = $(if ($existingHub) { $existingHub.Version } else { '' })
+            files           = $toolkitFiles
+            latestRelease   = $latestRelease
+            validation      = $validation
+        }
+        network          = [ordered]@{
+            mode               = $NetworkMode
+            source             = $networkModeSource
+            policy             = $networkPolicy
+            policyViolations   = $policyViolations
+            hubNetwork         = $networkNow
+            removedNatGateways = $removedNatGateways
+            portalRecord       = $script:PortalRecord
+        }
+        retention        = [ordered]@{
+            rawRetentionInDays = $rawRetentionInDays
+            expected           = $retentionWanted
+            hubSettings        = $hubSettingsAfter
+        }
+        health           = [ordered]@{ hubVersion = $hubVersion; freshness = $freshness }
+        workbooks        = $workbooks
+        agentPlugin      = $agentSettings
         checks           = $checks
         warnings         = $script:Warnings
     }
-    $summaryPath = Join-Path $logDirectory "deployment-summary-v3-fabric-$runStamp.json"
+    $summaryPath = Join-Path $logDirectory "deployment-summary-v4-fabric-$runStamp.json"
     $summary | ConvertTo-Json -Depth 10 | Set-Content -Path $summaryPath -Encoding utf8
 
     $links = [ordered]@{}
-    if ($dashboard) { $links['Dashboard'] = $dashboard.Url }
+    foreach ($item in $insightsResults) { $links[$item.Title] = $item.Url }
+    if ($dashboard) { $links['FinOps toolkit dashboard'] = $dashboard.Url }
     $links['Fabric workspace'] = "https://app.fabric.microsoft.com/groups/$workspaceId`?experience=fabric-developer"
     $links['Eventhouse (KQL)'] = "$queryUri (databases Ingestion and Hub)"
     $links['Storage (Power BI)'] = $hub.StorageUrlPowerBI
+    if ($workbooks -and $workbooks.OptimizationUrl) { $links['Workbook: optimize'] = $workbooks.OptimizationUrl }
+    if ($workbooks -and $workbooks.GovernanceUrl) { $links['Workbook: governance'] = $workbooks.GovernanceUrl }
+    if ($agentSettings) { $links['AI agent settings'] = $agentSettings.Path }
     $links['Summary'] = $summaryPath
     $exportedScopes = @($exportResults | Where-Object { -not $_.Error } | ForEach-Object { $_.Scope })
     $scopeLabel = if (@($exportedScopes | Where-Object { $_ -notmatch '^/subscriptions/' }).Count) { 'export scope(s)' } else { 'subscription(s)' }
-    Write-CompletionSummary -Checks $checks -Duration ((Get-Date) - $overallStart) -Links $links -ExportScopes $exportedScopes.Count -Months ($BackfillMonths + 1) -ScopeLabel $scopeLabel -Notes @(
+    $notes = @(
         "Fabric capacity $FabricCapacityName ($FabricCapacitySku) is billed while active: $(Format-FabricCost -Price $fabricPrice -Units $capacityUnits)."
         "  Pause:  az rest --method post --url `"https://management.azure.com$capacityArmId/suspend?api-version=$script:FabricArmApiVersion`""
         "  Resume: az rest --method post --url `"https://management.azure.com$capacityArmId/resume?api-version=$script:FabricArmApiVersion`" (or re-run this script)"
     )
+    if ($NetworkMode -eq 'Private') { $notes += "Private network mode: the NAT Gateway and its public IP are billed while they exist: $(Format-NatGatewayCost $natPrice)." }
+    $notes += "Remove everything this script created: ./Remove-FinOpsHub-V4-Fabric.ps1 -SubscriptionId $SubscriptionId -ResourceGroupName $ResourceGroupName"
+    Write-CompletionSummary -Checks $checks -Duration ((Get-Date) - $overallStart) -Links $links -ExportScopes $exportedScopes.Count -Months ($BackfillMonths + 1) -ScopeLabel $scopeLabel -Notes $notes
 }
 catch {
     Write-Host ''

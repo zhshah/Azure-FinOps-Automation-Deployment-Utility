@@ -1,0 +1,1621 @@
+{
+  "$schema": "https://dataexplorer.azure.com/static/d/schema/60/dashboard.json",
+  "id": "210f50ac-ce1f-0022-1668-ff6f43c19b36",
+  "schema_version": "60",
+  "title": "FinOps 2 - Cost explorer",
+  "tiles": [
+    {
+      "id": "4d418066-5478-85ce-8532-23e75efdb334",
+      "title": "About",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "486870a4-fb96-2af6-6015-1b36f868c589",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**Explore** - choose **Group by** (any cost dimension), **Granularity** and **Top** above; all filters apply. The table compares each group with the previous period of the same length.",
+      "visualOptions": {}
+    },
+    {
+      "id": "2a55a9c8-e4e1-124f-5c88-1d45701860a7",
+      "title": "Summary",
+      "hideTitle": true,
+      "visualType": "multistat",
+      "pageId": "486870a4-fb96-2af6-6015-1b36f868c589",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 24,
+        "height": 4
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "028a0352-be9d-137d-944f-453030d9ec92"
+      },
+      "visualOptions": {
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Value",
+        "colorRulesDisabled": true,
+        "colorStyle": "light",
+        "multiStat__displayOrientation": "horizontal",
+        "multiStat__labelColumn": "Label",
+        "multiStat__slot": {
+          "width": 5,
+          "height": 1
+        },
+        "colorRules": []
+      }
+    },
+    {
+      "id": "14788544-f411-e56e-a11a-f1994d06231e",
+      "title": "Cost over time by group",
+      "visualType": "stackedcolumn",
+      "pageId": "486870a4-fb96-2af6-6015-1b36f868c589",
+      "layout": {
+        "x": 0,
+        "y": 6,
+        "width": 16,
+        "height": 10
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "9917ad55-7f0a-3aea-5aa1-3dee0b470377"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Period",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": [
+          "Group"
+        ],
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "b922634b-1475-26ce-b278-d5d2652e0763",
+      "title": "Share by group",
+      "visualType": "pie",
+      "pageId": "486870a4-fb96-2af6-6015-1b36f868c589",
+      "layout": {
+        "x": 16,
+        "y": 6,
+        "width": 8,
+        "height": 10
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "bc5cdcfb-4cc6-491c-c742-8b220f9ebc79"
+      },
+      "visualOptions": {
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumn": "Group",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": null,
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "labelDisabled": false,
+        "pie__label": [
+          "name",
+          "percentage"
+        ],
+        "tooltipDisabled": false,
+        "pie__tooltip": [
+          "name",
+          "percentage",
+          "value"
+        ],
+        "pie__orderBy": "size",
+        "pie__kind": "donut",
+        "pie__topNSlices": null,
+        "crossFilter": [],
+        "drillthrough": []
+      }
+    },
+    {
+      "id": "37c8a5d8-2e09-380b-9125-0e7781743898",
+      "title": "Breakdown with change vs previous period",
+      "description": "Previous period: the same number of days directly before the selected time range.",
+      "visualType": "table",
+      "pageId": "486870a4-fb96-2af6-6015-1b36f868c589",
+      "layout": {
+        "x": 0,
+        "y": 16,
+        "width": 24,
+        "height": 10
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "d963d047-6f22-a4d6-bf02-3d9ab3f5bfa4"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "b4bd7252-f3d3-54eb-b1b1-22dc99cd58cc",
+            "ruleType": "colorByCondition",
+            "applyToColumn": "ChangePercent",
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "ChangePercent",
+                "operator": ">",
+                "values": [
+                  "10"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "red",
+            "tag": "Up more than 10%",
+            "icon": "arrowUp",
+            "ruleName": "Up more than 10%",
+            "visualType": "table"
+          },
+          {
+            "id": "8e971357-4138-282e-a8f2-52da264c62f0",
+            "ruleType": "colorByCondition",
+            "applyToColumn": "ChangePercent",
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "ChangePercent",
+                "operator": "<",
+                "values": [
+                  "0"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "green",
+            "tag": "Down",
+            "icon": "arrowDown",
+            "ruleName": "Down",
+            "visualType": "table"
+          },
+          {
+            "id": "27edc4eb-43f1-4178-194d-4c49ca7fb3b6",
+            "ruleName": "Cost scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "Cost",
+            "themeName": "blue",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "53136214-dba6-52b6-9dae-a48c78cba014",
+      "title": "About",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "50168526-5bca-6de8-9e46-e0489e1c2c98",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**Resources** - every resource with cost in the time range. Type in **Search resources** to find one; select a row and choose **Drill through** to open **Resource details**. Portal opens the resource in the Azure portal.",
+      "visualOptions": {}
+    },
+    {
+      "id": "ffb64b4e-238a-7307-ff04-efe37a36bbe8",
+      "title": "Resources",
+      "visualType": "table",
+      "pageId": "50168526-5bca-6de8-9e46-e0489e1c2c98",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 24,
+        "height": 14
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "cfdf2244-ac37-4131-7873-e8da518d9e4b"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [
+          {
+            "pairs": [
+              {
+                "property": "ResourceId",
+                "parameterId": "98520e6c-d751-cce4-70a0-2b3dbc3566dd"
+              }
+            ],
+            "destinationPages": [
+              "55b8fe37-b972-f1a2-127e-3a06e9f3a02f"
+            ],
+            "notes": ""
+          }
+        ],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "b697bced-54ba-1aa8-1baf-b7df14b92035",
+            "ruleName": "Cost scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "Cost",
+            "themeName": "warm",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "56d66ed1-47c4-84ab-b013-727ffe0048e2",
+      "title": "Top 15 resources",
+      "visualType": "bar",
+      "pageId": "50168526-5bca-6de8-9e46-e0489e1c2c98",
+      "layout": {
+        "x": 0,
+        "y": 16,
+        "width": 12,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "f176384c-0aa8-038c-b458-bb2f9a03ab66"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": true,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Resource",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": null,
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "7a9d50e9-c85a-e4de-bf73-177be74553b8",
+      "title": "Resources and cost by resource type",
+      "visualType": "table",
+      "pageId": "50168526-5bca-6de8-9e46-e0489e1c2c98",
+      "layout": {
+        "x": 12,
+        "y": 16,
+        "width": 12,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "bef870c6-61f0-85ce-1f2d-999fb7bcc461"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "01d7c4ca-bcb4-983c-4925-055b16e7e59b",
+            "ruleName": "Cost scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "Cost",
+            "themeName": "blue",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "58ff1574-9ea3-ee74-bc77-7cb9055f4fd3",
+      "title": "About",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "55b8fe37-b972-f1a2-127e-3a06e9f3a02f",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**Resource details** - pick a resource in the **Resource** filter, or drill through from the Resources page. Shows its daily cost, meters, usage, unit prices and tags.",
+      "visualOptions": {}
+    },
+    {
+      "id": "1ac9a469-7edc-3fb8-bc80-56ce609a58f3",
+      "title": "Resource",
+      "hideTitle": true,
+      "visualType": "multistat",
+      "pageId": "55b8fe37-b972-f1a2-127e-3a06e9f3a02f",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 24,
+        "height": 4
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "b8593764-7db7-a5b4-1db4-174173757f35"
+      },
+      "visualOptions": {
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Value",
+        "colorRulesDisabled": true,
+        "colorStyle": "light",
+        "multiStat__displayOrientation": "horizontal",
+        "multiStat__labelColumn": "Label",
+        "multiStat__slot": {
+          "width": 8,
+          "height": 1
+        },
+        "colorRules": []
+      }
+    },
+    {
+      "id": "ed743c81-ba44-eb87-eef1-6dad6e0fe644",
+      "title": "Daily cost by meter",
+      "visualType": "stackedcolumn",
+      "pageId": "55b8fe37-b972-f1a2-127e-3a06e9f3a02f",
+      "layout": {
+        "x": 0,
+        "y": 6,
+        "width": 16,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "2f3d3918-100b-4163-b10e-b0bd05d24b67"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Day",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": [
+          "Meter"
+        ],
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "fcd7d29f-d4ce-04c8-bc95-1105f2d4f757",
+      "title": "Cost by meter",
+      "visualType": "pie",
+      "pageId": "55b8fe37-b972-f1a2-127e-3a06e9f3a02f",
+      "layout": {
+        "x": 16,
+        "y": 6,
+        "width": 8,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "ffd10534-faa4-1d79-40ea-20e4d91ead7f"
+      },
+      "visualOptions": {
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumn": "Meter",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": null,
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "labelDisabled": false,
+        "pie__label": [
+          "name",
+          "percentage"
+        ],
+        "tooltipDisabled": false,
+        "pie__tooltip": [
+          "name",
+          "percentage",
+          "value"
+        ],
+        "pie__orderBy": "size",
+        "pie__kind": "donut",
+        "pie__topNSlices": null,
+        "crossFilter": [],
+        "drillthrough": []
+      }
+    },
+    {
+      "id": "535a35be-67cb-8f0d-3a10-d83c16554ab9",
+      "title": "Meters, usage and unit prices",
+      "visualType": "table",
+      "pageId": "55b8fe37-b972-f1a2-127e-3a06e9f3a02f",
+      "layout": {
+        "x": 0,
+        "y": 15,
+        "width": 24,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "69196868-33f5-ad37-4380-0a792fd80a66"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": true,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": []
+      }
+    },
+    {
+      "id": "404a4755-eedf-a22f-021a-01a018fd5741",
+      "title": "Tags",
+      "visualType": "table",
+      "pageId": "55b8fe37-b972-f1a2-127e-3a06e9f3a02f",
+      "layout": {
+        "x": 0,
+        "y": 23,
+        "width": 12,
+        "height": 7
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "4d0bd9fe-cbd4-576c-eab5-678e5c97918d"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": true,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": []
+      }
+    },
+    {
+      "id": "c0fc603c-7403-a2d7-ff01-5adb2c4ddf26",
+      "title": "Monthly cost",
+      "visualType": "table",
+      "pageId": "55b8fe37-b972-f1a2-127e-3a06e9f3a02f",
+      "layout": {
+        "x": 12,
+        "y": 23,
+        "width": 12,
+        "height": 7
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "9b15e958-fa66-0bff-6830-625efe269332"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "da350eb3-fac3-ea99-f7db-1718959fd6de",
+            "ruleType": "colorByCondition",
+            "applyToColumn": "ChangePercent",
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "ChangePercent",
+                "operator": ">",
+                "values": [
+                  "10"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "red",
+            "tag": "Up more than 10%",
+            "icon": "arrowUp",
+            "ruleName": "Up more than 10%",
+            "visualType": "table"
+          },
+          {
+            "id": "79c34feb-a0c5-37e3-95d6-eeafe7d87f2d",
+            "ruleType": "colorByCondition",
+            "applyToColumn": "ChangePercent",
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "ChangePercent",
+                "operator": "<",
+                "values": [
+                  "0"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "green",
+            "tag": "Down",
+            "icon": "arrowDown",
+            "ruleName": "Down",
+            "visualType": "table"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c52b9980-e0f5-525a-894c-ab98308d7d30",
+      "title": "About",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "014f5973-5fda-ea23-e4c7-940c78c4ea30",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**Meters & prices** - what is billed: meter categories and meters with usage quantities, effective and list unit prices. A rising effective unit price with flat usage points to a price change or a lost discount.",
+      "visualOptions": {}
+    },
+    {
+      "id": "2806441b-296c-b205-3247-d773f80cb119",
+      "title": "Meters",
+      "visualType": "table",
+      "pageId": "014f5973-5fda-ea23-e4c7-940c78c4ea30",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 24,
+        "height": 12
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "38c4500d-942c-1bc7-93aa-57252ce8197c"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "44e6aa1e-0fca-36a1-5c24-1008133684d3",
+            "ruleName": "Cost scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "Cost",
+            "themeName": "blue",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "8f4788e8-55e1-2f37-81b3-13d3eedf6b83",
+      "title": "Top 10 meter categories",
+      "visualType": "bar",
+      "pageId": "014f5973-5fda-ea23-e4c7-940c78c4ea30",
+      "layout": {
+        "x": 0,
+        "y": 14,
+        "width": 12,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "94ba6211-ff74-cf29-8490-dd3ee9a0e5b5"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": true,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "MeterCategory",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": null,
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "1c3cc4f9-4df3-7740-2992-d842d3cc869f",
+      "title": "Daily cost of the top 5 meters",
+      "visualType": "timechart",
+      "pageId": "014f5973-5fda-ea23-e4c7-940c78c4ea30",
+      "layout": {
+        "x": 12,
+        "y": 14,
+        "width": 12,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "01c665fa-a85b-f937-6a85-e29335998b3a"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Day",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": [
+          "Meter"
+        ],
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    }
+  ],
+  "baseQueries": [
+    {
+      "id": "0cd2f110-00bf-6b28-65cf-0c48799e3df4",
+      "queryId": "4529b1d7-44fc-5ac5-2ce8-9e20f2ac5c27",
+      "variableName": "CostsInScope"
+    },
+    {
+      "id": "5f34ccfa-7d67-2fa5-cae4-500af2046f20",
+      "queryId": "aab4d1a4-dd35-f2de-d27c-a586e097e748",
+      "variableName": "CostsInPeriod"
+    }
+  ],
+  "parameters": [
+    {
+      "kind": "duration",
+      "id": "9cca4885-f275-36f9-0811-3930a1ef275c",
+      "displayName": "Time range",
+      "description": "Charge period of the costs. Tiles that compare periods, forecast or detect anomalies use their own windows (see the tile descriptions).",
+      "beginVariableName": "_startTime",
+      "endVariableName": "_endTime",
+      "defaultValue": {
+        "kind": "dynamic",
+        "count": 3,
+        "unit": "months"
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "10194f9c-2bbd-e352-f56b-152186e7901a",
+      "displayName": "Currency",
+      "description": "Billing currency. Costs in different currencies are not converted, so totals use one currency at a time.",
+      "variableName": "selectedBillingCurrency",
+      "selectionType": "scalar",
+      "includeAllOption": false,
+      "defaultValue": {
+        "kind": "query-result"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "BillingCurrency",
+          "label": "Label"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "48b0286d-d1eb-4ee8-4ba0-134206331bbb"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "fe588dfd-1cc3-c44c-d43a-9ba3ff8de4ac",
+      "displayName": "Subscription",
+      "description": "Subscriptions (FOCUS sub accounts).",
+      "variableName": "subscriptions",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "Subscription"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "215ef0d1-e928-6c67-354a-5fd3f04f6f1a"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "734eede7-3c8b-42a5-829d-237cccdbedf3",
+      "displayName": "Resource group",
+      "description": "Resource groups of the selected subscriptions.",
+      "variableName": "resourceGroups",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "ResourceGroup"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "fde34585-58c0-67e1-6b6f-4b5328541923"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "83c430ac-957c-1193-5b7d-d3cf73d413eb",
+      "displayName": "Region",
+      "description": "Azure regions.",
+      "variableName": "regions",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "Region"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "938ae1d0-b660-cfa5-4319-7e577cfa1f77"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "e972dc5b-4215-5518-8f2f-046f70008e60",
+      "displayName": "Service category",
+      "description": "FOCUS service categories.",
+      "variableName": "serviceCategories",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "ServiceCategory"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "f3331480-7b77-ce0c-ba34-2eb5a0086802"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "aa67c84f-615e-712f-583f-79ea9755b3c7",
+      "displayName": "Service",
+      "description": "Services of the selected service categories.",
+      "variableName": "services",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "ServiceName"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "c9c570be-efad-8881-7a90-75c97e1485b4"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "8d732aa2-5932-812a-d281-8a03ccae00c2",
+      "displayName": "Tag",
+      "description": "Tag key used by the \"by tag\" visuals and by the Tag value filter.",
+      "variableName": "tagKey",
+      "selectionType": "scalar",
+      "includeAllOption": false,
+      "defaultValue": {
+        "kind": "query-result"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "TagKey",
+          "label": "Label"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "9e294b4a-e6a3-6f80-bdc8-139504f1da6a"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "16e8b7ed-a2c0-8d21-a60c-b6fb69c0dba4",
+      "displayName": "Tag value",
+      "description": "Values of the selected tag.",
+      "variableName": "tagValues",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "TagValue"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "cb6886b5-3f80-5678-fbab-2d7b92c047be"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "9555b613-16fe-71b6-2b77-ab866da9fd5a",
+      "displayName": "Group by",
+      "description": "Dimension used to group costs on the Explore page.",
+      "variableName": "groupBy",
+      "selectionType": "scalar",
+      "includeAllOption": false,
+      "defaultValue": {
+        "kind": "value",
+        "value": "Service"
+      },
+      "dataSource": {
+        "kind": "static",
+        "values": [
+          {
+            "displayText": "Subscription",
+            "value": "Subscription"
+          },
+          {
+            "displayText": "Resource group",
+            "value": "Resource group"
+          },
+          {
+            "displayText": "Region",
+            "value": "Region"
+          },
+          {
+            "displayText": "Service category",
+            "value": "Service category"
+          },
+          {
+            "displayText": "Service",
+            "value": "Service"
+          },
+          {
+            "displayText": "Resource type",
+            "value": "Resource type"
+          },
+          {
+            "displayText": "Resource",
+            "value": "Resource"
+          },
+          {
+            "displayText": "Meter category",
+            "value": "Meter category"
+          },
+          {
+            "displayText": "Meter",
+            "value": "Meter"
+          },
+          {
+            "displayText": "Pricing model",
+            "value": "Pricing model"
+          },
+          {
+            "displayText": "Charge category",
+            "value": "Charge category"
+          },
+          {
+            "displayText": "Publisher",
+            "value": "Publisher"
+          },
+          {
+            "displayText": "Tag value (selected tag)",
+            "value": "Tag value"
+          }
+        ]
+      },
+      "showOnPages": {
+        "kind": "selection",
+        "pageIds": [
+          "486870a4-fb96-2af6-6015-1b36f868c589"
+        ]
+      }
+    },
+    {
+      "kind": "string",
+      "id": "68ef1932-7826-b3b0-200a-690b07bb8967",
+      "displayName": "Granularity",
+      "description": "Time buckets of the cost-over-time chart.",
+      "variableName": "granularity",
+      "selectionType": "scalar",
+      "includeAllOption": false,
+      "defaultValue": {
+        "kind": "value",
+        "value": "Day"
+      },
+      "dataSource": {
+        "kind": "static",
+        "values": [
+          {
+            "displayText": "Daily",
+            "value": "Day"
+          },
+          {
+            "displayText": "Weekly",
+            "value": "Week"
+          },
+          {
+            "displayText": "Monthly",
+            "value": "Month"
+          }
+        ]
+      },
+      "showOnPages": {
+        "kind": "selection",
+        "pageIds": [
+          "486870a4-fb96-2af6-6015-1b36f868c589"
+        ]
+      }
+    },
+    {
+      "kind": "int",
+      "id": "2a20108a-910b-8796-f22b-a09e77b6cb78",
+      "displayName": "Top",
+      "description": "Number of groups shown separately; the rest is combined as Other.",
+      "variableName": "topN",
+      "selectionType": "scalar",
+      "includeAllOption": false,
+      "defaultValue": {
+        "kind": "value",
+        "value": 10
+      },
+      "dataSource": {
+        "kind": "static",
+        "values": [
+          {
+            "displayText": "5",
+            "value": 5
+          },
+          {
+            "displayText": "10",
+            "value": 10
+          },
+          {
+            "displayText": "15",
+            "value": 15
+          },
+          {
+            "displayText": "25",
+            "value": 25
+          }
+        ]
+      },
+      "showOnPages": {
+        "kind": "selection",
+        "pageIds": [
+          "486870a4-fb96-2af6-6015-1b36f868c589"
+        ]
+      }
+    },
+    {
+      "kind": "string",
+      "selectionType": "freetext",
+      "id": "dcae0f60-4597-529b-5eeb-ef10644069de",
+      "displayName": "Search resources",
+      "variableName": "searchText",
+      "description": "Part of a resource name, resource group or resource ID.",
+      "defaultValue": {
+        "kind": "value",
+        "value": ""
+      },
+      "showOnPages": {
+        "kind": "selection",
+        "pageIds": [
+          "50168526-5bca-6de8-9e46-e0489e1c2c98"
+        ]
+      }
+    },
+    {
+      "kind": "string",
+      "id": "98520e6c-d751-cce4-70a0-2b3dbc3566dd",
+      "displayName": "Resource",
+      "description": "Resource shown on the Resource details page (or drill through from the Resources table).",
+      "variableName": "selectedResource",
+      "selectionType": "scalar",
+      "includeAllOption": false,
+      "defaultValue": {
+        "kind": "query-result"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "ResourceId",
+          "label": "Label"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "289fc2cd-d117-29d0-0754-098aa7daf46d"
+        }
+      },
+      "showOnPages": {
+        "kind": "selection",
+        "pageIds": [
+          "55b8fe37-b972-f1a2-127e-3a06e9f3a02f"
+        ]
+      }
+    }
+  ],
+  "dataSources": [
+    {
+      "id": "465014a3-4746-abdd-09b1-abb28ba771fc",
+      "kind": "manual-kusto",
+      "scopeId": "kusto",
+      "name": "Hub",
+      "clusterUri": "https://help.kusto.windows.net/",
+      "database": "Hub"
+    }
+  ],
+  "pages": [
+    {
+      "name": "Explore",
+      "id": "486870a4-fb96-2af6-6015-1b36f868c589"
+    },
+    {
+      "name": "Resources",
+      "id": "50168526-5bca-6de8-9e46-e0489e1c2c98"
+    },
+    {
+      "name": "Resource details",
+      "id": "55b8fe37-b972-f1a2-127e-3a06e9f3a02f"
+    },
+    {
+      "name": "Meters & prices",
+      "id": "014f5973-5fda-ea23-e4c7-940c78c4ea30"
+    }
+  ],
+  "queries": [
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "465014a3-4746-abdd-09b1-abb28ba771fc"
+      },
+      "text": "let currencies = Costs()\r\n    | where ChargePeriodStart >= ago(400d)\r\n    | where isnotempty(BillingCurrency)\r\n    | summarize Cost = sum(EffectiveCost) by BillingCurrency;\r\nlet currencyCount = toscalar(currencies | count);\r\ncurrencies\r\n| project BillingCurrency, Label = BillingCurrency, SortOrder = 0, Cost\r\n| union (\r\n    print BillingCurrency = '', Label = iff(currencyCount == 0, '(no data yet)', 'All currencies (not converted)'), SortOrder = 1, Cost = 0.0\r\n    | where currencyCount != 1\r\n)\r\n| order by SortOrder asc, Cost desc\r\n| project BillingCurrency, Label",
+      "id": "48b0286d-d1eb-4ee8-4ba0-134206331bbb",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "465014a3-4746-abdd-09b1-abb28ba771fc"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| summarize Cost = sum(EffectiveCost) by Subscription = iff(isempty(SubAccountName), '(billing account)', SubAccountName)\r\n| order by Cost desc\r\n| project Subscription",
+      "id": "215ef0d1-e928-6c67-354a-5fd3f04f6f1a",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "465014a3-4746-abdd-09b1-abb28ba771fc"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| extend Subscription = iff(isempty(SubAccountName), '(billing account)', SubAccountName)\r\n| where isempty(subscriptions) or array_length(subscriptions) == 0 or Subscription in (subscriptions)\r\n| summarize Cost = sum(EffectiveCost) by ResourceGroup = iff(isempty(x_ResourceGroupName), '(no resource group)', tolower(x_ResourceGroupName))\r\n| order by Cost desc\r\n| project ResourceGroup",
+      "id": "fde34585-58c0-67e1-6b6f-4b5328541923",
+      "usedVariables": [
+        "subscriptions"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "465014a3-4746-abdd-09b1-abb28ba771fc"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| summarize Cost = sum(EffectiveCost) by Region = iff(isempty(RegionName), '(no region)', RegionName)\r\n| order by Cost desc\r\n| project Region",
+      "id": "938ae1d0-b660-cfa5-4319-7e577cfa1f77",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "465014a3-4746-abdd-09b1-abb28ba771fc"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| summarize Cost = sum(EffectiveCost) by ServiceCategory = iff(isempty(ServiceCategory), 'Other', ServiceCategory)\r\n| order by Cost desc\r\n| project ServiceCategory",
+      "id": "f3331480-7b77-ce0c-ba34-2eb5a0086802",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "465014a3-4746-abdd-09b1-abb28ba771fc"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| extend ServiceCategory = iff(isempty(ServiceCategory), 'Other', ServiceCategory)\r\n| where isempty(serviceCategories) or array_length(serviceCategories) == 0 or ServiceCategory in (serviceCategories)\r\n| summarize Cost = sum(EffectiveCost) by ServiceName = iff(isempty(ServiceName), '(unknown service)', ServiceName)\r\n| order by Cost desc\r\n| project ServiceName",
+      "id": "c9c570be-efad-8881-7a90-75c97e1485b4",
+      "usedVariables": [
+        "serviceCategories"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "465014a3-4746-abdd-09b1-abb28ba771fc"
+      },
+      "text": "let tagKeys = Costs()\r\n    | where ChargePeriodStart >= ago(400d)\r\n    | mv-expand TagKey = bag_keys(Tags) to typeof(string)\r\n    | where isnotempty(TagKey)\r\n    | summarize Cost = sum(EffectiveCost) by TagKey;\r\nlet keyCount = toscalar(tagKeys | count);\r\ntagKeys\r\n| project TagKey, Label = TagKey, SortOrder = 0, Cost\r\n| union (print TagKey = '', Label = '(no tags yet)', SortOrder = 1, Cost = 0.0 | where keyCount == 0)\r\n| order by SortOrder asc, Cost desc\r\n| project TagKey, Label",
+      "id": "9e294b4a-e6a3-6f80-bdc8-139504f1da6a",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "465014a3-4746-abdd-09b1-abb28ba771fc"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| extend TagValue = tostring(Tags[tagKey])\r\n| where isnotempty(TagValue)\r\n| summarize Cost = sum(EffectiveCost) by TagValue\r\n| order by Cost desc\r\n| project TagValue",
+      "id": "cb6886b5-3f80-5678-fbab-2d7b92c047be",
+      "usedVariables": [
+        "tagKey"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "465014a3-4746-abdd-09b1-abb28ba771fc"
+      },
+      "text": "Costs()\r\n| extend Day = startofday(ChargePeriodStart), Month = startofmonth(ChargePeriodStart)\r\n| extend Subscription = iff(isempty(SubAccountName), '(billing account)', SubAccountName)\r\n| extend ResourceGroup = iff(isempty(x_ResourceGroupName), '(no resource group)', tolower(x_ResourceGroupName))\r\n| extend Region = iff(isempty(RegionName), '(no region)', RegionName)\r\n| extend ServiceCategory = iff(isempty(ServiceCategory), 'Other', ServiceCategory)\r\n| extend ServiceName = iff(isempty(ServiceName), '(unknown service)', ServiceName)\r\n| where isempty(selectedBillingCurrency) or BillingCurrency == selectedBillingCurrency\r\n| where isempty(subscriptions) or array_length(subscriptions) == 0 or Subscription in (subscriptions)\r\n| where isempty(resourceGroups) or array_length(resourceGroups) == 0 or ResourceGroup in (resourceGroups)\r\n| where isempty(regions) or array_length(regions) == 0 or Region in (regions)\r\n| where isempty(serviceCategories) or array_length(serviceCategories) == 0 or ServiceCategory in (serviceCategories)\r\n| where isempty(services) or array_length(services) == 0 or ServiceName in (services)\r\n| where isempty(tagValues) or array_length(tagValues) == 0 or tostring(Tags[tagKey]) in (tagValues)\r\n| extend Resource = iff(isempty(ResourceName), '(no resource)', ResourceName)\r\n| extend ResourceTypeName = iff(isempty(ResourceType), '(no resource type)', ResourceType)\r\n| extend Meter = iff(isnotempty(SkuMeter), SkuMeter, iff(isnotempty(x_SkuMeterSubcategory), x_SkuMeterSubcategory, '(no meter)'))\r\n| extend MeterCategory = iff(isnotempty(x_SkuMeterCategory), x_SkuMeterCategory, ServiceName)\r\n| extend PricingModel = case(PricingCategory == 'Standard', 'On-demand', PricingCategory == 'Committed', 'Commitment discount', PricingCategory == 'Dynamic', 'Spot / dynamic', isempty(PricingCategory), 'Other', PricingCategory)\r\n| extend Usage = toreal(ConsumedQuantity), UsageUnit = iff(isnotempty(ConsumedUnit), ConsumedUnit, PricingUnit)",
+      "id": "4529b1d7-44fc-5ac5-2ce8-9e20f2ac5c27",
+      "usedVariables": [
+        "selectedBillingCurrency",
+        "subscriptions",
+        "resourceGroups",
+        "regions",
+        "serviceCategories",
+        "services",
+        "tagKey",
+        "tagValues"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "465014a3-4746-abdd-09b1-abb28ba771fc"
+      },
+      "text": "CostsInScope\r\n| where ChargePeriodStart >= startofday(_startTime) and ChargePeriodStart <= _endTime",
+      "id": "aab4d1a4-dd35-f2de-d27c-a586e097e748",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "CostsInScope"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "465014a3-4746-abdd-09b1-abb28ba771fc"
+      },
+      "text": "let resourceCosts = Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| where isnotempty(ResourceId)\r\n| extend Subscription = iff(isempty(SubAccountName), '(billing account)', SubAccountName)\r\n| extend ResourceGroup = iff(isempty(x_ResourceGroupName), '(no resource group)', tolower(x_ResourceGroupName))\r\n| where isempty(subscriptions) or array_length(subscriptions) == 0 or Subscription in (subscriptions)\r\n| where isempty(resourceGroups) or array_length(resourceGroups) == 0 or ResourceGroup in (resourceGroups)\r\n| summarize Cost = sum(EffectiveCost), RecentCost = sumif(EffectiveCost, ChargePeriodStart >= ago(92d)), Name = take_any(ResourceName), Group = take_any(ResourceGroup) by ResourceId\r\n| order by RecentCost desc, Cost desc\r\n| take 300;\r\nresourceCosts\r\n| union (print ResourceId = '(none)', Cost = real(null), RecentCost = real(null), Name = '(no resource cost data yet)', Group = '' | where toscalar(resourceCosts | count) == 0)\r\n| order by RecentCost desc nulls last, Cost desc nulls last\r\n| project ResourceId, Label = iff(isempty(Group), Name, strcat(iff(isempty(Name), ResourceId, Name), ' (', Group, ')'))",
+      "id": "289fc2cd-d117-29d0-0754-098aa7daf46d",
+      "usedVariables": [
+        "subscriptions",
+        "resourceGroups"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "465014a3-4746-abdd-09b1-abb28ba771fc"
+      },
+      "text": "let currency = coalesce(toscalar(CostsInScope | summarize take_any(BillingCurrency)), '');\r\nlet grouped = CostsInPeriod | extend Group = case(\r\n    groupBy == 'Subscription', Subscription,\r\n    groupBy == 'Resource group', ResourceGroup,\r\n    groupBy == 'Region', Region,\r\n    groupBy == 'Service category', ServiceCategory,\r\n    groupBy == 'Service', ServiceName,\r\n    groupBy == 'Resource type', ResourceTypeName,\r\n    groupBy == 'Resource', Resource,\r\n    groupBy == 'Meter category', MeterCategory,\r\n    groupBy == 'Meter', Meter,\r\n    groupBy == 'Pricing model', PricingModel,\r\n    groupBy == 'Charge category', iff(isempty(ChargeCategory), '(none)', ChargeCategory),\r\n    groupBy == 'Publisher', iff(isempty(PublisherName), '(none)', PublisherName),\r\n    groupBy == 'Tag value', iff(isempty(tostring(Tags[tagKey])), '(not tagged)', tostring(Tags[tagKey])),\r\n    ServiceName);\r\nlet total = coalesce(toscalar(grouped | summarize sum(EffectiveCost)), 0.0);\r\nlet dayCount = toscalar(grouped | summarize dcount(Day));\r\nlet groupCount = toscalar(grouped | summarize dcount(Group));\r\nlet leader = grouped | summarize Cost = sum(EffectiveCost) by Group | top 1 by Cost;\r\nlet leaderName = coalesce(toscalar(leader | project Group), '-');\r\nlet leaderCost = coalesce(toscalar(leader | project Cost), 0.0);\r\nlet money = (value: real) {\r\n    let amount = round(abs(value), 2);\r\n    let whole = tolong(amount);\r\n    let cents = tolong(round((amount - whole) * 100, 0));\r\n    iff(isnull(value), '-', strcat(iff(value < 0, '-', ''), reverse(strcat_array(extract_all(@'(\\d{1,3})', reverse(tostring(whole))), ',')), '.', iff(cents < 10, '0', ''), tostring(cents), iff(isempty(currency), '', strcat(' ', currency))))\r\n};\r\ndatatable(SortOrder: int, Label: string)[1, 'Cost', 2, 'Daily average', 3, 'Groups', 4, 'Largest group', 5, 'Largest group share']\r\n| extend Label = iff(SortOrder == 3, strcat(groupBy, ' count'), Label)\r\n| extend Value = case(\r\n    SortOrder == 1, money(total),\r\n    SortOrder == 2, money(iff(dayCount > 0, total / dayCount, real(null))),\r\n    SortOrder == 3, tostring(groupCount),\r\n    SortOrder == 4, leaderName,\r\n    iff(total == 0, '-', strcat(tostring(round(leaderCost * 100.0 / total, 1)), '%')))\r\n| order by SortOrder asc\r\n| project Label, Value",
+      "id": "028a0352-be9d-137d-944f-453030d9ec92",
+      "usedVariables": [
+        "tagKey",
+        "CostsInScope",
+        "CostsInPeriod",
+        "groupBy"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "465014a3-4746-abdd-09b1-abb28ba771fc"
+      },
+      "text": "let topGroups = CostsInPeriod | extend Group = case(\r\n    groupBy == 'Subscription', Subscription,\r\n    groupBy == 'Resource group', ResourceGroup,\r\n    groupBy == 'Region', Region,\r\n    groupBy == 'Service category', ServiceCategory,\r\n    groupBy == 'Service', ServiceName,\r\n    groupBy == 'Resource type', ResourceTypeName,\r\n    groupBy == 'Resource', Resource,\r\n    groupBy == 'Meter category', MeterCategory,\r\n    groupBy == 'Meter', Meter,\r\n    groupBy == 'Pricing model', PricingModel,\r\n    groupBy == 'Charge category', iff(isempty(ChargeCategory), '(none)', ChargeCategory),\r\n    groupBy == 'Publisher', iff(isempty(PublisherName), '(none)', PublisherName),\r\n    groupBy == 'Tag value', iff(isempty(tostring(Tags[tagKey])), '(not tagged)', tostring(Tags[tagKey])),\r\n    ServiceName) | summarize Cost = sum(EffectiveCost) by Group | top topN by Cost | project Group;\r\nCostsInPeriod\r\n| extend Group = case(\r\n    groupBy == 'Subscription', Subscription,\r\n    groupBy == 'Resource group', ResourceGroup,\r\n    groupBy == 'Region', Region,\r\n    groupBy == 'Service category', ServiceCategory,\r\n    groupBy == 'Service', ServiceName,\r\n    groupBy == 'Resource type', ResourceTypeName,\r\n    groupBy == 'Resource', Resource,\r\n    groupBy == 'Meter category', MeterCategory,\r\n    groupBy == 'Meter', Meter,\r\n    groupBy == 'Pricing model', PricingModel,\r\n    groupBy == 'Charge category', iff(isempty(ChargeCategory), '(none)', ChargeCategory),\r\n    groupBy == 'Publisher', iff(isempty(PublisherName), '(none)', PublisherName),\r\n    groupBy == 'Tag value', iff(isempty(tostring(Tags[tagKey])), '(not tagged)', tostring(Tags[tagKey])),\r\n    ServiceName)\r\n| extend Group = iff(Group in (topGroups), Group, 'Other')\r\n| extend Period = case(granularity == 'Month', Month, granularity == 'Week', startofweek(Day), Day)\r\n| summarize Cost = round(sum(EffectiveCost), 2) by Period, Group\r\n| order by Period asc, Group asc",
+      "id": "9917ad55-7f0a-3aea-5aa1-3dee0b470377",
+      "usedVariables": [
+        "tagKey",
+        "CostsInPeriod",
+        "groupBy",
+        "granularity",
+        "topN"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "465014a3-4746-abdd-09b1-abb28ba771fc"
+      },
+      "text": "let topGroups = CostsInPeriod | extend Group = case(\r\n    groupBy == 'Subscription', Subscription,\r\n    groupBy == 'Resource group', ResourceGroup,\r\n    groupBy == 'Region', Region,\r\n    groupBy == 'Service category', ServiceCategory,\r\n    groupBy == 'Service', ServiceName,\r\n    groupBy == 'Resource type', ResourceTypeName,\r\n    groupBy == 'Resource', Resource,\r\n    groupBy == 'Meter category', MeterCategory,\r\n    groupBy == 'Meter', Meter,\r\n    groupBy == 'Pricing model', PricingModel,\r\n    groupBy == 'Charge category', iff(isempty(ChargeCategory), '(none)', ChargeCategory),\r\n    groupBy == 'Publisher', iff(isempty(PublisherName), '(none)', PublisherName),\r\n    groupBy == 'Tag value', iff(isempty(tostring(Tags[tagKey])), '(not tagged)', tostring(Tags[tagKey])),\r\n    ServiceName) | summarize Cost = sum(EffectiveCost) by Group | top topN by Cost | project Group;\r\nCostsInPeriod\r\n| extend Group = case(\r\n    groupBy == 'Subscription', Subscription,\r\n    groupBy == 'Resource group', ResourceGroup,\r\n    groupBy == 'Region', Region,\r\n    groupBy == 'Service category', ServiceCategory,\r\n    groupBy == 'Service', ServiceName,\r\n    groupBy == 'Resource type', ResourceTypeName,\r\n    groupBy == 'Resource', Resource,\r\n    groupBy == 'Meter category', MeterCategory,\r\n    groupBy == 'Meter', Meter,\r\n    groupBy == 'Pricing model', PricingModel,\r\n    groupBy == 'Charge category', iff(isempty(ChargeCategory), '(none)', ChargeCategory),\r\n    groupBy == 'Publisher', iff(isempty(PublisherName), '(none)', PublisherName),\r\n    groupBy == 'Tag value', iff(isempty(tostring(Tags[tagKey])), '(not tagged)', tostring(Tags[tagKey])),\r\n    ServiceName)\r\n| extend Group = iff(Group in (topGroups), Group, 'Other')\r\n| summarize Cost = round(sum(EffectiveCost), 2) by Group\r\n| where Cost > 0\r\n| order by Cost desc",
+      "id": "bc5cdcfb-4cc6-491c-c742-8b220f9ebc79",
+      "usedVariables": [
+        "tagKey",
+        "CostsInPeriod",
+        "groupBy",
+        "topN"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "465014a3-4746-abdd-09b1-abb28ba771fc"
+      },
+      "text": "let periodLength = _endTime - _startTime;\r\nlet current = CostsInPeriod | extend Group = case(\r\n    groupBy == 'Subscription', Subscription,\r\n    groupBy == 'Resource group', ResourceGroup,\r\n    groupBy == 'Region', Region,\r\n    groupBy == 'Service category', ServiceCategory,\r\n    groupBy == 'Service', ServiceName,\r\n    groupBy == 'Resource type', ResourceTypeName,\r\n    groupBy == 'Resource', Resource,\r\n    groupBy == 'Meter category', MeterCategory,\r\n    groupBy == 'Meter', Meter,\r\n    groupBy == 'Pricing model', PricingModel,\r\n    groupBy == 'Charge category', iff(isempty(ChargeCategory), '(none)', ChargeCategory),\r\n    groupBy == 'Publisher', iff(isempty(PublisherName), '(none)', PublisherName),\r\n    groupBy == 'Tag value', iff(isempty(tostring(Tags[tagKey])), '(not tagged)', tostring(Tags[tagKey])),\r\n    ServiceName)\r\n    | summarize Cost = sum(EffectiveCost), Resources = dcount(ResourceId), Services = dcount(ServiceName), FirstDay = min(Day), LastDay = max(Day) by Group;\r\nlet total = toscalar(current | summarize sum(Cost));\r\nlet previous = CostsInScope\r\n    | where ChargePeriodStart >= startofday(_startTime) - periodLength and ChargePeriodStart < startofday(_startTime)\r\n    | extend Group = case(\r\n    groupBy == 'Subscription', Subscription,\r\n    groupBy == 'Resource group', ResourceGroup,\r\n    groupBy == 'Region', Region,\r\n    groupBy == 'Service category', ServiceCategory,\r\n    groupBy == 'Service', ServiceName,\r\n    groupBy == 'Resource type', ResourceTypeName,\r\n    groupBy == 'Resource', Resource,\r\n    groupBy == 'Meter category', MeterCategory,\r\n    groupBy == 'Meter', Meter,\r\n    groupBy == 'Pricing model', PricingModel,\r\n    groupBy == 'Charge category', iff(isempty(ChargeCategory), '(none)', ChargeCategory),\r\n    groupBy == 'Publisher', iff(isempty(PublisherName), '(none)', PublisherName),\r\n    groupBy == 'Tag value', iff(isempty(tostring(Tags[tagKey])), '(not tagged)', tostring(Tags[tagKey])),\r\n    ServiceName)\r\n    | summarize PreviousCost = sum(EffectiveCost) by Group;\r\ncurrent\r\n| join kind=leftouter previous on Group\r\n| extend PreviousCost = coalesce(PreviousCost, 0.0)\r\n| project Group, Cost = round(Cost, 2), SharePercent = iff(coalesce(total, 0.0) == 0, real(null), round(Cost * 100.0 / total, 1)),\r\n    PreviousPeriod = round(PreviousCost, 2), Change = round(Cost - PreviousCost, 2),\r\n    ChangePercent = iff(PreviousCost == 0, real(null), round((Cost - PreviousCost) * 100.0 / PreviousCost, 1)),\r\n    Resources, Services, FirstDay = format_datetime(FirstDay, 'yyyy-MM-dd'), LastDay = format_datetime(LastDay, 'yyyy-MM-dd')\r\n| order by Cost desc",
+      "id": "d963d047-6f22-a4d6-bf02-3d9ab3f5bfa4",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "tagKey",
+        "CostsInScope",
+        "CostsInPeriod",
+        "groupBy"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "465014a3-4746-abdd-09b1-abb28ba771fc"
+      },
+      "text": "let total = toscalar(CostsInPeriod | summarize sum(EffectiveCost));\r\nCostsInPeriod\r\n| where isnotempty(ResourceId)\r\n| where isempty(searchText) or Resource contains searchText or ResourceGroup contains searchText or ResourceId contains searchText\r\n| summarize Cost = sum(EffectiveCost), Days = dcount(Day), LastDay = max(Day), Resource = take_any(Resource), ResourceType = take_any(ResourceTypeName), ResourceGroup = take_any(ResourceGroup),\r\n    Subscription = take_any(Subscription), Region = take_any(Region), Service = take_any(ServiceName), Tags = take_any(Tags) by ResourceId\r\n| top 500 by Cost\r\n| project Resource, ResourceType, ResourceGroup, Subscription, Region, Service, Cost = round(Cost, 2), DailyAverage = round(Cost / max_of(Days, 1), 2),\r\n    SharePercent = iff(coalesce(total, 0.0) == 0, real(null), round(Cost * 100.0 / total, 2)), LastDay = format_datetime(LastDay, 'yyyy-MM-dd'),\r\n    Tags = tostring(Tags), Portal = strcat('https://portal.azure.com/#@/resource', ResourceId, '/overview'), ResourceId",
+      "id": "cfdf2244-ac37-4131-7873-e8da518d9e4b",
+      "usedVariables": [
+        "CostsInPeriod",
+        "searchText"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "465014a3-4746-abdd-09b1-abb28ba771fc"
+      },
+      "text": "CostsInPeriod\r\n| where isnotempty(ResourceId)\r\n| where isempty(searchText) or Resource contains searchText or ResourceGroup contains searchText or ResourceId contains searchText\r\n| summarize Cost = round(sum(EffectiveCost), 2) by Resource = strcat(Resource, ' (', ResourceGroup, ')')\r\n| top 15 by Cost",
+      "id": "f176384c-0aa8-038c-b458-bb2f9a03ab66",
+      "usedVariables": [
+        "CostsInPeriod",
+        "searchText"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "465014a3-4746-abdd-09b1-abb28ba771fc"
+      },
+      "text": "CostsInPeriod\r\n| where isnotempty(ResourceId)\r\n| summarize Resources = dcount(ResourceId), Cost = round(sum(EffectiveCost), 2) by ResourceType = ResourceTypeName\r\n| extend CostPerResource = round(Cost / max_of(Resources, 1), 2)\r\n| order by Cost desc",
+      "id": "bef870c6-61f0-85ce-1f2d-999fb7bcc461",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "465014a3-4746-abdd-09b1-abb28ba771fc"
+      },
+      "text": "let costs = CostsInPeriod | where ResourceId == selectedResource;\r\nlet currency = coalesce(toscalar(CostsInScope | summarize take_any(BillingCurrency)), '');\r\nlet info = costs | summarize Name = take_any(Resource), ResourceType = take_any(ResourceTypeName), ResourceGroup = take_any(ResourceGroup), Subscription = take_any(Subscription), Region = take_any(Region), Cost = sum(EffectiveCost), Days = dcount(Day), FirstDay = min(Day), LastDay = max(Day);\r\nlet money = (value: real) {\r\n    let amount = round(abs(value), 2);\r\n    let whole = tolong(amount);\r\n    let cents = tolong(round((amount - whole) * 100, 0));\r\n    iff(isnull(value), '-', strcat(iff(value < 0, '-', ''), reverse(strcat_array(extract_all(@'(\\d{1,3})', reverse(tostring(whole))), ',')), '.', iff(cents < 10, '0', ''), tostring(cents), iff(isempty(currency), '', strcat(' ', currency))))\r\n};\r\ninfo\r\n| extend Rows = pack_array(\r\n    pack('SortOrder', 1, 'Label', 'Resource', 'Value', Name),\r\n    pack('SortOrder', 2, 'Label', 'Type', 'Value', ResourceType),\r\n    pack('SortOrder', 3, 'Label', 'Resource group', 'Value', ResourceGroup),\r\n    pack('SortOrder', 4, 'Label', 'Subscription', 'Value', Subscription),\r\n    pack('SortOrder', 5, 'Label', 'Region', 'Value', Region),\r\n    pack('SortOrder', 6, 'Label', 'Cost in period', 'Value', money(Cost)),\r\n    pack('SortOrder', 7, 'Label', 'Daily average', 'Value', money(Cost / max_of(Days, 1))),\r\n    pack('SortOrder', 8, 'Label', 'Days with cost', 'Value', strcat(Days, ' (', format_datetime(FirstDay, 'yyyy-MM-dd'), ' to ', format_datetime(LastDay, 'yyyy-MM-dd'), ')')))\r\n| mv-expand Row = Rows\r\n| project SortOrder = toint(Row.SortOrder), Label = tostring(Row.Label), Value = tostring(Row.Value)\r\n| where isnotempty(Value)\r\n| order by SortOrder asc\r\n| project Label, Value",
+      "id": "b8593764-7db7-a5b4-1db4-174173757f35",
+      "usedVariables": [
+        "CostsInScope",
+        "CostsInPeriod",
+        "selectedResource"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "465014a3-4746-abdd-09b1-abb28ba771fc"
+      },
+      "text": "CostsInPeriod\r\n| where ResourceId == selectedResource\r\n| summarize Cost = round(sum(EffectiveCost), 4) by Day, Meter\r\n| order by Day asc, Meter asc",
+      "id": "2f3d3918-100b-4163-b10e-b0bd05d24b67",
+      "usedVariables": [
+        "CostsInPeriod",
+        "selectedResource"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "465014a3-4746-abdd-09b1-abb28ba771fc"
+      },
+      "text": "CostsInPeriod\r\n| where ResourceId == selectedResource\r\n| summarize Cost = round(sum(EffectiveCost), 2) by Meter\r\n| where Cost > 0\r\n| order by Cost desc",
+      "id": "ffd10534-faa4-1d79-40ea-20e4d91ead7f",
+      "usedVariables": [
+        "CostsInPeriod",
+        "selectedResource"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "465014a3-4746-abdd-09b1-abb28ba771fc"
+      },
+      "text": "CostsInPeriod\r\n| where ResourceId == selectedResource\r\n| summarize Usage = sum(Usage), Cost = sum(EffectiveCost), ListCost = sum(ListCost), UsageUnit = take_any(UsageUnit), Days = dcount(Day), ListUnitPrice = max(ListUnitPrice) by MeterCategory, Meter, PricingModel\r\n| project MeterCategory, Meter, PricingModel, Usage = round(Usage, 4), UsageUnit, EffectiveUnitPrice = iff(Usage == 0, real(null), round(Cost / Usage, 6)), ListUnitPrice = round(ListUnitPrice, 6), Cost = round(Cost, 2), ListCost = round(ListCost, 2), Days\r\n| order by Cost desc",
+      "id": "69196868-33f5-ad37-4380-0a792fd80a66",
+      "usedVariables": [
+        "CostsInPeriod",
+        "selectedResource"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "465014a3-4746-abdd-09b1-abb28ba771fc"
+      },
+      "text": "let resourceTags = CostsInPeriod\r\n| where ResourceId == selectedResource\r\n| summarize arg_max(ChargePeriodStart, Tags)\r\n| mv-expand Tag = Tags\r\n| extend TagKey = tostring(bag_keys(Tag)[0])\r\n| project TagKey, TagValue = tostring(Tag[TagKey])\r\n| where isnotempty(TagKey);\r\nresourceTags\r\n| union (print TagKey = '(no tags)', TagValue = 'The resource has no tags in the selected time range.' | where toscalar(resourceTags | count) == 0)\r\n| order by TagKey asc",
+      "id": "4d0bd9fe-cbd4-576c-eab5-678e5c97918d",
+      "usedVariables": [
+        "CostsInPeriod",
+        "selectedResource"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "465014a3-4746-abdd-09b1-abb28ba771fc"
+      },
+      "text": "CostsInScope\r\n| where ResourceId == selectedResource\r\n| summarize Cost = sum(EffectiveCost) by Month\r\n| order by Month asc\r\n| extend Previous = prev(Cost)\r\n| project Month = format_datetime(Month, 'yyyy-MM'), Cost = round(Cost, 2), ChangePercent = iff(isnull(Previous) or Previous == 0, real(null), round((Cost - Previous) * 100.0 / Previous, 1))\r\n| order by Month desc",
+      "id": "9b15e958-fa66-0bff-6830-625efe269332",
+      "usedVariables": [
+        "CostsInScope",
+        "selectedResource"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "465014a3-4746-abdd-09b1-abb28ba771fc"
+      },
+      "text": "let total = toscalar(CostsInPeriod | summarize sum(EffectiveCost));\r\nCostsInPeriod\r\n| summarize Usage = sum(Usage), Cost = sum(EffectiveCost), ListCost = sum(ListCost), UsageUnit = take_any(UsageUnit), Resources = dcount(ResourceId), Service = take_any(ServiceName) by MeterCategory, Meter\r\n| top 200 by Cost\r\n| project MeterCategory, Meter, Service, Usage = round(Usage, 3), UsageUnit, EffectiveUnitPrice = iff(Usage == 0, real(null), round(Cost / Usage, 6)),\r\n    ListUnitPrice = iff(Usage == 0, real(null), round(ListCost / Usage, 6)), Cost = round(Cost, 2), SharePercent = iff(coalesce(total, 0.0) == 0, real(null), round(Cost * 100.0 / total, 2)), Resources",
+      "id": "38c4500d-942c-1bc7-93aa-57252ce8197c",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "465014a3-4746-abdd-09b1-abb28ba771fc"
+      },
+      "text": "CostsInPeriod\r\n| summarize Cost = round(sum(EffectiveCost), 2) by MeterCategory\r\n| where Cost > 0\r\n| top 10 by Cost",
+      "id": "94ba6211-ff74-cf29-8490-dd3ee9a0e5b5",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "465014a3-4746-abdd-09b1-abb28ba771fc"
+      },
+      "text": "let topMeters = CostsInPeriod | summarize Cost = sum(EffectiveCost) by Meter | top 5 by Cost | project Meter;\r\nCostsInPeriod\r\n| where Meter in (topMeters)\r\n| summarize Cost = round(sum(EffectiveCost), 2) by Day, Meter\r\n| order by Day asc",
+      "id": "01c665fa-a85b-f937-6a85-e29335998b3a",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    }
+  ]
+}

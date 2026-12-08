@@ -1,0 +1,1709 @@
+{
+  "$schema": "https://dataexplorer.azure.com/static/d/schema/60/dashboard.json",
+  "id": "26328fe4-bb23-5afa-06eb-5ca27da05085",
+  "schema_version": "60",
+  "title": "FinOps 5 - Optimization & savings",
+  "tiles": [
+    {
+      "id": "fcf7d7c9-9941-acce-e335-c36d4e7a4e92",
+      "title": "About",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "af6cedde-1c50-31a5-0ea8-e6fb0f6091d9",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**Savings opportunities** - Azure Advisor cost recommendations and FinOps hub Resource Graph checks, refreshed daily. Savings: Advisor's estimate, or for clean-up items the resource's cost of the last 30 days. Reservation recommendations follow **Reservation term** and **Usage lookback**.",
+      "visualOptions": {}
+    },
+    {
+      "id": "9c8cf7c7-c455-4349-dbe0-c424a7690e0a",
+      "title": "Savings summary",
+      "hideTitle": true,
+      "description": "Advisor reports savings in its own currency (usually USD).",
+      "visualType": "multistat",
+      "pageId": "af6cedde-1c50-31a5-0ea8-e6fb0f6091d9",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 24,
+        "height": 4
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "acc182a0-6947-9f4e-249e-8ee3c3e44e7b"
+      },
+      "visualOptions": {
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Value",
+        "colorRulesDisabled": true,
+        "colorStyle": "light",
+        "multiStat__displayOrientation": "horizontal",
+        "multiStat__labelColumn": "Label",
+        "multiStat__slot": {
+          "width": 6,
+          "height": 1
+        },
+        "colorRules": []
+      }
+    },
+    {
+      "id": "90d4d0e2-ac83-0687-f370-0e6c23355a1d",
+      "title": "Potential savings by recommendation",
+      "visualType": "bar",
+      "pageId": "af6cedde-1c50-31a5-0ea8-e6fb0f6091d9",
+      "layout": {
+        "x": 0,
+        "y": 6,
+        "width": 12,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "67e57e15-dc7c-d35e-c78b-4db4f09823e3"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": true,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Recommendation",
+        "yColumns": [
+          "MonthlySavings"
+        ],
+        "seriesColumns": null,
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "05656ca7-ef90-e918-9251-981d0230d82f",
+      "title": "Savings by optimization area",
+      "visualType": "pie",
+      "pageId": "af6cedde-1c50-31a5-0ea8-e6fb0f6091d9",
+      "layout": {
+        "x": 12,
+        "y": 6,
+        "width": 6,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "acef627d-61da-f255-0301-d56d896c8aab"
+      },
+      "visualOptions": {
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumn": "Area",
+        "yColumns": [
+          "MonthlySavings"
+        ],
+        "seriesColumns": null,
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "labelDisabled": false,
+        "pie__label": [
+          "name",
+          "percentage"
+        ],
+        "tooltipDisabled": false,
+        "pie__tooltip": [
+          "name",
+          "percentage",
+          "value"
+        ],
+        "pie__orderBy": "size",
+        "pie__kind": "donut",
+        "pie__topNSlices": null,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "Area",
+            "parameterId": "29953c04-3d2f-26e2-b269-2a374b59ef78",
+            "disabled": false
+          }
+        ],
+        "drillthrough": []
+      }
+    },
+    {
+      "id": "947a1495-9b40-e210-c84f-7f483da5624b",
+      "title": "Recommendations by area",
+      "visualType": "pie",
+      "pageId": "af6cedde-1c50-31a5-0ea8-e6fb0f6091d9",
+      "layout": {
+        "x": 18,
+        "y": 6,
+        "width": 6,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "2cf228f2-a7f8-2475-3993-f56767f51469"
+      },
+      "visualOptions": {
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumn": "Area",
+        "yColumns": [
+          "Recommendations"
+        ],
+        "seriesColumns": null,
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "labelDisabled": false,
+        "pie__label": [
+          "name",
+          "percentage"
+        ],
+        "tooltipDisabled": false,
+        "pie__tooltip": [
+          "name",
+          "percentage",
+          "value"
+        ],
+        "pie__orderBy": "size",
+        "pie__kind": "donut",
+        "pie__topNSlices": null,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "Area",
+            "parameterId": "29953c04-3d2f-26e2-b269-2a374b59ef78",
+            "disabled": false
+          }
+        ],
+        "drillthrough": []
+      }
+    },
+    {
+      "id": "1a473953-8fe3-2cc7-1a9e-853738174ed8",
+      "title": "Potential savings by subscription",
+      "visualType": "column",
+      "pageId": "af6cedde-1c50-31a5-0ea8-e6fb0f6091d9",
+      "layout": {
+        "x": 0,
+        "y": 15,
+        "width": 12,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "13898a6c-8e58-fc3b-af6f-82703535cee5"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Subscription",
+        "yColumns": [
+          "MonthlySavings"
+        ],
+        "seriesColumns": [
+          "Area"
+        ],
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "Subscription",
+            "parameterId": "1e794525-2844-5304-cd22-2966f12c43a0",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "0fd687bd-e8eb-8b6e-00cd-7a965a9a5537",
+      "title": "Recommendations by impact and source",
+      "visualType": "table",
+      "pageId": "af6cedde-1c50-31a5-0ea8-e6fb0f6091d9",
+      "layout": {
+        "x": 12,
+        "y": 15,
+        "width": 12,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "61d31c61-11b0-53ba-aa36-340d71de96ab"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": true,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": []
+      }
+    },
+    {
+      "id": "57313b9b-a6fc-7896-5b03-1060750caa00",
+      "title": "All recommendations",
+      "visualType": "table",
+      "pageId": "af6cedde-1c50-31a5-0ea8-e6fb0f6091d9",
+      "layout": {
+        "x": 0,
+        "y": 23,
+        "width": 24,
+        "height": 12
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "ddbc3321-0fae-d64c-3366-f5815f7005cc"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "e6a0ae8d-caaf-7c81-9f4d-01bf9ef2c3ca",
+            "ruleName": "MonthlySavings scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "MonthlySavings",
+            "themeName": "warm",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "def7b00a-fd2d-b20e-3243-01ceffe8d1be",
+      "title": "About",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "93b7069d-4c8f-898d-e260-845d46b599f0",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**Rate optimization** - commitment discounts (reservations and savings plans): coverage, the effective savings rate and Azure Advisor purchase recommendations for steady on-demand usage.",
+      "visualOptions": {}
+    },
+    {
+      "id": "4f72ae5b-6b38-ec37-94bb-cb9e3abd71fc",
+      "title": "Commitment summary",
+      "hideTitle": true,
+      "description": "Coverage: share of usage cost on commitment discounts (last 30 days). Effective savings rate: (list - effective) / list, purchases excluded.",
+      "visualType": "multistat",
+      "pageId": "93b7069d-4c8f-898d-e260-845d46b599f0",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 24,
+        "height": 4
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "998c0c36-108f-59af-1831-18d5d544b403"
+      },
+      "visualOptions": {
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Value",
+        "colorRulesDisabled": true,
+        "colorStyle": "light",
+        "multiStat__displayOrientation": "horizontal",
+        "multiStat__labelColumn": "Label",
+        "multiStat__slot": {
+          "width": 5,
+          "height": 1
+        },
+        "colorRules": []
+      }
+    },
+    {
+      "id": "dcd28305-01cf-0eeb-9fa5-c4a510bcdb19",
+      "title": "Reservation and savings plan recommendations",
+      "description": "Azure Advisor purchase recommendations for the selected term and lookback. Buy in the Azure portal (Reservations or Savings plans).",
+      "visualType": "table",
+      "pageId": "93b7069d-4c8f-898d-e260-845d46b599f0",
+      "layout": {
+        "x": 0,
+        "y": 6,
+        "width": 24,
+        "height": 10
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "88e9576c-a2d0-7f37-5447-c4922ad6b0db"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "33628f67-5027-b12f-ed54-51a025f554e8",
+            "ruleName": "MonthlySavings scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "MonthlySavings",
+            "themeName": "warm",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "6a74dfd1-a847-4af8-ad60-173766df9792",
+      "title": "Steady on-demand spend on eligible services (last 30 days)",
+      "description": "On-demand usage of services that offer reservations or savings plans, used on at least 20 of the last 30 days. Ignores the time range.",
+      "visualType": "bar",
+      "pageId": "93b7069d-4c8f-898d-e260-845d46b599f0",
+      "layout": {
+        "x": 0,
+        "y": 16,
+        "width": 12,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "28b4ef93-3746-dde7-8619-f424252399a3"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": true,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "ServiceName",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": null,
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ServiceName",
+            "parameterId": "2a8a7301-d709-9932-69fa-efe00c65349f",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "d66ed07f-b3f3-1255-7b7c-a32c55ac7b5a",
+      "title": "Spend by pricing model",
+      "visualType": "stackedcolumn",
+      "pageId": "93b7069d-4c8f-898d-e260-845d46b599f0",
+      "layout": {
+        "x": 12,
+        "y": 16,
+        "width": 12,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "8a19b1a7-394c-0ebf-4a65-3840e45821f5"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Month",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": [
+          "PricingModel"
+        ],
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "237609d2-9e30-e7d0-6a6b-341272359f33",
+      "title": "Reservation and savings plan savings by resource type",
+      "visualType": "column",
+      "pageId": "93b7069d-4c8f-898d-e260-845d46b599f0",
+      "layout": {
+        "x": 0,
+        "y": 25,
+        "width": 24,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "9dfe50bd-c093-4ab2-ed2d-31d3a3a0257f"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "ResourceType",
+        "yColumns": [
+          "MonthlySavings"
+        ],
+        "seriesColumns": [
+          "Term"
+        ],
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "451832af-e0a0-3b05-0874-b98ef6c9a6db",
+      "title": "About",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "6bf265a1-de6d-15b9-e782-0ac73832eece",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**Usage optimization** - right-size or shut down underused resources, clean up unused ones (unattached disks, network interfaces and public IP addresses, empty network security groups and plans) and stop non-production resources outside working days.",
+      "visualOptions": {}
+    },
+    {
+      "id": "450f8b18-7885-9e76-34d6-ed559613f07f",
+      "title": "Usage optimization summary",
+      "hideTitle": true,
+      "visualType": "multistat",
+      "pageId": "6bf265a1-de6d-15b9-e782-0ac73832eece",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 24,
+        "height": 4
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "c4afbc46-97a4-2d23-1ba5-d7cfdec77ebc"
+      },
+      "visualOptions": {
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Value",
+        "colorRulesDisabled": true,
+        "colorStyle": "light",
+        "multiStat__displayOrientation": "horizontal",
+        "multiStat__labelColumn": "Label",
+        "multiStat__slot": {
+          "width": 6,
+          "height": 1
+        },
+        "colorRules": []
+      }
+    },
+    {
+      "id": "81918a92-9fb2-3662-65fc-e44d8b14d69e",
+      "title": "Right-size and shut down",
+      "description": "Azure Advisor: virtual machines and databases with low CPU and memory use (95th percentile) over the observation period.",
+      "visualType": "table",
+      "pageId": "6bf265a1-de6d-15b9-e782-0ac73832eece",
+      "layout": {
+        "x": 0,
+        "y": 6,
+        "width": 24,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "e6997969-4871-ad81-5abe-cdc41dd9ea51"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "87fdf9b4-256a-735e-38c2-0b4f7292fbe8",
+            "ruleName": "MonthlySavings scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "MonthlySavings",
+            "themeName": "warm",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "aa108902-5f76-479a-89f6-1d8618421a46",
+      "title": "Unused, idle and retiring resources",
+      "description": "FinOps hub Resource Graph checks and Azure Advisor clean-up recommendations, with the cost each resource had in the last 30 days. Savings are estimated for unused resources only (their cost); retiring SKUs and other changes show Not estimated.",
+      "visualType": "table",
+      "pageId": "6bf265a1-de6d-15b9-e782-0ac73832eece",
+      "layout": {
+        "x": 0,
+        "y": 15,
+        "width": 16,
+        "height": 10
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "a535acfa-6a58-6174-4d09-298637a9dfea"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "060c5469-c10a-cbc6-1506-00acb3afafc9",
+            "ruleName": "CostLast30Days scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "CostLast30Days",
+            "themeName": "warm",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "6ed48be3-26dd-3ca7-acd8-8484933b07a6",
+      "title": "Clean-up recommendations by type",
+      "visualType": "bar",
+      "pageId": "6bf265a1-de6d-15b9-e782-0ac73832eece",
+      "layout": {
+        "x": 16,
+        "y": 15,
+        "width": 8,
+        "height": 10
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "1b1308ed-2227-73e2-6be6-7bde6093c3a5"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": true,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Recommendation",
+        "yColumns": [
+          "Resources"
+        ],
+        "seriesColumns": null,
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "19d0c067-2068-9c80-3327-3ac638d25f38",
+      "title": "Weekend spend of compute, web, database and analytics resources",
+      "description": "Resource groups that cost as much on Saturday and Sunday as on weekdays are candidates for auto-shutdown or scale-down schedules. Weekend savings per month = weekend daily average x 8.7 days.",
+      "visualType": "table",
+      "pageId": "6bf265a1-de6d-15b9-e782-0ac73832eece",
+      "layout": {
+        "x": 0,
+        "y": 25,
+        "width": 24,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "75c386e2-cc4b-05a8-d3f9-9758c9cab89a"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "baa56a44-e68f-0a95-a990-3d17ca95870e",
+            "ruleName": "WeekendSavingsPerMonth scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "WeekendSavingsPerMonth",
+            "themeName": "warm",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "e401b1c5-75ee-19a5-8d95-187751fdf67c",
+      "title": "About",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "6e197817-4bdb-c7fd-ee53-a312bae02b58",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**Licensing & sustainability** - Azure Hybrid Benefit candidates (Windows Server and SQL Server licenses with Software Assurance), Marketplace and third-party spend, and the carbon emissions that right-sizing would avoid (Azure Advisor).",
+      "visualOptions": {}
+    },
+    {
+      "id": "ba9c7643-6fb6-961b-3027-3fc68623fac3",
+      "title": "Licensing and carbon summary",
+      "hideTitle": true,
+      "visualType": "multistat",
+      "pageId": "6e197817-4bdb-c7fd-ee53-a312bae02b58",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 24,
+        "height": 4
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "0ac1ac33-9a78-ef2c-1490-c9411f22e786"
+      },
+      "visualOptions": {
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Value",
+        "colorRulesDisabled": true,
+        "colorStyle": "light",
+        "multiStat__displayOrientation": "horizontal",
+        "multiStat__labelColumn": "Label",
+        "multiStat__slot": {
+          "width": 5,
+          "height": 1
+        },
+        "colorRules": []
+      }
+    },
+    {
+      "id": "6b1b9af9-1953-14a8-d2bf-e1500b89bfdb",
+      "title": "Azure Hybrid Benefit candidates",
+      "description": "Virtual machines and SQL virtual machines without Azure Hybrid Benefit. Applies when you own eligible licenses with Software Assurance or subscriptions.",
+      "visualType": "table",
+      "pageId": "6e197817-4bdb-c7fd-ee53-a312bae02b58",
+      "layout": {
+        "x": 0,
+        "y": 6,
+        "width": 24,
+        "height": 7
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "0cc90919-76fc-4049-0bbd-809ed3ef1431"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": true,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": []
+      }
+    },
+    {
+      "id": "191bd98d-75db-fa9c-82a8-ff58867769e7",
+      "title": "Carbon savings from right-sizing (kgCO2e / month)",
+      "visualType": "bar",
+      "pageId": "6e197817-4bdb-c7fd-ee53-a312bae02b58",
+      "layout": {
+        "x": 0,
+        "y": 13,
+        "width": 12,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "7eeeab64-1b29-32f4-2a30-7c2f3061565b"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": true,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Resource",
+        "yColumns": [
+          "CarbonSavings"
+        ],
+        "seriesColumns": null,
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "eeabb7cb-f65d-6d74-1c96-c1e11551d725",
+      "title": "Spend by publisher",
+      "visualType": "table",
+      "pageId": "6e197817-4bdb-c7fd-ee53-a312bae02b58",
+      "layout": {
+        "x": 12,
+        "y": 13,
+        "width": 12,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "49b8a1ec-91e1-1d7a-f0ac-069ed9cd6bbc"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": true,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": []
+      }
+    }
+  ],
+  "baseQueries": [
+    {
+      "id": "7ea80081-70b1-2273-094a-75d725a269a9",
+      "queryId": "f69b25d6-e322-abfa-cd9b-14c5466136c4",
+      "variableName": "CostsInScope"
+    },
+    {
+      "id": "77651241-6319-c0cc-ba03-ba6d6a2242b3",
+      "queryId": "a30074db-eacc-d5ee-d268-707fa131ca41",
+      "variableName": "CostsInPeriod"
+    },
+    {
+      "id": "ad99f523-588c-b71f-f775-4ec9a73a7e66",
+      "queryId": "7335f870-b89c-2933-a50e-2558b508133e",
+      "variableName": "ActiveRecommendations"
+    }
+  ],
+  "parameters": [
+    {
+      "kind": "duration",
+      "id": "82e52e04-06a8-3a29-911e-00c245d55bf5",
+      "displayName": "Time range",
+      "description": "Charge period of the costs. Tiles that compare periods, forecast or detect anomalies use their own windows (see the tile descriptions).",
+      "beginVariableName": "_startTime",
+      "endVariableName": "_endTime",
+      "defaultValue": {
+        "kind": "dynamic",
+        "count": 3,
+        "unit": "months"
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "cc915ae6-4a1f-f6e6-de6e-ef9ef4d8fed4",
+      "displayName": "Currency",
+      "description": "Billing currency. Costs in different currencies are not converted, so totals use one currency at a time.",
+      "variableName": "selectedBillingCurrency",
+      "selectionType": "scalar",
+      "includeAllOption": false,
+      "defaultValue": {
+        "kind": "query-result"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "BillingCurrency",
+          "label": "Label"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "e3735627-82a9-1e90-83cc-602e27a5289a"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "1e794525-2844-5304-cd22-2966f12c43a0",
+      "displayName": "Subscription",
+      "description": "Subscriptions (FOCUS sub accounts).",
+      "variableName": "subscriptions",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "Subscription"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "dea5fa8f-460b-2d2e-0b1a-56ba9e4bcf48"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "2b785078-468b-27bb-b0b5-45c64d3407ce",
+      "displayName": "Resource group",
+      "description": "Resource groups of the selected subscriptions.",
+      "variableName": "resourceGroups",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "ResourceGroup"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "428f3713-7b86-6501-3aef-6a0cac983fa3"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "29e68c69-c31f-2f7b-8e95-94039e38e4de",
+      "displayName": "Region",
+      "description": "Azure regions.",
+      "variableName": "regions",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "Region"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "1fe7a677-292d-3330-7212-66e92bb21470"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "67003577-3b61-d83b-2130-9bed640f541c",
+      "displayName": "Service category",
+      "description": "FOCUS service categories.",
+      "variableName": "serviceCategories",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "ServiceCategory"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "e44ca574-01be-f5f1-e71b-74ca9888d7ae"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "2a8a7301-d709-9932-69fa-efe00c65349f",
+      "displayName": "Service",
+      "description": "Services of the selected service categories.",
+      "variableName": "services",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "ServiceName"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "5e2d7531-66dc-3d11-0f24-586c5fb67531"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "d45c8bd5-12e3-a7fd-843a-2f1954286c61",
+      "displayName": "Tag",
+      "description": "Tag key used by the \"by tag\" visuals and by the Tag value filter.",
+      "variableName": "tagKey",
+      "selectionType": "scalar",
+      "includeAllOption": false,
+      "defaultValue": {
+        "kind": "query-result"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "TagKey",
+          "label": "Label"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "b28b13f4-dc8e-71b4-53af-d3046677b3b5"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "b6e64bb3-bc1e-ffe9-2438-9de2f5b51ee3",
+      "displayName": "Tag value",
+      "description": "Values of the selected tag.",
+      "variableName": "tagValues",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "TagValue"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "60953421-7700-91f1-8163-375694ee3c7b"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "29953c04-3d2f-26e2-b269-2a374b59ef78",
+      "displayName": "Optimization area",
+      "description": "Rate optimization (reservations, savings plans), usage optimization (right-size, shut down, clean up) or licensing (Azure Hybrid Benefit).",
+      "variableName": "recommendationAreas",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "static",
+        "values": [
+          {
+            "displayText": "Rate optimization",
+            "value": "Rate optimization"
+          },
+          {
+            "displayText": "Usage optimization",
+            "value": "Usage optimization"
+          },
+          {
+            "displayText": "Licensing",
+            "value": "Licensing"
+          }
+        ]
+      },
+      "showOnPages": {
+        "kind": "selection",
+        "pageIds": [
+          "af6cedde-1c50-31a5-0ea8-e6fb0f6091d9"
+        ]
+      }
+    },
+    {
+      "kind": "string",
+      "id": "f714a0d0-236e-1b1d-65f8-c5a375315251",
+      "displayName": "Reservation term",
+      "description": "Term of the Azure Advisor reservation and savings plan recommendations.",
+      "variableName": "reservationTerm",
+      "selectionType": "scalar",
+      "includeAllOption": false,
+      "defaultValue": {
+        "kind": "value",
+        "value": "P1Y"
+      },
+      "dataSource": {
+        "kind": "static",
+        "values": [
+          {
+            "displayText": "1 year",
+            "value": "P1Y"
+          },
+          {
+            "displayText": "3 years",
+            "value": "P3Y"
+          }
+        ]
+      },
+      "showOnPages": {
+        "kind": "selection",
+        "pageIds": [
+          "af6cedde-1c50-31a5-0ea8-e6fb0f6091d9",
+          "93b7069d-4c8f-898d-e260-845d46b599f0"
+        ]
+      }
+    },
+    {
+      "kind": "string",
+      "id": "27b19245-e744-afb1-7917-2ef75cfd120c",
+      "displayName": "Usage lookback",
+      "description": "Days of usage Azure Advisor analyzed for reservation and savings plan recommendations.",
+      "variableName": "lookbackDays",
+      "selectionType": "scalar",
+      "includeAllOption": false,
+      "defaultValue": {
+        "kind": "value",
+        "value": "30"
+      },
+      "dataSource": {
+        "kind": "static",
+        "values": [
+          {
+            "displayText": "7 days",
+            "value": "7"
+          },
+          {
+            "displayText": "30 days",
+            "value": "30"
+          },
+          {
+            "displayText": "60 days",
+            "value": "60"
+          }
+        ]
+      },
+      "showOnPages": {
+        "kind": "selection",
+        "pageIds": [
+          "af6cedde-1c50-31a5-0ea8-e6fb0f6091d9",
+          "93b7069d-4c8f-898d-e260-845d46b599f0"
+        ]
+      }
+    }
+  ],
+  "dataSources": [
+    {
+      "id": "69733d7b-1c55-1d04-d672-c38305d720e2",
+      "kind": "manual-kusto",
+      "scopeId": "kusto",
+      "name": "Hub",
+      "clusterUri": "https://help.kusto.windows.net/",
+      "database": "Hub"
+    }
+  ],
+  "pages": [
+    {
+      "name": "Savings opportunities",
+      "id": "af6cedde-1c50-31a5-0ea8-e6fb0f6091d9"
+    },
+    {
+      "name": "Rate optimization",
+      "id": "93b7069d-4c8f-898d-e260-845d46b599f0"
+    },
+    {
+      "name": "Usage optimization",
+      "id": "6bf265a1-de6d-15b9-e782-0ac73832eece"
+    },
+    {
+      "name": "Licensing & sustainability",
+      "id": "6e197817-4bdb-c7fd-ee53-a312bae02b58"
+    }
+  ],
+  "queries": [
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "let currencies = Costs()\r\n    | where ChargePeriodStart >= ago(400d)\r\n    | where isnotempty(BillingCurrency)\r\n    | summarize Cost = sum(EffectiveCost) by BillingCurrency;\r\nlet currencyCount = toscalar(currencies | count);\r\ncurrencies\r\n| project BillingCurrency, Label = BillingCurrency, SortOrder = 0, Cost\r\n| union (\r\n    print BillingCurrency = '', Label = iff(currencyCount == 0, '(no data yet)', 'All currencies (not converted)'), SortOrder = 1, Cost = 0.0\r\n    | where currencyCount != 1\r\n)\r\n| order by SortOrder asc, Cost desc\r\n| project BillingCurrency, Label",
+      "id": "e3735627-82a9-1e90-83cc-602e27a5289a",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| summarize Cost = sum(EffectiveCost) by Subscription = iff(isempty(SubAccountName), '(billing account)', SubAccountName)\r\n| order by Cost desc\r\n| project Subscription",
+      "id": "dea5fa8f-460b-2d2e-0b1a-56ba9e4bcf48",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| extend Subscription = iff(isempty(SubAccountName), '(billing account)', SubAccountName)\r\n| where isempty(subscriptions) or array_length(subscriptions) == 0 or Subscription in (subscriptions)\r\n| summarize Cost = sum(EffectiveCost) by ResourceGroup = iff(isempty(x_ResourceGroupName), '(no resource group)', tolower(x_ResourceGroupName))\r\n| order by Cost desc\r\n| project ResourceGroup",
+      "id": "428f3713-7b86-6501-3aef-6a0cac983fa3",
+      "usedVariables": [
+        "subscriptions"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| summarize Cost = sum(EffectiveCost) by Region = iff(isempty(RegionName), '(no region)', RegionName)\r\n| order by Cost desc\r\n| project Region",
+      "id": "1fe7a677-292d-3330-7212-66e92bb21470",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| summarize Cost = sum(EffectiveCost) by ServiceCategory = iff(isempty(ServiceCategory), 'Other', ServiceCategory)\r\n| order by Cost desc\r\n| project ServiceCategory",
+      "id": "e44ca574-01be-f5f1-e71b-74ca9888d7ae",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| extend ServiceCategory = iff(isempty(ServiceCategory), 'Other', ServiceCategory)\r\n| where isempty(serviceCategories) or array_length(serviceCategories) == 0 or ServiceCategory in (serviceCategories)\r\n| summarize Cost = sum(EffectiveCost) by ServiceName = iff(isempty(ServiceName), '(unknown service)', ServiceName)\r\n| order by Cost desc\r\n| project ServiceName",
+      "id": "5e2d7531-66dc-3d11-0f24-586c5fb67531",
+      "usedVariables": [
+        "serviceCategories"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "let tagKeys = Costs()\r\n    | where ChargePeriodStart >= ago(400d)\r\n    | mv-expand TagKey = bag_keys(Tags) to typeof(string)\r\n    | where isnotempty(TagKey)\r\n    | summarize Cost = sum(EffectiveCost) by TagKey;\r\nlet keyCount = toscalar(tagKeys | count);\r\ntagKeys\r\n| project TagKey, Label = TagKey, SortOrder = 0, Cost\r\n| union (print TagKey = '', Label = '(no tags yet)', SortOrder = 1, Cost = 0.0 | where keyCount == 0)\r\n| order by SortOrder asc, Cost desc\r\n| project TagKey, Label",
+      "id": "b28b13f4-dc8e-71b4-53af-d3046677b3b5",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| extend TagValue = tostring(Tags[tagKey])\r\n| where isnotempty(TagValue)\r\n| summarize Cost = sum(EffectiveCost) by TagValue\r\n| order by Cost desc\r\n| project TagValue",
+      "id": "60953421-7700-91f1-8163-375694ee3c7b",
+      "usedVariables": [
+        "tagKey"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "Costs()\r\n| extend Day = startofday(ChargePeriodStart), Month = startofmonth(ChargePeriodStart)\r\n| extend Subscription = iff(isempty(SubAccountName), '(billing account)', SubAccountName)\r\n| extend ResourceGroup = iff(isempty(x_ResourceGroupName), '(no resource group)', tolower(x_ResourceGroupName))\r\n| extend Region = iff(isempty(RegionName), '(no region)', RegionName)\r\n| extend ServiceCategory = iff(isempty(ServiceCategory), 'Other', ServiceCategory)\r\n| extend ServiceName = iff(isempty(ServiceName), '(unknown service)', ServiceName)\r\n| where isempty(selectedBillingCurrency) or BillingCurrency == selectedBillingCurrency\r\n| where isempty(subscriptions) or array_length(subscriptions) == 0 or Subscription in (subscriptions)\r\n| where isempty(resourceGroups) or array_length(resourceGroups) == 0 or ResourceGroup in (resourceGroups)\r\n| where isempty(regions) or array_length(regions) == 0 or Region in (regions)\r\n| where isempty(serviceCategories) or array_length(serviceCategories) == 0 or ServiceCategory in (serviceCategories)\r\n| where isempty(services) or array_length(services) == 0 or ServiceName in (services)\r\n| where isempty(tagValues) or array_length(tagValues) == 0 or tostring(Tags[tagKey]) in (tagValues)\r\n| extend Resource = iff(isempty(ResourceName), '(no resource)', ResourceName)\r\n| extend ResourceTypeName = iff(isempty(ResourceType), '(no resource type)', ResourceType)\r\n| extend Meter = iff(isnotempty(SkuMeter), SkuMeter, iff(isnotempty(x_SkuMeterSubcategory), x_SkuMeterSubcategory, '(no meter)'))\r\n| extend MeterCategory = iff(isnotempty(x_SkuMeterCategory), x_SkuMeterCategory, ServiceName)\r\n| extend PricingModel = case(PricingCategory == 'Standard', 'On-demand', PricingCategory == 'Committed', 'Commitment discount', PricingCategory == 'Dynamic', 'Spot / dynamic', isempty(PricingCategory), 'Other', PricingCategory)\r\n| extend Usage = toreal(ConsumedQuantity), UsageUnit = iff(isnotempty(ConsumedUnit), ConsumedUnit, PricingUnit)",
+      "id": "f69b25d6-e322-abfa-cd9b-14c5466136c4",
+      "usedVariables": [
+        "selectedBillingCurrency",
+        "subscriptions",
+        "resourceGroups",
+        "regions",
+        "serviceCategories",
+        "services",
+        "tagKey",
+        "tagValues"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "CostsInScope\r\n| where ChargePeriodStart >= startofday(_startTime) and ChargePeriodStart <= _endTime",
+      "id": "a30074db-eacc-d5ee-d268-707fa131ca41",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "CostsInScope"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "Recommendations()\r\n| where x_IngestionTime > toscalar(Recommendations() | summarize max(x_IngestionTime)) - 2d\r\n| summarize arg_max(x_IngestionTime, *) by x_RecommendationId\r\n| extend Details = todynamic(x_RecommendationDetails)\r\n| extend Subscription = iff(isempty(SubAccountName), SubAccountId, SubAccountName)\r\n| extend ResourceGroup = iff(isempty(x_ResourceGroupName), '(subscription)', tolower(x_ResourceGroupName))\r\n| where isempty(subscriptions) or array_length(subscriptions) == 0 or Subscription in (subscriptions)\r\n| where isempty(resourceGroups) or array_length(resourceGroups) == 0 or ResourceGroup in (resourceGroups)\r\n| extend Recommendation = iff(isempty(x_RecommendationDescription), '(unspecified)', x_RecommendationDescription)\r\n| extend Term = tostring(Details.x_Term), LookbackDays = tostring(Details.x_LookbackPeriod)\r\n| where isempty(Term) or (Term == reservationTerm and LookbackDays == lookbackDays)\r\n| extend Area = case(Recommendation has_any ('reserved instance', 'reservation', 'reservations', 'reserved capacity', 'savings plan'), 'Rate optimization', Recommendation has 'Hybrid Benefit', 'Licensing', 'Usage optimization')\n| where isempty(recommendationAreas) or array_length(recommendationAreas) == 0 or Area in (recommendationAreas)\r\n| extend ResourceKey = tolower(ResourceId)\r\n| join kind=leftouter (Costs() | where ChargePeriodStart > ago(31d) and isnotempty(ResourceId) | summarize ResourceCost30 = sum(EffectiveCost) by ResourceKey = tolower(ResourceId)) on ResourceKey\r\n| extend AdvisorSavings = max_of(coalesce(x_EffectiveCostSavings, 0.0), coalesce(toreal(Details.x_SavingsAmount), 0.0), coalesce(toreal(Details.x_AnnualSavingsAmount) / 12.0, 0.0))\r\n| extend IsCleanup = Recommendation matches regex @'(?i)(unattached|orphaned|not attached|not associated|without (any|a) backend|no apps hosted|no associated databases|has no connections|powered off but not deallocated|not in provisioned state|not connected to any resource)'\r\n| extend CostKey = iff(AdvisorSavings <= 0 and IsCleanup and isnotempty(ResourceKey), ResourceKey, x_RecommendationId)\r\n| sort by CostKey asc, x_RecommendationId asc\r\n| extend FirstForResource = row_number(1, prev(CostKey) != CostKey) == 1\r\n| extend MonthlySavings = iff(AdvisorSavings > 0, AdvisorSavings, iff(IsCleanup and FirstForResource, coalesce(ResourceCost30, 0.0), 0.0))\r\n| extend SavingsBasis = case(AdvisorSavings > 0, 'Azure Advisor estimate', not(IsCleanup) or coalesce(ResourceCost30, 0.0) <= 0, 'Not estimated', FirstForResource, 'Resource cost, last 30 days', 'Counted in another recommendation for this resource')\r\n| extend Impact = iff(isempty(tostring(Details.x_RecommendationImpact)), '-', tostring(Details.x_RecommendationImpact))\r\n| extend Source = iff(isnotempty(tostring(Details.x_RecommendationProvider)), tostring(Details.x_RecommendationProvider), iff(isempty(x_SourceName), 'FinOps hub', x_SourceName))\r\n| extend Resource = iff(isempty(ResourceName), Subscription, ResourceName)\r\n| extend Action = iff(isnotempty(tostring(Details.x_RecommendationMessage)), tostring(Details.x_RecommendationMessage), tostring(Details.x_RecommendationSolution))\r\n| extend CarbonSavings = toreal(Details.x_PotentialMonthlyCarbonSavings)\r\n| extend Portal = iff(ResourceId startswith '/subscriptions/' and ResourceId contains '/providers/', strcat('https://portal.azure.com/#@/resource', ResourceId, '/overview'), 'https://portal.azure.com/#view/Microsoft_Azure_Expert/AdvisorMenuBlade/~/Cost')",
+      "id": "7335f870-b89c-2933-a50e-2558b508133e",
+      "usedVariables": [
+        "subscriptions",
+        "resourceGroups",
+        "recommendationAreas",
+        "reservationTerm",
+        "lookbackDays"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "let currency = coalesce(toscalar(CostsInScope | summarize take_any(BillingCurrency)), '');\r\nlet latestDay = coalesce(toscalar(CostsInScope | summarize max(Day)), startofday(now()));\r\nlet monthlySpend = coalesce(toscalar(CostsInScope | where Day > latestDay - 30d | summarize sum(EffectiveCost)), 0.0);\r\nlet savings = coalesce(toscalar(ActiveRecommendations | summarize sum(MonthlySavings)), 0.0);\r\nlet recommendationCount = toscalar(ActiveRecommendations | count);\r\nlet affected = toscalar(ActiveRecommendations | where isnotempty(ResourceId) | summarize dcount(tolower(ResourceId)));\r\nlet carbon = coalesce(toscalar(ActiveRecommendations | summarize sum(CarbonSavings)), 0.0);\r\nlet money = (value: real) {\r\n    let amount = round(abs(value), 2);\r\n    let whole = tolong(amount);\r\n    let cents = tolong(round((amount - whole) * 100, 0));\r\n    iff(isnull(value), '-', strcat(iff(value < 0, '-', ''), reverse(strcat_array(extract_all(@'(\\d{1,3})', reverse(tostring(whole))), ',')), '.', iff(cents < 10, '0', ''), tostring(cents), iff(isempty(currency), '', strcat(' ', currency))))\r\n};\r\ndatatable(SortOrder: int, Label: string)[1, 'Potential savings / month', 2, 'Potential savings / year', 3, 'Recommendations', 4, 'Resources and scopes affected', 5, 'Savings vs monthly spend', 6, 'Carbon savings (kgCO2e / month)']\r\n| extend Value = case(\r\n    SortOrder == 1, money(savings),\r\n    SortOrder == 2, money(savings * 12),\r\n    SortOrder == 3, tostring(recommendationCount),\r\n    SortOrder == 4, tostring(affected),\r\n    SortOrder == 5, iff(monthlySpend == 0, '-', strcat(tostring(round(savings * 100.0 / monthlySpend, 1)), '%')),\r\n    tostring(round(carbon, 1)))\r\n| order by SortOrder asc\r\n| project Label, Value",
+      "id": "acc182a0-6947-9f4e-249e-8ee3c3e44e7b",
+      "usedVariables": [
+        "CostsInScope",
+        "ActiveRecommendations"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "ActiveRecommendations\r\n| summarize MonthlySavings = round(sum(MonthlySavings), 2) by Recommendation\r\n| where MonthlySavings > 0\r\n| top 10 by MonthlySavings",
+      "id": "67e57e15-dc7c-d35e-c78b-4db4f09823e3",
+      "usedVariables": [
+        "ActiveRecommendations"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "ActiveRecommendations\r\n| summarize MonthlySavings = round(sum(MonthlySavings), 2) by Area\r\n| where MonthlySavings > 0",
+      "id": "acef627d-61da-f255-0301-d56d896c8aab",
+      "usedVariables": [
+        "ActiveRecommendations"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "ActiveRecommendations\r\n| summarize Recommendations = count() by Area",
+      "id": "2cf228f2-a7f8-2475-3993-f56767f51469",
+      "usedVariables": [
+        "ActiveRecommendations"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "ActiveRecommendations\r\n| summarize MonthlySavings = round(sum(MonthlySavings), 2) by Subscription, Area\r\n| order by MonthlySavings desc",
+      "id": "13898a6c-8e58-fc3b-af6f-82703535cee5",
+      "usedVariables": [
+        "ActiveRecommendations"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "ActiveRecommendations\r\n| summarize Recommendations = count(), MonthlySavings = round(sum(MonthlySavings), 2) by Source, Impact\r\n| order by MonthlySavings desc",
+      "id": "61d31c61-11b0-53ba-aa36-340d71de96ab",
+      "usedVariables": [
+        "ActiveRecommendations"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "ActiveRecommendations\r\n| project Area, Recommendation, Resource, ResourceGroup, Subscription, Impact, MonthlySavings = round(MonthlySavings, 2), AnnualSavings = round(MonthlySavings * 12, 2), SavingsBasis,\r\n    Term, LookbackDays, Action, Source, Portal\r\n| order by MonthlySavings desc",
+      "id": "ddbc3321-0fae-d64c-3366-f5815f7005cc",
+      "usedVariables": [
+        "ActiveRecommendations"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "let currency = coalesce(toscalar(CostsInScope | summarize take_any(BillingCurrency)), '');\r\nlet latestDay = coalesce(toscalar(CostsInScope | summarize max(Day)), startofday(now()));\r\nlet recentUsage = CostsInScope | where Day > latestDay - 30d and ChargeCategory == 'Usage';\r\nlet usageCost = coalesce(toscalar(recentUsage | summarize sum(EffectiveCost)), 0.0);\r\nlet covered = coalesce(toscalar(recentUsage | where PricingCategory == 'Committed' or isnotempty(CommitmentDiscountId) | summarize sum(EffectiveCost)), 0.0);\r\nlet eligible = coalesce(toscalar(recentUsage | where PricingCategory == 'Standard' and isempty(CommitmentDiscountId) | where ServiceName has_any ('Virtual Machines', 'SQL Database', 'SQL Managed Instance', 'Cosmos DB', 'App Service', 'Fabric', 'Databricks', 'Synapse', 'Redis', 'PostgreSQL', 'MySQL', 'Data Explorer', 'Azure Files', 'Storage', 'Dedicated Host', 'VMware', 'Container Apps', 'Functions', 'Red Hat', 'NetApp', 'Backup', 'Kubernetes') | summarize sum(EffectiveCost)), 0.0);\r\nlet listCost = coalesce(toscalar(CostsInPeriod | where ChargeCategory != 'Purchase' | summarize sum(ListCost)), 0.0);\r\nlet effectiveCost = coalesce(toscalar(CostsInPeriod | where ChargeCategory != 'Purchase' | summarize sum(EffectiveCost)), 0.0);\r\nlet rateSavings = coalesce(toscalar(ActiveRecommendations | where Area == 'Rate optimization' | summarize sum(MonthlySavings)), 0.0);\r\nlet money = (value: real) {\r\n    let amount = round(abs(value), 2);\r\n    let whole = tolong(amount);\r\n    let cents = tolong(round((amount - whole) * 100, 0));\r\n    iff(isnull(value), '-', strcat(iff(value < 0, '-', ''), reverse(strcat_array(extract_all(@'(\\d{1,3})', reverse(tostring(whole))), ',')), '.', iff(cents < 10, '0', ''), tostring(cents), iff(isempty(currency), '', strcat(' ', currency))))\r\n};\r\ndatatable(SortOrder: int, Label: string)[1, 'Commitment coverage', 2, 'On-demand spend on eligible services (30 days)', 3, 'Reservation and savings plan savings / month', 4, 'Effective savings rate', 5, 'Commitment savings in period']\r\n| extend Value = case(\r\n    SortOrder == 1, iff(usageCost == 0, '-', strcat(tostring(round(covered * 100.0 / usageCost, 1)), '%')),\r\n    SortOrder == 2, money(eligible),\r\n    SortOrder == 3, money(rateSavings),\r\n    SortOrder == 4, iff(listCost == 0, '-', strcat(tostring(round((listCost - effectiveCost) * 100.0 / listCost, 1)), '%')),\r\n    money(coalesce(toscalar(CostsInPeriod | where ChargeCategory != 'Purchase' | summarize sum(ContractedCost - EffectiveCost)), 0.0)))\r\n| order by SortOrder asc\r\n| project Label, Value",
+      "id": "998c0c36-108f-59af-1831-18d5d544b403",
+      "usedVariables": [
+        "services",
+        "CostsInScope",
+        "CostsInPeriod",
+        "ActiveRecommendations"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "ActiveRecommendations\r\n| where Area == 'Rate optimization'\r\n| project Recommendation, ResourceType = iff(isnotempty(tostring(Details.x_ReservedResourceType)), tostring(Details.x_ReservedResourceType), 'Savings plan'),\r\n    Sku = iff(isnotempty(tostring(Details.x_DisplaySKU)), tostring(Details.x_DisplaySKU), tostring(Details.x_Sku)), Region = tostring(Details.x_Region),\r\n    Quantity = iff(isnotempty(tostring(Details.x_DisplayQty)), tostring(Details.x_DisplayQty), iff(isnotempty(tostring(Details.x_Commitment)), strcat(tostring(Details.x_Commitment), ' per hour'), '')),\r\n    Term, LookbackDays, Scope = tostring(Details.x_Scope), MonthlySavings = round(MonthlySavings, 2), AnnualSavings = round(coalesce(toreal(Details.x_AnnualSavingsAmount), MonthlySavings * 12), 2), Subscription,\r\n    Portal = iff(Recommendation has 'savings plan', 'https://portal.azure.com/#view/Microsoft_Azure_Billing/SavingsPlansBrowseBlade', 'https://portal.azure.com/#view/Microsoft_Azure_Reservations/CreateBlade')\r\n| order by MonthlySavings desc",
+      "id": "88e9576c-a2d0-7f37-5447-c4922ad6b0db",
+      "usedVariables": [
+        "ActiveRecommendations"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "let latestDay = coalesce(toscalar(CostsInScope | summarize max(Day)), startofday(now()));\r\nCostsInScope\r\n| where Day > latestDay - 30d\r\n| where ChargeCategory == 'Usage' and PricingCategory == 'Standard' and isempty(CommitmentDiscountId)\r\n| where ServiceName has_any ('Virtual Machines', 'SQL Database', 'SQL Managed Instance', 'Cosmos DB', 'App Service', 'Fabric', 'Databricks', 'Synapse', 'Redis', 'PostgreSQL', 'MySQL', 'Data Explorer', 'Azure Files', 'Storage', 'Dedicated Host', 'VMware', 'Container Apps', 'Functions', 'Red Hat', 'NetApp', 'Backup', 'Kubernetes')\r\n| summarize Cost = round(sum(EffectiveCost), 2), ActiveDays = dcount(Day) by ServiceName\r\n| where ActiveDays >= 20 and Cost > 0\r\n| top 10 by Cost\r\n| project ServiceName, Cost",
+      "id": "28b4ef93-3746-dde7-8619-f424252399a3",
+      "usedVariables": [
+        "CostsInScope"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "CostsInPeriod\r\n| summarize Cost = round(sum(EffectiveCost), 2) by Month, PricingModel\r\n| order by Month asc, PricingModel asc",
+      "id": "8a19b1a7-394c-0ebf-4a65-3840e45821f5",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "ActiveRecommendations\r\n| where Area == 'Rate optimization'\r\n| extend ResourceType = iff(isempty(tostring(Details.x_ReservedResourceType)), 'Savings plan', tostring(Details.x_ReservedResourceType))\r\n| summarize MonthlySavings = round(sum(MonthlySavings), 2) by ResourceType, Term\r\n| order by MonthlySavings desc",
+      "id": "9dfe50bd-c093-4ab2-ed2d-31d3a3a0257f",
+      "usedVariables": [
+        "ActiveRecommendations"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "let currency = coalesce(toscalar(CostsInScope | summarize take_any(BillingCurrency)), '');\r\nlet usageRecommendations = ActiveRecommendations | where Area == 'Usage optimization';\r\nlet rightSizeSavings = coalesce(toscalar(usageRecommendations | where Recommendation has_any ('Right-size', 'underutilized', 'shutdown', 'Shutdown') | summarize sum(MonthlySavings)), 0.0);\r\nlet cleanupSavings = coalesce(toscalar(usageRecommendations | where not(Recommendation has_any ('Right-size', 'underutilized', 'shutdown', 'Shutdown')) | summarize sum(MonthlySavings)), 0.0);\r\nlet disks = toscalar(usageRecommendations | where Recommendation startswith 'Unattached (orphaned) disk' or Recommendation contains 'unattached disks' | summarize dcount(ResourceKey));\r\nlet addresses = toscalar(usageRecommendations | where Recommendation startswith 'Unattached (orphaned) public IP' or Recommendation contains 'unassociated public IP' | summarize dcount(ResourceKey));\r\nlet interfaces = toscalar(usageRecommendations | where Recommendation startswith 'Network interface is not attached' | summarize dcount(ResourceKey));\r\nlet securityGroups = toscalar(usageRecommendations | where Recommendation startswith 'Network security group is not associated' | summarize dcount(ResourceKey));\r\nlet money = (value: real) {\r\n    let amount = round(abs(value), 2);\r\n    let whole = tolong(amount);\r\n    let cents = tolong(round((amount - whole) * 100, 0));\r\n    iff(isnull(value), '-', strcat(iff(value < 0, '-', ''), reverse(strcat_array(extract_all(@'(\\d{1,3})', reverse(tostring(whole))), ',')), '.', iff(cents < 10, '0', ''), tostring(cents), iff(isempty(currency), '', strcat(' ', currency))))\r\n};\r\ndatatable(SortOrder: int, Label: string)[1, 'Right-size and shut down / month', 2, 'Clean-up / month', 3, 'Unattached disks', 4, 'Unused public IP addresses', 5, 'Unattached network interfaces', 6, 'Empty network security groups']\r\n| extend Value = case(\r\n    SortOrder == 1, money(rightSizeSavings),\r\n    SortOrder == 2, money(cleanupSavings),\r\n    SortOrder == 3, tostring(disks),\r\n    SortOrder == 4, tostring(addresses),\r\n    SortOrder == 5, tostring(interfaces),\r\n    tostring(securityGroups))\r\n| order by SortOrder asc\r\n| project Label, Value",
+      "id": "c4afbc46-97a4-2d23-1ba5-d7cfdec77ebc",
+      "usedVariables": [
+        "CostsInScope",
+        "ActiveRecommendations"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "ActiveRecommendations\r\n| where Area == 'Usage optimization' and Recommendation has_any ('Right-size', 'underutilized', 'shutdown', 'Shutdown')\r\n| project Recommendation, Resource, ResourceGroup, Subscription, CurrentSku = iff(isnotempty(tostring(Details.x_CurrentSku)), tostring(Details.x_CurrentSku), tostring(Details.x_DatabaseName)),\r\n    Action = iff(isnotempty(Action), Action, tostring(Details.x_Recommended_SKU)), TargetSku = iff(isnotempty(tostring(Details.x_TargetSku)), tostring(Details.x_TargetSku), tostring(Details.x_Recommended_SKU)),\r\n    CpuP95 = toreal(Details.x_MaxCpuP95), MemoryP95 = toreal(Details.x_MaxMemoryP95),\r\n    MonthlySavings = round(MonthlySavings, 2), CarbonSavings = round(CarbonSavings, 2), Portal\r\n| order by MonthlySavings desc",
+      "id": "e6997969-4871-ad81-5abe-cdc41dd9ea51",
+      "usedVariables": [
+        "ActiveRecommendations"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "ActiveRecommendations\r\n| where Area == 'Usage optimization' and not(Recommendation has_any ('Right-size', 'underutilized', 'shutdown', 'Shutdown'))\r\n| project Recommendation, Resource, ResourceType, ResourceGroup, Subscription, CostLast30Days = round(coalesce(ResourceCost30, 0.0), 2), MonthlySavings = round(MonthlySavings, 2), SavingsBasis, Source, Portal\r\n| order by MonthlySavings desc, Recommendation asc",
+      "id": "a535acfa-6a58-6174-4d09-298637a9dfea",
+      "usedVariables": [
+        "ActiveRecommendations"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "ActiveRecommendations\r\n| where Area == 'Usage optimization' and not(Recommendation has_any ('Right-size', 'underutilized', 'shutdown', 'Shutdown'))\r\n| summarize Resources = count() by Recommendation\r\n| top 10 by Resources",
+      "id": "1b1308ed-2227-73e2-6be6-7bde6093c3a5",
+      "usedVariables": [
+        "ActiveRecommendations"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory in ('Compute', 'Web', 'Containers', 'Databases', 'Analytics')\r\n| summarize Cost = sum(EffectiveCost) by Subscription, ResourceGroup, Day\r\n| extend Weekend = dayofweek(Day) in (0d, 6d)\r\n| summarize WeekdayAverage = avgif(Cost, not(Weekend)), WeekendAverage = avgif(Cost, Weekend), Days = count() by Subscription, ResourceGroup\r\n| where WeekdayAverage > 0 and isnotnull(WeekendAverage)\r\n| project ResourceGroup, Subscription, WeekdayAverage = round(WeekdayAverage, 2), WeekendAverage = round(WeekendAverage, 2), WeekendRatioPercent = round(WeekendAverage * 100.0 / WeekdayAverage, 1),\r\n    WeekendSavingsPerMonth = round(WeekendAverage * 8.7, 2), Days\r\n| order by WeekendSavingsPerMonth desc\r\n| take 25",
+      "id": "75c386e2-cc4b-05a8-d3f9-9758c9cab89a",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "let currency = coalesce(toscalar(CostsInScope | summarize take_any(BillingCurrency)), '');\r\nlet hybridBenefit = toscalar(ActiveRecommendations | where Area == 'Licensing' | count);\r\nlet carbon = coalesce(toscalar(ActiveRecommendations | summarize sum(CarbonSavings)), 0.0);\r\nlet carbonResources = toscalar(ActiveRecommendations | where CarbonSavings > 0 | count);\r\nlet thirdParty = coalesce(toscalar(CostsInPeriod | where isnotempty(PublisherName) and PublisherName !has 'Microsoft' | summarize sum(EffectiveCost)), 0.0);\r\nlet publishers = toscalar(CostsInPeriod | summarize dcount(PublisherName));\r\nlet money = (value: real) {\r\n    let amount = round(abs(value), 2);\r\n    let whole = tolong(amount);\r\n    let cents = tolong(round((amount - whole) * 100, 0));\r\n    iff(isnull(value), '-', strcat(iff(value < 0, '-', ''), reverse(strcat_array(extract_all(@'(\\d{1,3})', reverse(tostring(whole))), ',')), '.', iff(cents < 10, '0', ''), tostring(cents), iff(isempty(currency), '', strcat(' ', currency))))\r\n};\r\ndatatable(SortOrder: int, Label: string)[1, 'Azure Hybrid Benefit candidates', 2, 'Carbon savings (kgCO2e / month)', 3, 'Resources with carbon savings', 4, 'Marketplace and third-party spend', 5, 'Publishers']\r\n| extend Value = case(\r\n    SortOrder == 1, tostring(hybridBenefit),\r\n    SortOrder == 2, tostring(round(carbon, 1)),\r\n    SortOrder == 3, tostring(carbonResources),\r\n    SortOrder == 4, money(thirdParty),\r\n    tostring(publishers))\r\n| order by SortOrder asc\r\n| project Label, Value",
+      "id": "0ac1ac33-9a78-ef2c-1490-c9411f22e786",
+      "usedVariables": [
+        "CostsInScope",
+        "CostsInPeriod",
+        "ActiveRecommendations"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "ActiveRecommendations\r\n| where Area == 'Licensing'\r\n| project Recommendation, Resource, ResourceType, ResourceGroup, Subscription, CostLast30Days = round(coalesce(ResourceCost30, 0.0), 2), Source, Portal",
+      "id": "0cc90919-76fc-4049-0bbd-809ed3ef1431",
+      "usedVariables": [
+        "ActiveRecommendations"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "ActiveRecommendations\r\n| where CarbonSavings > 0\r\n| summarize CarbonSavings = round(sum(CarbonSavings), 3) by Resource\r\n| top 15 by CarbonSavings",
+      "id": "7eeeab64-1b29-32f4-2a30-7c2f3061565b",
+      "usedVariables": [
+        "ActiveRecommendations"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "69733d7b-1c55-1d04-d672-c38305d720e2"
+      },
+      "text": "CostsInPeriod\r\n| summarize Cost = round(sum(EffectiveCost), 2), Services = dcount(ServiceName), Resources = dcount(ResourceId) by Publisher = iff(isempty(PublisherName), '(unknown)', PublisherName), ChargeCategory\r\n| order by Cost desc",
+      "id": "49b8a1ec-91e1-1d7a-f0ac-069ed9cd6bbc",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    }
+  ]
+}

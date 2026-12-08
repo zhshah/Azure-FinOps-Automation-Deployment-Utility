@@ -1,0 +1,1430 @@
+{
+  "$schema": "https://dataexplorer.azure.com/static/d/schema/60/dashboard.json",
+  "id": "675a6e1d-4bbf-4483-04d4-d530b0423b45",
+  "schema_version": "60",
+  "title": "FinOps 8 - Governance & data quality",
+  "tiles": [
+    {
+      "id": "1c14eb00-3613-dbd8-5194-638d57c232b3",
+      "title": "About",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "7e087522-0806-3e85-a496-475bdff3c677",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**Data quality** - is the cost data complete and current? Freshness, coverage per subscription, completeness of the FOCUS columns used for allocation and reporting, and the loads into Microsoft Fabric. Freshness and loads ignore the filters.",
+      "visualOptions": {}
+    },
+    {
+      "id": "58e1325c-dc09-5f81-0f6a-866f6c965571",
+      "title": "Data freshness",
+      "hideTitle": true,
+      "visualType": "multistat",
+      "pageId": "7e087522-0806-3e85-a496-475bdff3c677",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 24,
+        "height": 4
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "1b8cf94b-414f-09f8-cd14-edcdc757eacc"
+      },
+      "visualOptions": {
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Value",
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "multiStat__displayOrientation": "horizontal",
+        "multiStat__labelColumn": "Label",
+        "multiStat__slot": {
+          "width": 6,
+          "height": 1
+        },
+        "colorRules": [
+          {
+            "id": "fd454017-e101-14b6-0971-80a3b49496d8",
+            "ruleType": "colorByCondition",
+            "applyToColumn": null,
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Status",
+                "operator": "==",
+                "values": [
+                  "stale"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "red",
+            "tag": "Data is more than 3 days old",
+            "icon": "warning",
+            "ruleName": "Data is more than 3 days old",
+            "visualType": "multistat"
+          },
+          {
+            "id": "8f63b5e7-d766-cf4f-46f3-39351e1cf052",
+            "ruleType": "colorByCondition",
+            "applyToColumn": null,
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Status",
+                "operator": "==",
+                "values": [
+                  "fresh"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "green",
+            "tag": "Data is current",
+            "icon": "completed",
+            "ruleName": "Data is current",
+            "visualType": "multistat"
+          }
+        ]
+      }
+    },
+    {
+      "id": "1d322b22-7e74-4c41-8079-720b51d1f18f",
+      "title": "Column completeness (% of cost)",
+      "description": "Share of cost with a value in the columns that allocation, showback and optimization rely on.",
+      "visualType": "table",
+      "pageId": "7e087522-0806-3e85-a496-475bdff3c677",
+      "layout": {
+        "x": 0,
+        "y": 6,
+        "width": 10,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "26fd80ad-fc82-c041-ee82-1b71367ad12f"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "29fafafc-88c8-885c-3634-8d7ee618a469",
+            "ruleType": "colorByCondition",
+            "applyToColumn": "Status",
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Status",
+                "operator": "==",
+                "values": [
+                  "Good"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "green",
+            "tag": "Good",
+            "icon": "completed",
+            "ruleName": "Good",
+            "visualType": "table"
+          },
+          {
+            "id": "5fbfe0d7-5f8c-ce31-43f9-afe195242ad3",
+            "ruleType": "colorByCondition",
+            "applyToColumn": "Status",
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Status",
+                "operator": "==",
+                "values": [
+                  "Review"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "yellow",
+            "tag": "Review",
+            "icon": "warning",
+            "ruleName": "Review",
+            "visualType": "table"
+          },
+          {
+            "id": "1a99650c-29e0-b1a2-0cb6-fdcde13c7af6",
+            "ruleType": "colorByCondition",
+            "applyToColumn": "Status",
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Status",
+                "operator": "==",
+                "values": [
+                  "Poor"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "red",
+            "tag": "Poor",
+            "icon": "critical",
+            "ruleName": "Poor",
+            "visualType": "table"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c1f1e388-4ade-ffb4-3ed9-bb26c27c71f3",
+      "title": "Coverage by subscription",
+      "description": "Days missing: days between the first and latest cost date without any cost row.",
+      "visualType": "table",
+      "pageId": "7e087522-0806-3e85-a496-475bdff3c677",
+      "layout": {
+        "x": 10,
+        "y": 6,
+        "width": 14,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "3de6a49d-d41a-8af8-d7d1-eba3757068ff"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "Subscription",
+            "parameterId": "8c081472-b536-0a6f-0cdd-2b32f6093e01",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "4672fde8-5b84-e269-090f-f243b28bd440",
+            "ruleType": "colorByCondition",
+            "applyToColumn": "DaysMissing",
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "DaysMissing",
+                "operator": ">",
+                "values": [
+                  "0"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "yellow",
+            "tag": "Days without cost",
+            "icon": "warning",
+            "ruleName": "Days without cost",
+            "visualType": "table"
+          }
+        ]
+      }
+    },
+    {
+      "id": "69c7b3e2-a5ba-069f-91b0-b0c0ff2dc693",
+      "title": "Rows loaded per day (last 30 days)",
+      "visualType": "stackedcolumn",
+      "pageId": "7e087522-0806-3e85-a496-475bdff3c677",
+      "layout": {
+        "x": 0,
+        "y": 15,
+        "width": 12,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "f9337e41-49eb-2c20-7b58-6b21de5815e6"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "LoadDay",
+        "yColumns": [
+          "Rows"
+        ],
+        "seriesColumns": [
+          "Subscription"
+        ],
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "2ee606cb-c7c4-632c-6223-2ea3c441cae1",
+      "title": "Rows by month and subscription",
+      "visualType": "table",
+      "pageId": "7e087522-0806-3e85-a496-475bdff3c677",
+      "layout": {
+        "x": 12,
+        "y": 15,
+        "width": 12,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "0a4a1f56-f4df-7d55-0f4a-783ea9628a37"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": true,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": []
+      }
+    },
+    {
+      "id": "9fc5df67-8dcd-ff9d-92ae-c696318a03fc",
+      "title": "About",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "2b92d245-8a98-44a2-98c4-1da7d4e400c4",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**Policy & governance** - where and what is deployed: costs by region against the **Allowed regions** filter, resource types in use, charge categories and Marketplace purchases.",
+      "visualOptions": {}
+    },
+    {
+      "id": "c44068fe-399f-f114-ddaa-99ae956a3f13",
+      "title": "Governance summary",
+      "hideTitle": true,
+      "visualType": "multistat",
+      "pageId": "2b92d245-8a98-44a2-98c4-1da7d4e400c4",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 24,
+        "height": 4
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "51c6ab55-5e4f-7a7c-129b-3630db66677e"
+      },
+      "visualOptions": {
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Value",
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "multiStat__displayOrientation": "horizontal",
+        "multiStat__labelColumn": "Label",
+        "multiStat__slot": {
+          "width": 5,
+          "height": 1
+        },
+        "colorRules": [
+          {
+            "id": "85f46bd3-d973-9a1d-f7a8-d514334f28ed",
+            "ruleType": "colorByCondition",
+            "applyToColumn": null,
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Status",
+                "operator": "==",
+                "values": [
+                  "bad"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "red",
+            "tag": "Cost outside allowed regions",
+            "icon": "critical",
+            "ruleName": "Cost outside allowed regions",
+            "visualType": "multistat"
+          }
+        ]
+      }
+    },
+    {
+      "id": "b250f86c-a05e-0e84-394e-022d35c3efb7",
+      "title": "Cost by region and policy status",
+      "visualType": "table",
+      "pageId": "2b92d245-8a98-44a2-98c4-1da7d4e400c4",
+      "layout": {
+        "x": 0,
+        "y": 6,
+        "width": 12,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "0faaa406-9b11-2cbb-4609-1cc09b1ee978"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "Region",
+            "parameterId": "3e14ceb7-1c9c-179d-8e7e-5e91bd3675ae",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "514070e3-154f-47b9-ac83-e24e4698a3be",
+            "ruleType": "colorByCondition",
+            "applyToColumn": "Status",
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Status",
+                "operator": "==",
+                "values": [
+                  "Not allowed"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "red",
+            "tag": "Not allowed",
+            "icon": "critical",
+            "ruleName": "Not allowed",
+            "visualType": "table"
+          },
+          {
+            "id": "665f4aa8-7f24-00f5-3827-f9538f1270ad",
+            "ruleType": "colorByCondition",
+            "applyToColumn": "Status",
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Status",
+                "operator": "==",
+                "values": [
+                  "Allowed"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "green",
+            "tag": "Allowed",
+            "icon": "completed",
+            "ruleName": "Allowed",
+            "visualType": "table"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6f74bd1b-c98c-df3e-5c3c-2dd2db63abbb",
+      "title": "Charges by category and class",
+      "description": "Usage, purchases, taxes, credits, adjustments and corrections.",
+      "visualType": "pie",
+      "pageId": "2b92d245-8a98-44a2-98c4-1da7d4e400c4",
+      "layout": {
+        "x": 12,
+        "y": 6,
+        "width": 12,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "c6e5c944-275e-4ebc-8c5e-c442b00f2f6a"
+      },
+      "visualOptions": {
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumn": "Charge",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": null,
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "labelDisabled": false,
+        "pie__label": [
+          "name",
+          "percentage"
+        ],
+        "tooltipDisabled": false,
+        "pie__tooltip": [
+          "name",
+          "percentage",
+          "value"
+        ],
+        "pie__orderBy": "size",
+        "pie__kind": "donut",
+        "pie__topNSlices": null,
+        "crossFilter": [],
+        "drillthrough": []
+      }
+    },
+    {
+      "id": "e5e5460c-a13a-01c4-d3be-2ea8d41c7573",
+      "title": "Resource types in use",
+      "visualType": "table",
+      "pageId": "2b92d245-8a98-44a2-98c4-1da7d4e400c4",
+      "layout": {
+        "x": 0,
+        "y": 15,
+        "width": 24,
+        "height": 10
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "4abdbbd1-f916-7231-3d81-f8837a689609"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "89869c98-d19a-6321-dec0-2161f8b79a95",
+            "ruleName": "Cost scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "Cost",
+            "themeName": "blue",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "6fc8b719-8a38-29f0-26bb-d7e3298d6e76",
+      "title": "About",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "928480f3-9bc8-8612-0125-46774c5a9892",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**Resource lifecycle** - new spend (resources billed for the first time in the last 30 days) and resources that stopped billing (deleted, deallocated or stopped) in the last 60 days. Ignores the time range.",
+      "visualOptions": {}
+    },
+    {
+      "id": "b5037520-0b14-0000-d621-8298a6da951d",
+      "title": "New resources (first cost in the last 30 days)",
+      "visualType": "table",
+      "pageId": "928480f3-9bc8-8612-0125-46774c5a9892",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 24,
+        "height": 10
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "9176d4b1-f467-facb-e9a3-d7d7f780004a"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "f26198af-a3e3-7901-e368-68e0747737aa",
+            "ruleName": "CostSinceStart scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "CostSinceStart",
+            "themeName": "warm",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "c1436d9f-9e7d-2f42-6248-8086f4920c1b",
+      "title": "Resources that stopped billing (last 60 days)",
+      "visualType": "table",
+      "pageId": "928480f3-9bc8-8612-0125-46774c5a9892",
+      "layout": {
+        "x": 0,
+        "y": 12,
+        "width": 24,
+        "height": 10
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "839e16b0-dc62-a322-64e8-7f351bfa521e"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": true,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": []
+      }
+    },
+    {
+      "id": "31815ac6-cc08-b229-bdcc-bc4c24fd9083",
+      "title": "Active resources per week",
+      "description": "Resources with cost in each week (weeks start on Sunday).",
+      "visualType": "column",
+      "pageId": "928480f3-9bc8-8612-0125-46774c5a9892",
+      "layout": {
+        "x": 0,
+        "y": 22,
+        "width": 24,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "6d231b07-bc51-3894-52ea-b69a4a0610fb"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": true,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Week",
+        "yColumns": [
+          "Resources"
+        ],
+        "seriesColumns": null,
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "5f22db1a-0dee-4ead-b472-d21500f7af3f",
+      "title": "About",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "8d0b56a8-0b47-b6e2-22a7-12074c352966",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**FinOps hub** - what the hub has loaded into Microsoft Fabric and how it is configured. Prices, reservation transactions and commitment discount usage need Cost Management exports at billing account level (Enterprise Agreement or Microsoft Customer Agreement).",
+      "visualOptions": {}
+    },
+    {
+      "id": "dc6ed56e-b2d3-83d0-493d-623c9f98b602",
+      "title": "Hub datasets",
+      "visualType": "table",
+      "pageId": "8d0b56a8-0b47-b6e2-22a7-12074c352966",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 24,
+        "height": 7
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "0db0a2fe-fa39-5af2-4de3-2809b07afecd"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "6839ef74-5581-08d3-718c-c7508e4403a3",
+            "ruleType": "colorByCondition",
+            "applyToColumn": "Status",
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Status",
+                "operator": "==",
+                "values": [
+                  "Loaded"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "green",
+            "tag": "Loaded",
+            "icon": "completed",
+            "ruleName": "Loaded",
+            "visualType": "table"
+          }
+        ]
+      }
+    },
+    {
+      "id": "a183e265-e23b-0821-eb08-20b403529d14",
+      "title": "Hub settings",
+      "visualType": "table",
+      "pageId": "8d0b56a8-0b47-b6e2-22a7-12074c352966",
+      "layout": {
+        "x": 0,
+        "y": 9,
+        "width": 12,
+        "height": 7
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "96947297-3be5-c4dc-16c1-29159a193c14"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": true,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": []
+      }
+    },
+    {
+      "id": "fab269b8-1f6c-7b6a-95de-f9f3afe43cfe",
+      "title": "Recommendations loaded per day",
+      "visualType": "column",
+      "pageId": "8d0b56a8-0b47-b6e2-22a7-12074c352966",
+      "layout": {
+        "x": 12,
+        "y": 9,
+        "width": 12,
+        "height": 7
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "dbb65d34-2fe6-4404-bf49-9ff9324592fc"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": true,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "LoadDay",
+        "yColumns": [
+          "Recommendations"
+        ],
+        "seriesColumns": [
+          "Source"
+        ],
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    }
+  ],
+  "baseQueries": [
+    {
+      "id": "ee5c0d34-68fa-60e6-9ab6-c5361ed49b6f",
+      "queryId": "68ee16a7-14c5-edab-ff14-8271140aedb8",
+      "variableName": "CostsInScope"
+    },
+    {
+      "id": "28a3268a-8d9a-bcdd-b2d4-b518b73eca77",
+      "queryId": "a5adbfb8-ad1c-e0b1-094a-ace9117d9050",
+      "variableName": "CostsInPeriod"
+    }
+  ],
+  "parameters": [
+    {
+      "kind": "duration",
+      "id": "8f9a0b83-cec9-13f9-d0c6-922d29577356",
+      "displayName": "Time range",
+      "description": "Charge period of the costs. Tiles that compare periods, forecast or detect anomalies use their own windows (see the tile descriptions).",
+      "beginVariableName": "_startTime",
+      "endVariableName": "_endTime",
+      "defaultValue": {
+        "kind": "dynamic",
+        "count": 3,
+        "unit": "months"
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "0dbb0099-481b-f784-7f32-b521344876cc",
+      "displayName": "Currency",
+      "description": "Billing currency. Costs in different currencies are not converted, so totals use one currency at a time.",
+      "variableName": "selectedBillingCurrency",
+      "selectionType": "scalar",
+      "includeAllOption": false,
+      "defaultValue": {
+        "kind": "query-result"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "BillingCurrency",
+          "label": "Label"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "a730f835-53f7-66b2-4e06-98bc1080b2b2"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "8c081472-b536-0a6f-0cdd-2b32f6093e01",
+      "displayName": "Subscription",
+      "description": "Subscriptions (FOCUS sub accounts).",
+      "variableName": "subscriptions",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "Subscription"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "326e9d56-514f-5e10-5610-f45088f7434d"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "b6588d56-7dd9-4cf6-e263-30a0c0bdbdc8",
+      "displayName": "Resource group",
+      "description": "Resource groups of the selected subscriptions.",
+      "variableName": "resourceGroups",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "ResourceGroup"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "15a6ce8b-fcbf-f1f3-f5ee-18e399ac3ea4"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "3e14ceb7-1c9c-179d-8e7e-5e91bd3675ae",
+      "displayName": "Region",
+      "description": "Azure regions.",
+      "variableName": "regions",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "Region"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "044370f6-e606-55ab-a76d-68ba21737c87"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "110abc56-7f4c-e6bc-b31f-d8edf668c6d5",
+      "displayName": "Service category",
+      "description": "FOCUS service categories.",
+      "variableName": "serviceCategories",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "ServiceCategory"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "2dc3df06-ce5e-1ff1-4252-034be69b8a2b"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "4d123f31-16c7-fa60-9e59-d89b4152f94a",
+      "displayName": "Service",
+      "description": "Services of the selected service categories.",
+      "variableName": "services",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "ServiceName"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "21ad8000-1c3b-e9c6-ec72-e03c56496f83"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "851f7cea-a9e1-ea56-14a1-38482b8d3321",
+      "displayName": "Tag",
+      "description": "Tag key used by the \"by tag\" visuals and by the Tag value filter.",
+      "variableName": "tagKey",
+      "selectionType": "scalar",
+      "includeAllOption": false,
+      "defaultValue": {
+        "kind": "query-result"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "TagKey",
+          "label": "Label"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "42ad9413-b85c-b0e0-fc77-ecc74af4ad83"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "a054c732-4fde-e57b-8684-c3699d91a6b1",
+      "displayName": "Tag value",
+      "description": "Values of the selected tag.",
+      "variableName": "tagValues",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "TagValue"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "43663366-83f4-9595-7ef7-9ff42aafd334"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "9e9f8509-2893-7883-60fb-4ccd2fbf680a",
+      "displayName": "Allowed regions",
+      "description": "Regions your policy allows. Costs in other regions are flagged. All = every region allowed.",
+      "variableName": "allowedRegions",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "Region"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "87691481-769c-3747-2d8a-7101058cdb6a"
+        }
+      },
+      "showOnPages": {
+        "kind": "selection",
+        "pageIds": [
+          "2b92d245-8a98-44a2-98c4-1da7d4e400c4"
+        ]
+      }
+    }
+  ],
+  "dataSources": [
+    {
+      "id": "4c8b34e3-6b37-fd9f-9689-d58d0d3c8c04",
+      "kind": "manual-kusto",
+      "scopeId": "kusto",
+      "name": "Hub",
+      "clusterUri": "https://help.kusto.windows.net/",
+      "database": "Hub"
+    }
+  ],
+  "pages": [
+    {
+      "name": "Data quality",
+      "id": "7e087522-0806-3e85-a496-475bdff3c677"
+    },
+    {
+      "name": "Policy & governance",
+      "id": "2b92d245-8a98-44a2-98c4-1da7d4e400c4"
+    },
+    {
+      "name": "Resource lifecycle",
+      "id": "928480f3-9bc8-8612-0125-46774c5a9892"
+    },
+    {
+      "name": "FinOps hub",
+      "id": "8d0b56a8-0b47-b6e2-22a7-12074c352966"
+    }
+  ],
+  "queries": [
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "4c8b34e3-6b37-fd9f-9689-d58d0d3c8c04"
+      },
+      "text": "let currencies = Costs()\r\n    | where ChargePeriodStart >= ago(400d)\r\n    | where isnotempty(BillingCurrency)\r\n    | summarize Cost = sum(EffectiveCost) by BillingCurrency;\r\nlet currencyCount = toscalar(currencies | count);\r\ncurrencies\r\n| project BillingCurrency, Label = BillingCurrency, SortOrder = 0, Cost\r\n| union (\r\n    print BillingCurrency = '', Label = iff(currencyCount == 0, '(no data yet)', 'All currencies (not converted)'), SortOrder = 1, Cost = 0.0\r\n    | where currencyCount != 1\r\n)\r\n| order by SortOrder asc, Cost desc\r\n| project BillingCurrency, Label",
+      "id": "a730f835-53f7-66b2-4e06-98bc1080b2b2",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "4c8b34e3-6b37-fd9f-9689-d58d0d3c8c04"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| summarize Cost = sum(EffectiveCost) by Subscription = iff(isempty(SubAccountName), '(billing account)', SubAccountName)\r\n| order by Cost desc\r\n| project Subscription",
+      "id": "326e9d56-514f-5e10-5610-f45088f7434d",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "4c8b34e3-6b37-fd9f-9689-d58d0d3c8c04"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| extend Subscription = iff(isempty(SubAccountName), '(billing account)', SubAccountName)\r\n| where isempty(subscriptions) or array_length(subscriptions) == 0 or Subscription in (subscriptions)\r\n| summarize Cost = sum(EffectiveCost) by ResourceGroup = iff(isempty(x_ResourceGroupName), '(no resource group)', tolower(x_ResourceGroupName))\r\n| order by Cost desc\r\n| project ResourceGroup",
+      "id": "15a6ce8b-fcbf-f1f3-f5ee-18e399ac3ea4",
+      "usedVariables": [
+        "subscriptions"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "4c8b34e3-6b37-fd9f-9689-d58d0d3c8c04"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| summarize Cost = sum(EffectiveCost) by Region = iff(isempty(RegionName), '(no region)', RegionName)\r\n| order by Cost desc\r\n| project Region",
+      "id": "044370f6-e606-55ab-a76d-68ba21737c87",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "4c8b34e3-6b37-fd9f-9689-d58d0d3c8c04"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| summarize Cost = sum(EffectiveCost) by ServiceCategory = iff(isempty(ServiceCategory), 'Other', ServiceCategory)\r\n| order by Cost desc\r\n| project ServiceCategory",
+      "id": "2dc3df06-ce5e-1ff1-4252-034be69b8a2b",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "4c8b34e3-6b37-fd9f-9689-d58d0d3c8c04"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| extend ServiceCategory = iff(isempty(ServiceCategory), 'Other', ServiceCategory)\r\n| where isempty(serviceCategories) or array_length(serviceCategories) == 0 or ServiceCategory in (serviceCategories)\r\n| summarize Cost = sum(EffectiveCost) by ServiceName = iff(isempty(ServiceName), '(unknown service)', ServiceName)\r\n| order by Cost desc\r\n| project ServiceName",
+      "id": "21ad8000-1c3b-e9c6-ec72-e03c56496f83",
+      "usedVariables": [
+        "serviceCategories"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "4c8b34e3-6b37-fd9f-9689-d58d0d3c8c04"
+      },
+      "text": "let tagKeys = Costs()\r\n    | where ChargePeriodStart >= ago(400d)\r\n    | mv-expand TagKey = bag_keys(Tags) to typeof(string)\r\n    | where isnotempty(TagKey)\r\n    | summarize Cost = sum(EffectiveCost) by TagKey;\r\nlet keyCount = toscalar(tagKeys | count);\r\ntagKeys\r\n| project TagKey, Label = TagKey, SortOrder = 0, Cost\r\n| union (print TagKey = '', Label = '(no tags yet)', SortOrder = 1, Cost = 0.0 | where keyCount == 0)\r\n| order by SortOrder asc, Cost desc\r\n| project TagKey, Label",
+      "id": "42ad9413-b85c-b0e0-fc77-ecc74af4ad83",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "4c8b34e3-6b37-fd9f-9689-d58d0d3c8c04"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| extend TagValue = tostring(Tags[tagKey])\r\n| where isnotempty(TagValue)\r\n| summarize Cost = sum(EffectiveCost) by TagValue\r\n| order by Cost desc\r\n| project TagValue",
+      "id": "43663366-83f4-9595-7ef7-9ff42aafd334",
+      "usedVariables": [
+        "tagKey"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "4c8b34e3-6b37-fd9f-9689-d58d0d3c8c04"
+      },
+      "text": "Costs()\r\n| extend Day = startofday(ChargePeriodStart), Month = startofmonth(ChargePeriodStart)\r\n| extend Subscription = iff(isempty(SubAccountName), '(billing account)', SubAccountName)\r\n| extend ResourceGroup = iff(isempty(x_ResourceGroupName), '(no resource group)', tolower(x_ResourceGroupName))\r\n| extend Region = iff(isempty(RegionName), '(no region)', RegionName)\r\n| extend ServiceCategory = iff(isempty(ServiceCategory), 'Other', ServiceCategory)\r\n| extend ServiceName = iff(isempty(ServiceName), '(unknown service)', ServiceName)\r\n| where isempty(selectedBillingCurrency) or BillingCurrency == selectedBillingCurrency\r\n| where isempty(subscriptions) or array_length(subscriptions) == 0 or Subscription in (subscriptions)\r\n| where isempty(resourceGroups) or array_length(resourceGroups) == 0 or ResourceGroup in (resourceGroups)\r\n| where isempty(regions) or array_length(regions) == 0 or Region in (regions)\r\n| where isempty(serviceCategories) or array_length(serviceCategories) == 0 or ServiceCategory in (serviceCategories)\r\n| where isempty(services) or array_length(services) == 0 or ServiceName in (services)\r\n| where isempty(tagValues) or array_length(tagValues) == 0 or tostring(Tags[tagKey]) in (tagValues)\r\n| extend Resource = iff(isempty(ResourceName), '(no resource)', ResourceName)\r\n| extend ResourceTypeName = iff(isempty(ResourceType), '(no resource type)', ResourceType)\r\n| extend Meter = iff(isnotempty(SkuMeter), SkuMeter, iff(isnotempty(x_SkuMeterSubcategory), x_SkuMeterSubcategory, '(no meter)'))\r\n| extend MeterCategory = iff(isnotempty(x_SkuMeterCategory), x_SkuMeterCategory, ServiceName)\r\n| extend PricingModel = case(PricingCategory == 'Standard', 'On-demand', PricingCategory == 'Committed', 'Commitment discount', PricingCategory == 'Dynamic', 'Spot / dynamic', isempty(PricingCategory), 'Other', PricingCategory)\r\n| extend Usage = toreal(ConsumedQuantity), UsageUnit = iff(isnotempty(ConsumedUnit), ConsumedUnit, PricingUnit)",
+      "id": "68ee16a7-14c5-edab-ff14-8271140aedb8",
+      "usedVariables": [
+        "selectedBillingCurrency",
+        "subscriptions",
+        "resourceGroups",
+        "regions",
+        "serviceCategories",
+        "services",
+        "tagKey",
+        "tagValues"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "4c8b34e3-6b37-fd9f-9689-d58d0d3c8c04"
+      },
+      "text": "CostsInScope\r\n| where ChargePeriodStart >= startofday(_startTime) and ChargePeriodStart <= _endTime",
+      "id": "a5adbfb8-ad1c-e0b1-094a-ace9117d9050",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "CostsInScope"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "4c8b34e3-6b37-fd9f-9689-d58d0d3c8c04"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| where isnotempty(RegionName)\r\n| summarize Cost = sum(EffectiveCost) by Region = RegionName\r\n| order by Cost desc\r\n| project Region",
+      "id": "87691481-769c-3747-2d8a-7101058cdb6a",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "4c8b34e3-6b37-fd9f-9689-d58d0d3c8c04"
+      },
+      "text": "let latestCharge = toscalar(Costs() | summarize max(ChargePeriodStart));\r\nlet latestLoad = toscalar(Costs() | summarize max(x_IngestionTime));\r\nlet months = toscalar(Costs() | summarize dcount(startofmonth(ChargePeriodStart)));\r\nlet rows = toscalar(Costs() | count);\r\nlet scopes = toscalar(Costs() | summarize dcount(SubAccountId));\r\nlet ageDays = iff(isnull(latestCharge), long(null), datetime_diff('day', now(), latestCharge));\r\ndatatable(SortOrder: int, Label: string)[1, 'Latest cost date', 2, 'Days since latest cost', 3, 'Last data load (UTC)', 4, 'Months of data', 5, 'Cost rows', 6, 'Subscriptions with data']\r\n| extend Value = case(\r\n    SortOrder == 1, iff(isnull(latestCharge), '-', format_datetime(latestCharge, 'yyyy-MM-dd')),\r\n    SortOrder == 2, iff(isnull(ageDays), '-', tostring(ageDays)),\r\n    SortOrder == 3, iff(isnull(latestLoad), '-', format_datetime(latestLoad, 'yyyy-MM-dd HH:mm')),\r\n    SortOrder == 4, tostring(months),\r\n    SortOrder == 5, tostring(rows),\r\n    tostring(scopes))\r\n| extend Status = case(SortOrder != 2, 'none', isnull(ageDays) or ageDays > 3, 'stale', 'fresh')\r\n| order by SortOrder asc\r\n| project Label, Value, Status",
+      "id": "1b8cf94b-414f-09f8-cd14-edcdc757eacc",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "4c8b34e3-6b37-fd9f-9689-d58d0d3c8c04"
+      },
+      "text": "CostsInPeriod\r\n| summarize Total = sum(abs(EffectiveCost)),\r\n    WithResource = sumif(abs(EffectiveCost), isnotempty(ResourceId)),\r\n    WithRegion = sumif(abs(EffectiveCost), Region != '(no region)'),\r\n    WithGroup = sumif(abs(EffectiveCost), ResourceGroup != '(no resource group)'),\r\n    WithTags = sumif(abs(EffectiveCost), coalesce(array_length(bag_keys(Tags)), 0) > 0),\r\n    WithCategory = sumif(abs(EffectiveCost), ServiceCategory != 'Other'),\r\n    WithMeter = sumif(abs(EffectiveCost), Meter != '(no meter)'),\r\n    WithListCost = sumif(abs(EffectiveCost), ListCost != 0 or EffectiveCost == 0),\r\n    WithQuantity = sumif(abs(EffectiveCost), Usage > 0)\r\n| mv-expand Column = pack_array('Resource ID', 'Region', 'Resource group', 'Tags', 'Service category', 'Meter', 'List cost', 'Usage quantity') to typeof(string),\r\n    Covered = pack_array(WithResource, WithRegion, WithGroup, WithTags, WithCategory, WithMeter, WithListCost, WithQuantity) to typeof(real)\r\n| project Column, CoveragePercent = iff(Total == 0, real(null), round(Covered * 100.0 / Total, 1))\r\n| extend Status = case(isnull(CoveragePercent), 'n/a', CoveragePercent >= 95, 'Good', CoveragePercent >= 80, 'Review', 'Poor')",
+      "id": "26fd80ad-fc82-c041-ee82-1b71367ad12f",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "4c8b34e3-6b37-fd9f-9689-d58d0d3c8c04"
+      },
+      "text": "CostsInScope\r\n| summarize FirstDay = min(Day), LatestDay = max(Day), Days = dcount(Day), Rows = count(), Cost = round(sum(EffectiveCost), 2), Versions = make_set(x_SourceVersion), LastLoad = max(x_IngestionTime) by Subscription\r\n| project Subscription, FirstDay = format_datetime(FirstDay, 'yyyy-MM-dd'), LatestDay = format_datetime(LatestDay, 'yyyy-MM-dd'), Days,\r\n    DaysMissing = toint((LatestDay - FirstDay) / 1d) + 1 - Days, Rows, Cost, FocusVersions = strcat_array(Versions, ', '), LastLoad = format_datetime(LastLoad, 'yyyy-MM-dd HH:mm')\r\n| order by Cost desc",
+      "id": "3de6a49d-d41a-8af8-d7d1-eba3757068ff",
+      "usedVariables": [
+        "CostsInScope"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "4c8b34e3-6b37-fd9f-9689-d58d0d3c8c04"
+      },
+      "text": "Costs()\r\n| where x_IngestionTime > ago(30d)\r\n| summarize Rows = count() by LoadDay = startofday(x_IngestionTime), Subscription = iff(isempty(SubAccountName), '(billing account)', SubAccountName)\r\n| order by LoadDay asc",
+      "id": "f9337e41-49eb-2c20-7b58-6b21de5815e6",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "4c8b34e3-6b37-fd9f-9689-d58d0d3c8c04"
+      },
+      "text": "CostsInScope\r\n| summarize Rows = count(), Days = dcount(Day), Cost = round(sum(EffectiveCost), 2), LastLoad = max(x_IngestionTime) by Month = format_datetime(Month, 'yyyy-MM'), Subscription\r\n| extend LastLoad = format_datetime(LastLoad, 'yyyy-MM-dd HH:mm')\r\n| order by Month desc, Cost desc",
+      "id": "0a4a1f56-f4df-7d55-0f4a-783ea9628a37",
+      "usedVariables": [
+        "CostsInScope"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "4c8b34e3-6b37-fd9f-9689-d58d0d3c8c04"
+      },
+      "text": "let currency = coalesce(toscalar(CostsInScope | summarize take_any(BillingCurrency)), '');\r\nlet allowed = iff(isempty(allowedRegions), dynamic([]), allowedRegions);\r\nlet regional = CostsInPeriod | extend Allowed = array_length(allowed) == 0 or Region in (allowed) or Region in ('Global', '(no region)', 'Unassigned');\r\nlet outside = coalesce(toscalar(regional | where not(Allowed) | summarize sum(EffectiveCost)), 0.0);\r\nlet outsideResources = toscalar(regional | where not(Allowed) and isnotempty(ResourceId) | summarize dcount(ResourceId));\r\nlet regionCount = toscalar(CostsInPeriod | summarize dcount(Region));\r\nlet typeCount = toscalar(CostsInPeriod | summarize dcount(ResourceTypeName));\r\nlet marketplace = coalesce(toscalar(CostsInPeriod | where isnotempty(PublisherName) and PublisherName !has 'Microsoft' | summarize sum(EffectiveCost)), 0.0);\r\nlet money = (value: real) {\r\n    let amount = round(abs(value), 2);\r\n    let whole = tolong(amount);\r\n    let cents = tolong(round((amount - whole) * 100, 0));\r\n    iff(isnull(value), '-', strcat(iff(value < 0, '-', ''), reverse(strcat_array(extract_all(@'(\\d{1,3})', reverse(tostring(whole))), ',')), '.', iff(cents < 10, '0', ''), tostring(cents), iff(isempty(currency), '', strcat(' ', currency))))\r\n};\r\ndatatable(SortOrder: int, Label: string)[1, 'Cost outside allowed regions', 2, 'Resources outside allowed regions', 3, 'Regions in use', 4, 'Resource types in use', 5, 'Marketplace and third-party spend']\r\n| extend Value = case(SortOrder == 1, money(outside), SortOrder == 2, tostring(outsideResources), SortOrder == 3, tostring(regionCount), SortOrder == 4, tostring(typeCount), money(marketplace))\r\n| extend Status = iff(SortOrder in (1, 2) and outside > 0, 'bad', 'none')\r\n| order by SortOrder asc\r\n| project Label, Value, Status",
+      "id": "51c6ab55-5e4f-7a7c-129b-3630db66677e",
+      "usedVariables": [
+        "CostsInScope",
+        "CostsInPeriod",
+        "allowedRegions"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "4c8b34e3-6b37-fd9f-9689-d58d0d3c8c04"
+      },
+      "text": "let allowed = iff(isempty(allowedRegions), dynamic([]), allowedRegions);\r\nCostsInPeriod\r\n| summarize Cost = round(sum(EffectiveCost), 2), Resources = dcount(ResourceId), Subscriptions = dcount(Subscription), Services = dcount(ServiceName) by Region\r\n| extend Status = iff(array_length(allowed) == 0 or Region in (allowed) or Region in ('Global', '(no region)', 'Unassigned'), 'Allowed', 'Not allowed')\r\n| order by Cost desc",
+      "id": "0faaa406-9b11-2cbb-4609-1cc09b1ee978",
+      "usedVariables": [
+        "CostsInPeriod",
+        "allowedRegions"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "4c8b34e3-6b37-fd9f-9689-d58d0d3c8c04"
+      },
+      "text": "CostsInPeriod\r\n| summarize Cost = round(sum(abs(EffectiveCost)), 2) by Charge = strcat(iff(isempty(ChargeCategory), '(none)', ChargeCategory), iff(isempty(ChargeClass), '', strcat(' (', ChargeClass, ')')))\r\n| where Cost > 0",
+      "id": "c6e5c944-275e-4ebc-8c5e-c442b00f2f6a",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "4c8b34e3-6b37-fd9f-9689-d58d0d3c8c04"
+      },
+      "text": "CostsInPeriod\r\n| where isnotempty(ResourceId)\r\n| summarize Resources = dcount(ResourceId), Cost = round(sum(EffectiveCost), 2), Regions = make_set(Region, 5), Subscriptions = dcount(Subscription), ArmType = take_any(tostring(column_ifexists('x_ResourceType', ''))) by ResourceType = ResourceTypeName\r\n| project ResourceType, ArmType, Resources, Cost, CostPerResource = round(Cost / max_of(Resources, 1), 2), Regions = strcat_array(Regions, ', '), Subscriptions\r\n| order by Cost desc",
+      "id": "4abdbbd1-f916-7231-3d81-f8837a689609",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "4c8b34e3-6b37-fd9f-9689-d58d0d3c8c04"
+      },
+      "text": "let latestDay = coalesce(toscalar(CostsInScope | summarize max(Day)), startofday(now()));\r\nCostsInScope\r\n| where isnotempty(ResourceId)\r\n| summarize FirstDay = min(Day), LastDay = max(Day), Cost = sum(EffectiveCost), Resource = take_any(Resource), ResourceType = take_any(ResourceTypeName), ResourceGroup = take_any(ResourceGroup), Subscription = take_any(Subscription) by ResourceId\r\n| where FirstDay > latestDay - 30d\r\n| project Resource, ResourceType, ResourceGroup, Subscription, FirstDay = format_datetime(FirstDay, 'yyyy-MM-dd'), CostSinceStart = round(Cost, 2),\r\n    DailyAverage = round(Cost / max_of(toint((LastDay - FirstDay) / 1d) + 1, 1), 2), Portal = strcat('https://portal.azure.com/#@/resource', ResourceId, '/overview')\r\n| order by CostSinceStart desc\r\n| take 100",
+      "id": "9176d4b1-f467-facb-e9a3-d7d7f780004a",
+      "usedVariables": [
+        "CostsInScope"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "4c8b34e3-6b37-fd9f-9689-d58d0d3c8c04"
+      },
+      "text": "let latestDay = coalesce(toscalar(CostsInScope | summarize max(Day)), startofday(now()));\r\nCostsInScope\r\n| where isnotempty(ResourceId)\r\n| summarize FirstDay = min(Day), LastDay = max(Day), Cost = sum(EffectiveCost), Resource = take_any(Resource), ResourceType = take_any(ResourceTypeName), ResourceGroup = take_any(ResourceGroup), Subscription = take_any(Subscription) by ResourceId\r\n| where LastDay < latestDay - 2d and LastDay >= latestDay - 60d\r\n| project Resource, ResourceType, ResourceGroup, Subscription, FirstDay = format_datetime(FirstDay, 'yyyy-MM-dd'), LastDay = format_datetime(LastDay, 'yyyy-MM-dd'), TotalCost = round(Cost, 2)\r\n| order by LastDay desc, TotalCost desc\r\n| take 100",
+      "id": "839e16b0-dc62-a322-64e8-7f351bfa521e",
+      "usedVariables": [
+        "CostsInScope"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "4c8b34e3-6b37-fd9f-9689-d58d0d3c8c04"
+      },
+      "text": "CostsInScope\r\n| where isnotempty(ResourceId)\r\n| summarize Resources = dcount(ResourceId) by Week = startofweek(Day)\r\n| order by Week asc",
+      "id": "6d231b07-bc51-3894-52ea-b69a4a0610fb",
+      "usedVariables": [
+        "CostsInScope"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "4c8b34e3-6b37-fd9f-9689-d58d0d3c8c04"
+      },
+      "text": "union\r\n    (Costs() | summarize Rows = count(), Latest = max(x_IngestionTime) | extend Dataset = 'Costs (FOCUS cost and usage)', SortOrder = 1),\r\n    (Recommendations() | summarize Rows = count(), Latest = max(x_IngestionTime) | extend Dataset = 'Recommendations (Azure Advisor and Resource Graph)', SortOrder = 2),\r\n    (Prices() | summarize Rows = count(), Latest = max(todatetime(column_ifexists('x_IngestionTime', datetime(null)))) | extend Dataset = 'Prices (price sheet)', SortOrder = 3),\r\n    (Transactions() | summarize Rows = count(), Latest = max(todatetime(column_ifexists('x_IngestionTime', datetime(null)))) | extend Dataset = 'Transactions (reservation purchases and refunds)', SortOrder = 4),\r\n    (CommitmentDiscountUsage() | summarize Rows = count(), Latest = max(todatetime(column_ifexists('x_IngestionTime', datetime(null)))) | extend Dataset = 'Commitment discount usage', SortOrder = 5)\r\n| order by SortOrder asc\r\n| project Dataset, Rows, LatestLoad = iff(isnull(Latest), '-', format_datetime(Latest, 'yyyy-MM-dd HH:mm')), Status = iff(Rows > 0, 'Loaded', 'No data (needs billing account exports)')",
+      "id": "0db0a2fe-fa39-5af2-4de3-2809b07afecd",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "4c8b34e3-6b37-fd9f-9689-d58d0d3c8c04"
+      },
+      "text": "database('Ingestion').HubSettings\r\n| project Version = tostring(version), Retention = tostring(retention)\r\n| extend Settings = parse_json(Retention)\r\n| project Setting = pack_array('FinOps hub version', 'Raw data retention (days)', 'Final data retention (months)', 'Ingestion files retention (months)', 'Export files retention (days)'),\r\n    Value = pack_array(Version, tostring(Settings.raw.days), tostring(Settings.final.months), tostring(Settings.ingestion.months), tostring(Settings.msexports.days))\r\n| mv-expand Setting to typeof(string), Value to typeof(string)",
+      "id": "96947297-3be5-c4dc-16c1-29159a193c14",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "4c8b34e3-6b37-fd9f-9689-d58d0d3c8c04"
+      },
+      "text": "Recommendations()\r\n| summarize Recommendations = dcount(x_RecommendationId) by LoadDay = startofday(x_IngestionTime), Source = iff(isempty(x_SourceName), 'FinOps hub', x_SourceName)\r\n| order by LoadDay asc",
+      "id": "dbb65d34-2fe6-4404-bf49-9ff9324592fc",
+      "usedVariables": []
+    }
+  ]
+}

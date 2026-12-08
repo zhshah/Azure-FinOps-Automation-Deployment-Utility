@@ -1,0 +1,1671 @@
+{
+  "$schema": "https://dataexplorer.azure.com/static/d/schema/60/dashboard.json",
+  "id": "d294c402-7b90-bdc2-5ab8-60ef945dc25d",
+  "schema_version": "60",
+  "title": "FinOps 4 - Anomalies, forecasts & budgets",
+  "tiles": [
+    {
+      "id": "c27b86e5-7926-f323-827e-94a2210124b3",
+      "title": "About",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "749447ad-8aa0-0b28-068d-12f1a936e038",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**Anomalies** - unexpected spikes and drops in daily cost over the last 90 days (time-series anomaly detection with trend and weekly seasonality), for the total and per subscription, service and resource. Change **Anomaly sensitivity** to find more or fewer.",
+      "visualOptions": {}
+    },
+    {
+      "id": "13597f8e-2dbf-fae3-252f-af6715c126ad",
+      "title": "Anomaly summary",
+      "hideTitle": true,
+      "description": "Anomalies per service, last 90 days.",
+      "visualType": "multistat",
+      "pageId": "749447ad-8aa0-0b28-068d-12f1a936e038",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 24,
+        "height": 4
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "eea381b5-dd80-af0b-ddaf-bc978b7b569e"
+      },
+      "visualOptions": {
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Value",
+        "colorRulesDisabled": true,
+        "colorStyle": "light",
+        "multiStat__displayOrientation": "horizontal",
+        "multiStat__labelColumn": "Label",
+        "multiStat__slot": {
+          "width": 5,
+          "height": 1
+        },
+        "colorRules": []
+      }
+    },
+    {
+      "id": "77417a83-baaa-0fbf-87ee-be9dee80a95d",
+      "title": "Daily cost vs expected (last 90 days)",
+      "description": "Expected cost: the baseline of the anomaly model. Upper bound: expected cost plus the sensitivity times the typical deviation.",
+      "visualType": "timechart",
+      "pageId": "749447ad-8aa0-0b28-068d-12f1a936e038",
+      "layout": {
+        "x": 0,
+        "y": 6,
+        "width": 16,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "ad8c2601-8ac5-c37a-dd37-898ab9c9c0e6"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Day",
+        "yColumns": [
+          "Actual cost",
+          "Expected cost",
+          "Upper bound"
+        ],
+        "seriesColumns": null,
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "e26980a8-945f-f211-0c09-a1bf70392a8d",
+      "title": "Anomalies per day",
+      "description": "Number of services with a spike or drop each day.",
+      "visualType": "stackedcolumn",
+      "pageId": "749447ad-8aa0-0b28-068d-12f1a936e038",
+      "layout": {
+        "x": 16,
+        "y": 6,
+        "width": 8,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "98715b4f-fab5-9bce-3066-b26eb66d2483"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Day",
+        "yColumns": [
+          "Anomalies"
+        ],
+        "seriesColumns": [
+          "Direction"
+        ],
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "9e82cf1e-8432-9015-9da4-d51c71be2ee5",
+      "title": "Anomalies by subscription",
+      "visualType": "table",
+      "pageId": "749447ad-8aa0-0b28-068d-12f1a936e038",
+      "layout": {
+        "x": 0,
+        "y": 15,
+        "width": 12,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "b6912dc5-ca99-de8e-681b-c06a869fe0bb"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "Subscription",
+            "parameterId": "2012dc59-7997-4212-7845-6c0a33bcdd27",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "a33f4db3-78f4-639d-83ca-7d412cce8717",
+            "ruleType": "colorByCondition",
+            "applyToColumn": "Direction",
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Direction",
+                "operator": "==",
+                "values": [
+                  "Spike"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "red",
+            "tag": "Spike",
+            "icon": "arrowUp",
+            "ruleName": "Spike",
+            "visualType": "table"
+          },
+          {
+            "id": "288f3950-860c-7425-e887-c4b49e55cad0",
+            "ruleType": "colorByCondition",
+            "applyToColumn": "Direction",
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Direction",
+                "operator": "==",
+                "values": [
+                  "Drop"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "blue",
+            "tag": "Drop",
+            "icon": "arrowDown",
+            "ruleName": "Drop",
+            "visualType": "table"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c8f19a6f-d3f5-75da-53e0-7d68810b8ad2",
+      "title": "Anomalies by service",
+      "visualType": "table",
+      "pageId": "749447ad-8aa0-0b28-068d-12f1a936e038",
+      "layout": {
+        "x": 12,
+        "y": 15,
+        "width": 12,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "40870bc1-1813-c3c9-1b82-6f9285417482"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ServiceName",
+            "parameterId": "49dcea0b-7c61-038b-219c-fbd1b8af0934",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "a33f4db3-78f4-639d-83ca-7d412cce8717",
+            "ruleType": "colorByCondition",
+            "applyToColumn": "Direction",
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Direction",
+                "operator": "==",
+                "values": [
+                  "Spike"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "red",
+            "tag": "Spike",
+            "icon": "arrowUp",
+            "ruleName": "Spike",
+            "visualType": "table"
+          },
+          {
+            "id": "288f3950-860c-7425-e887-c4b49e55cad0",
+            "ruleType": "colorByCondition",
+            "applyToColumn": "Direction",
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Direction",
+                "operator": "==",
+                "values": [
+                  "Drop"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "blue",
+            "tag": "Drop",
+            "icon": "arrowDown",
+            "ruleName": "Drop",
+            "visualType": "table"
+          }
+        ]
+      }
+    },
+    {
+      "id": "d1a84f73-1b08-ca8f-fbd2-a0fa768f93a1",
+      "title": "Anomalies by resource (top 100 resources by cost)",
+      "visualType": "table",
+      "pageId": "749447ad-8aa0-0b28-068d-12f1a936e038",
+      "layout": {
+        "x": 0,
+        "y": 23,
+        "width": 24,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "deba1d56-1069-f109-622c-49d6159162ef"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "a33f4db3-78f4-639d-83ca-7d412cce8717",
+            "ruleType": "colorByCondition",
+            "applyToColumn": "Direction",
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Direction",
+                "operator": "==",
+                "values": [
+                  "Spike"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "red",
+            "tag": "Spike",
+            "icon": "arrowUp",
+            "ruleName": "Spike",
+            "visualType": "table"
+          },
+          {
+            "id": "288f3950-860c-7425-e887-c4b49e55cad0",
+            "ruleType": "colorByCondition",
+            "applyToColumn": "Direction",
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Direction",
+                "operator": "==",
+                "values": [
+                  "Drop"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "blue",
+            "tag": "Drop",
+            "icon": "arrowDown",
+            "ruleName": "Drop",
+            "visualType": "table"
+          }
+        ]
+      }
+    },
+    {
+      "id": "a2c7525f-5784-2792-00d7-b102ebdaa58d",
+      "title": "About",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "932e247a-10f4-dc4c-49a0-2eb61e41350a",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**Forecast** - daily cost projected with time-series decomposition (trend and weekly seasonality) for the chosen **Forecast horizon**, in total and per subscription and service category. Forecasts ignore the time range and use up to 180 days of history.",
+      "visualOptions": {}
+    },
+    {
+      "id": "b2ec9927-f5da-9f04-7ca7-3171b3d536e0",
+      "title": "Forecast summary",
+      "hideTitle": true,
+      "visualType": "multistat",
+      "pageId": "932e247a-10f4-dc4c-49a0-2eb61e41350a",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 24,
+        "height": 4
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "bcf5823c-5b16-4ce2-6d45-78226d768d4b"
+      },
+      "visualOptions": {
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Value",
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "multiStat__displayOrientation": "horizontal",
+        "multiStat__labelColumn": "Label",
+        "multiStat__slot": {
+          "width": 5,
+          "height": 1
+        },
+        "colorRules": [
+          {
+            "id": "431b4657-9ca9-12e4-ea9d-c1769d6af450",
+            "ruleType": "colorByCondition",
+            "applyToColumn": null,
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Trend",
+                "operator": "==",
+                "values": [
+                  "up"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "red",
+            "tag": "Growing",
+            "icon": "arrowUp",
+            "ruleName": "Growing",
+            "visualType": "multistat"
+          },
+          {
+            "id": "b9ac4761-d51f-3749-5f53-db747fef715e",
+            "ruleType": "colorByCondition",
+            "applyToColumn": null,
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Trend",
+                "operator": "==",
+                "values": [
+                  "down"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "green",
+            "tag": "Shrinking",
+            "icon": "arrowDown",
+            "ruleName": "Shrinking",
+            "visualType": "multistat"
+          }
+        ]
+      }
+    },
+    {
+      "id": "f207d0fa-5c2b-4023-47a4-18d4859d3ee1",
+      "title": "Daily cost and forecast",
+      "visualType": "timechart",
+      "pageId": "932e247a-10f4-dc4c-49a0-2eb61e41350a",
+      "layout": {
+        "x": 0,
+        "y": 6,
+        "width": 16,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "91547152-0bb7-1982-6669-f4a9cc403482"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Day",
+        "yColumns": [
+          "Actual cost",
+          "Forecast"
+        ],
+        "seriesColumns": null,
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "828cbfeb-8b2f-9c92-c862-43b4a2545426",
+      "title": "Monthly cost: actual and forecast",
+      "visualType": "stackedcolumn",
+      "pageId": "932e247a-10f4-dc4c-49a0-2eb61e41350a",
+      "layout": {
+        "x": 16,
+        "y": 6,
+        "width": 8,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "43b19b92-7c79-d4ea-d4b5-49eed1d1b2b7"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Month",
+        "yColumns": [
+          "Actual",
+          "Forecast"
+        ],
+        "seriesColumns": null,
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "8944d954-3f86-7ea5-5deb-82043d728826",
+      "title": "Forecast by subscription",
+      "description": "Recent: the last horizon days (actual). Forecast: the next horizon days.",
+      "visualType": "table",
+      "pageId": "932e247a-10f4-dc4c-49a0-2eb61e41350a",
+      "layout": {
+        "x": 0,
+        "y": 15,
+        "width": 12,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "f2ae6698-acfb-bdd8-8bb9-3c6ea16e97cb"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "Subscription",
+            "parameterId": "2012dc59-7997-4212-7845-6c0a33bcdd27",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "dd8bd207-b449-1ed0-cb49-f45b2817f50e",
+            "ruleType": "colorByCondition",
+            "applyToColumn": "ChangePercent",
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "ChangePercent",
+                "operator": ">",
+                "values": [
+                  "10"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "red",
+            "tag": "Up more than 10%",
+            "icon": "arrowUp",
+            "ruleName": "Up more than 10%",
+            "visualType": "table"
+          },
+          {
+            "id": "b0035310-0395-b3fb-5910-1f0c336e31dd",
+            "ruleType": "colorByCondition",
+            "applyToColumn": "ChangePercent",
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "ChangePercent",
+                "operator": "<",
+                "values": [
+                  "0"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "green",
+            "tag": "Down",
+            "icon": "arrowDown",
+            "ruleName": "Down",
+            "visualType": "table"
+          }
+        ]
+      }
+    },
+    {
+      "id": "01791f22-3a4d-0c02-548b-9e04c9a861f3",
+      "title": "Forecast by service category",
+      "description": "Recent: the last horizon days (actual). Forecast: the next horizon days.",
+      "visualType": "column",
+      "pageId": "932e247a-10f4-dc4c-49a0-2eb61e41350a",
+      "layout": {
+        "x": 12,
+        "y": 15,
+        "width": 12,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "510413b3-fe63-d449-e9c3-6dc44c4c75eb"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "ServiceCategory",
+        "yColumns": [
+          "Recent",
+          "Forecast"
+        ],
+        "seriesColumns": null,
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ServiceCategory",
+            "parameterId": "4a78d325-f3ce-7a04-309f-2cdaec0fe2c3",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "dc57164b-44e9-472a-d168-e2570b047943",
+      "title": "About",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "2c2bf820-6f03-8d63-984e-8260daad44bd",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**Budget tracking** - enter your **Monthly budget** above (0 uses last month's cost). Month-to-date spend, projected month end, the day the budget runs out and budget against actual per month. All filters apply, so you can track a budget per subscription, resource group or tag value.",
+      "visualOptions": {}
+    },
+    {
+      "id": "69bfd657-00a3-bff5-bb4a-99c3cafe4e32",
+      "title": "Budget status",
+      "hideTitle": true,
+      "visualType": "multistat",
+      "pageId": "2c2bf820-6f03-8d63-984e-8260daad44bd",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 24,
+        "height": 4
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "7c900bd8-0b03-0813-7eba-86473e10f709"
+      },
+      "visualOptions": {
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Value",
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "multiStat__displayOrientation": "horizontal",
+        "multiStat__labelColumn": "Label",
+        "multiStat__slot": {
+          "width": 6,
+          "height": 1
+        },
+        "colorRules": [
+          {
+            "id": "a72f8d75-e85b-4e7f-a6e4-7316b8b33fce",
+            "ruleType": "colorByCondition",
+            "applyToColumn": null,
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Status",
+                "operator": "==",
+                "values": [
+                  "over"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "red",
+            "tag": "Over budget",
+            "icon": "critical",
+            "ruleName": "Over budget",
+            "visualType": "multistat"
+          },
+          {
+            "id": "4a1c8932-ee18-e0c0-ee30-764ae92a9c5e",
+            "ruleType": "colorByCondition",
+            "applyToColumn": null,
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Status",
+                "operator": "==",
+                "values": [
+                  "under"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "green",
+            "tag": "Within budget",
+            "icon": "completed",
+            "ruleName": "Within budget",
+            "visualType": "multistat"
+          }
+        ]
+      }
+    },
+    {
+      "id": "17e91ad1-81c7-253a-686e-b99e3ab9849b",
+      "title": "This month: spend, projection and budget",
+      "visualType": "timechart",
+      "pageId": "2c2bf820-6f03-8d63-984e-8260daad44bd",
+      "layout": {
+        "x": 0,
+        "y": 6,
+        "width": 16,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "516a8b72-c7ce-adcd-49bb-b7db90c2898f"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Day",
+        "yColumns": [
+          "Value"
+        ],
+        "seriesColumns": [
+          "Series"
+        ],
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "4cd843a6-a28d-be21-5be8-5bd8e567cd61",
+      "title": "Month to date and projection by subscription",
+      "visualType": "bar",
+      "pageId": "2c2bf820-6f03-8d63-984e-8260daad44bd",
+      "layout": {
+        "x": 16,
+        "y": 6,
+        "width": 8,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "1733475c-25ce-c9e7-7348-11fc121ec498"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Subscription",
+        "yColumns": [
+          "MonthToDate",
+          "Projected"
+        ],
+        "seriesColumns": null,
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "Subscription",
+            "parameterId": "2012dc59-7997-4212-7845-6c0a33bcdd27",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "614fd6f4-e1c0-45ec-8ce2-bf259d0ec60b",
+      "title": "Budget against actual by month",
+      "description": "Months of the time range against the same monthly budget. The current month uses the projected month end.",
+      "visualType": "table",
+      "pageId": "2c2bf820-6f03-8d63-984e-8260daad44bd",
+      "layout": {
+        "x": 0,
+        "y": 15,
+        "width": 24,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "17a07b66-cdc4-02a0-f1a2-be2b06490141"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "87a3143f-50ac-7820-3590-be51d4d368c6",
+            "ruleType": "colorByCondition",
+            "applyToColumn": "Status",
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Status",
+                "operator": "==",
+                "values": [
+                  "Over budget"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "red",
+            "tag": "Over budget",
+            "icon": "critical",
+            "ruleName": "Over budget",
+            "visualType": "table"
+          },
+          {
+            "id": "b443614e-7df2-c02d-1ebf-ccaf58981816",
+            "ruleType": "colorByCondition",
+            "applyToColumn": "Status",
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Status",
+                "operator": "==",
+                "values": [
+                  "Within budget"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "green",
+            "tag": "Within budget",
+            "icon": "completed",
+            "ruleName": "Within budget",
+            "visualType": "table"
+          }
+        ]
+      }
+    }
+  ],
+  "baseQueries": [
+    {
+      "id": "60defafc-0478-6a07-3c1e-ec3b5643088f",
+      "queryId": "9536d70b-293f-9eb8-82b5-f8b379bae6bd",
+      "variableName": "CostsInScope"
+    },
+    {
+      "id": "78ea51c2-1b7a-f866-0e80-45a658ca0a9a",
+      "queryId": "f47dceb3-7f38-d2ad-dbe1-a5ee8a719a90",
+      "variableName": "CostsInPeriod"
+    }
+  ],
+  "parameters": [
+    {
+      "kind": "duration",
+      "id": "f564ccb5-d43b-b9ef-16e1-0cea92c755a6",
+      "displayName": "Time range",
+      "description": "Charge period of the costs. Tiles that compare periods, forecast or detect anomalies use their own windows (see the tile descriptions).",
+      "beginVariableName": "_startTime",
+      "endVariableName": "_endTime",
+      "defaultValue": {
+        "kind": "dynamic",
+        "count": 3,
+        "unit": "months"
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "fa455fed-86be-d633-2dc5-3cf89d2dc053",
+      "displayName": "Currency",
+      "description": "Billing currency. Costs in different currencies are not converted, so totals use one currency at a time.",
+      "variableName": "selectedBillingCurrency",
+      "selectionType": "scalar",
+      "includeAllOption": false,
+      "defaultValue": {
+        "kind": "query-result"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "BillingCurrency",
+          "label": "Label"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "b4240011-8707-3523-985f-5c5ebfe8b74b"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "2012dc59-7997-4212-7845-6c0a33bcdd27",
+      "displayName": "Subscription",
+      "description": "Subscriptions (FOCUS sub accounts).",
+      "variableName": "subscriptions",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "Subscription"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "dc670a35-7ab4-14e4-1fd9-4b71e852df83"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "0163ac50-ee60-e3e4-12f9-d04453c5b791",
+      "displayName": "Resource group",
+      "description": "Resource groups of the selected subscriptions.",
+      "variableName": "resourceGroups",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "ResourceGroup"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "6582f1d9-5f79-2cd3-8a95-0518130ce5c5"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "93ab07b9-cc07-2efb-d3cb-c8443734fc06",
+      "displayName": "Region",
+      "description": "Azure regions.",
+      "variableName": "regions",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "Region"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "cf4e4fcc-d111-5eee-a635-1a5bc3ddbbfb"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "4a78d325-f3ce-7a04-309f-2cdaec0fe2c3",
+      "displayName": "Service category",
+      "description": "FOCUS service categories.",
+      "variableName": "serviceCategories",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "ServiceCategory"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "e2f328e0-c9bc-00a7-8335-c4f9a4c10cdf"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "49dcea0b-7c61-038b-219c-fbd1b8af0934",
+      "displayName": "Service",
+      "description": "Services of the selected service categories.",
+      "variableName": "services",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "ServiceName"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "d47a5aab-8b23-98e3-ccc7-f932aa677b49"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "1776fe16-296b-5aa9-7deb-ecfa7992e5b6",
+      "displayName": "Tag",
+      "description": "Tag key used by the \"by tag\" visuals and by the Tag value filter.",
+      "variableName": "tagKey",
+      "selectionType": "scalar",
+      "includeAllOption": false,
+      "defaultValue": {
+        "kind": "query-result"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "TagKey",
+          "label": "Label"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "7e6a7d39-c927-4a7a-f587-5b37c4e86f5c"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "406766a8-53c5-e323-610a-7b4f51d68a32",
+      "displayName": "Tag value",
+      "description": "Values of the selected tag.",
+      "variableName": "tagValues",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "TagValue"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "947ce16c-3558-0e9e-ece0-33c6b62c275b"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "real",
+      "id": "95f765fc-f7de-8ce6-c5aa-90627e513116",
+      "displayName": "Anomaly sensitivity",
+      "description": "Threshold of the anomaly detection (series_decompose_anomalies): lower finds more anomalies.",
+      "variableName": "sensitivity",
+      "selectionType": "scalar",
+      "includeAllOption": false,
+      "defaultValue": {
+        "kind": "value",
+        "value": 2.5
+      },
+      "dataSource": {
+        "kind": "static",
+        "values": [
+          {
+            "displayText": "High (1.5)",
+            "value": 1.5
+          },
+          {
+            "displayText": "Medium (2.5)",
+            "value": 2.5
+          },
+          {
+            "displayText": "Low (3.5)",
+            "value": 3.5
+          }
+        ]
+      },
+      "showOnPages": {
+        "kind": "selection",
+        "pageIds": [
+          "749447ad-8aa0-0b28-068d-12f1a936e038"
+        ]
+      }
+    },
+    {
+      "kind": "int",
+      "id": "307a150a-aefc-f29e-927e-9b1a19a5fe9a",
+      "displayName": "Forecast horizon",
+      "description": "Number of days to forecast.",
+      "variableName": "horizon",
+      "selectionType": "scalar",
+      "includeAllOption": false,
+      "defaultValue": {
+        "kind": "value",
+        "value": 30
+      },
+      "dataSource": {
+        "kind": "static",
+        "values": [
+          {
+            "displayText": "30 days",
+            "value": 30
+          },
+          {
+            "displayText": "60 days",
+            "value": 60
+          },
+          {
+            "displayText": "90 days",
+            "value": 90
+          }
+        ]
+      },
+      "showOnPages": {
+        "kind": "selection",
+        "pageIds": [
+          "932e247a-10f4-dc4c-49a0-2eb61e41350a"
+        ]
+      }
+    },
+    {
+      "kind": "real",
+      "selectionType": "freetext",
+      "id": "a291f730-b4a5-7e2e-c090-04aa60a77a4d",
+      "displayName": "Monthly budget",
+      "variableName": "monthlyBudget",
+      "description": "Monthly budget in the billing currency. 0 uses last month's cost as the budget.",
+      "defaultValue": {
+        "kind": "value",
+        "value": 0
+      },
+      "showOnPages": {
+        "kind": "selection",
+        "pageIds": [
+          "2c2bf820-6f03-8d63-984e-8260daad44bd"
+        ]
+      }
+    }
+  ],
+  "dataSources": [
+    {
+      "id": "a678719f-e94d-2348-feb1-6414b733e76f",
+      "kind": "manual-kusto",
+      "scopeId": "kusto",
+      "name": "Hub",
+      "clusterUri": "https://help.kusto.windows.net/",
+      "database": "Hub"
+    }
+  ],
+  "pages": [
+    {
+      "name": "Anomalies",
+      "id": "749447ad-8aa0-0b28-068d-12f1a936e038"
+    },
+    {
+      "name": "Forecast",
+      "id": "932e247a-10f4-dc4c-49a0-2eb61e41350a"
+    },
+    {
+      "name": "Budget tracking",
+      "id": "2c2bf820-6f03-8d63-984e-8260daad44bd"
+    }
+  ],
+  "queries": [
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "a678719f-e94d-2348-feb1-6414b733e76f"
+      },
+      "text": "let currencies = Costs()\r\n    | where ChargePeriodStart >= ago(400d)\r\n    | where isnotempty(BillingCurrency)\r\n    | summarize Cost = sum(EffectiveCost) by BillingCurrency;\r\nlet currencyCount = toscalar(currencies | count);\r\ncurrencies\r\n| project BillingCurrency, Label = BillingCurrency, SortOrder = 0, Cost\r\n| union (\r\n    print BillingCurrency = '', Label = iff(currencyCount == 0, '(no data yet)', 'All currencies (not converted)'), SortOrder = 1, Cost = 0.0\r\n    | where currencyCount != 1\r\n)\r\n| order by SortOrder asc, Cost desc\r\n| project BillingCurrency, Label",
+      "id": "b4240011-8707-3523-985f-5c5ebfe8b74b",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "a678719f-e94d-2348-feb1-6414b733e76f"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| summarize Cost = sum(EffectiveCost) by Subscription = iff(isempty(SubAccountName), '(billing account)', SubAccountName)\r\n| order by Cost desc\r\n| project Subscription",
+      "id": "dc670a35-7ab4-14e4-1fd9-4b71e852df83",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "a678719f-e94d-2348-feb1-6414b733e76f"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| extend Subscription = iff(isempty(SubAccountName), '(billing account)', SubAccountName)\r\n| where isempty(subscriptions) or array_length(subscriptions) == 0 or Subscription in (subscriptions)\r\n| summarize Cost = sum(EffectiveCost) by ResourceGroup = iff(isempty(x_ResourceGroupName), '(no resource group)', tolower(x_ResourceGroupName))\r\n| order by Cost desc\r\n| project ResourceGroup",
+      "id": "6582f1d9-5f79-2cd3-8a95-0518130ce5c5",
+      "usedVariables": [
+        "subscriptions"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "a678719f-e94d-2348-feb1-6414b733e76f"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| summarize Cost = sum(EffectiveCost) by Region = iff(isempty(RegionName), '(no region)', RegionName)\r\n| order by Cost desc\r\n| project Region",
+      "id": "cf4e4fcc-d111-5eee-a635-1a5bc3ddbbfb",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "a678719f-e94d-2348-feb1-6414b733e76f"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| summarize Cost = sum(EffectiveCost) by ServiceCategory = iff(isempty(ServiceCategory), 'Other', ServiceCategory)\r\n| order by Cost desc\r\n| project ServiceCategory",
+      "id": "e2f328e0-c9bc-00a7-8335-c4f9a4c10cdf",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "a678719f-e94d-2348-feb1-6414b733e76f"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| extend ServiceCategory = iff(isempty(ServiceCategory), 'Other', ServiceCategory)\r\n| where isempty(serviceCategories) or array_length(serviceCategories) == 0 or ServiceCategory in (serviceCategories)\r\n| summarize Cost = sum(EffectiveCost) by ServiceName = iff(isempty(ServiceName), '(unknown service)', ServiceName)\r\n| order by Cost desc\r\n| project ServiceName",
+      "id": "d47a5aab-8b23-98e3-ccc7-f932aa677b49",
+      "usedVariables": [
+        "serviceCategories"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "a678719f-e94d-2348-feb1-6414b733e76f"
+      },
+      "text": "let tagKeys = Costs()\r\n    | where ChargePeriodStart >= ago(400d)\r\n    | mv-expand TagKey = bag_keys(Tags) to typeof(string)\r\n    | where isnotempty(TagKey)\r\n    | summarize Cost = sum(EffectiveCost) by TagKey;\r\nlet keyCount = toscalar(tagKeys | count);\r\ntagKeys\r\n| project TagKey, Label = TagKey, SortOrder = 0, Cost\r\n| union (print TagKey = '', Label = '(no tags yet)', SortOrder = 1, Cost = 0.0 | where keyCount == 0)\r\n| order by SortOrder asc, Cost desc\r\n| project TagKey, Label",
+      "id": "7e6a7d39-c927-4a7a-f587-5b37c4e86f5c",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "a678719f-e94d-2348-feb1-6414b733e76f"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| extend TagValue = tostring(Tags[tagKey])\r\n| where isnotempty(TagValue)\r\n| summarize Cost = sum(EffectiveCost) by TagValue\r\n| order by Cost desc\r\n| project TagValue",
+      "id": "947ce16c-3558-0e9e-ece0-33c6b62c275b",
+      "usedVariables": [
+        "tagKey"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "a678719f-e94d-2348-feb1-6414b733e76f"
+      },
+      "text": "Costs()\r\n| extend Day = startofday(ChargePeriodStart), Month = startofmonth(ChargePeriodStart)\r\n| extend Subscription = iff(isempty(SubAccountName), '(billing account)', SubAccountName)\r\n| extend ResourceGroup = iff(isempty(x_ResourceGroupName), '(no resource group)', tolower(x_ResourceGroupName))\r\n| extend Region = iff(isempty(RegionName), '(no region)', RegionName)\r\n| extend ServiceCategory = iff(isempty(ServiceCategory), 'Other', ServiceCategory)\r\n| extend ServiceName = iff(isempty(ServiceName), '(unknown service)', ServiceName)\r\n| where isempty(selectedBillingCurrency) or BillingCurrency == selectedBillingCurrency\r\n| where isempty(subscriptions) or array_length(subscriptions) == 0 or Subscription in (subscriptions)\r\n| where isempty(resourceGroups) or array_length(resourceGroups) == 0 or ResourceGroup in (resourceGroups)\r\n| where isempty(regions) or array_length(regions) == 0 or Region in (regions)\r\n| where isempty(serviceCategories) or array_length(serviceCategories) == 0 or ServiceCategory in (serviceCategories)\r\n| where isempty(services) or array_length(services) == 0 or ServiceName in (services)\r\n| where isempty(tagValues) or array_length(tagValues) == 0 or tostring(Tags[tagKey]) in (tagValues)\r\n| extend Resource = iff(isempty(ResourceName), '(no resource)', ResourceName)\r\n| extend ResourceTypeName = iff(isempty(ResourceType), '(no resource type)', ResourceType)\r\n| extend Meter = iff(isnotempty(SkuMeter), SkuMeter, iff(isnotempty(x_SkuMeterSubcategory), x_SkuMeterSubcategory, '(no meter)'))\r\n| extend MeterCategory = iff(isnotempty(x_SkuMeterCategory), x_SkuMeterCategory, ServiceName)\r\n| extend PricingModel = case(PricingCategory == 'Standard', 'On-demand', PricingCategory == 'Committed', 'Commitment discount', PricingCategory == 'Dynamic', 'Spot / dynamic', isempty(PricingCategory), 'Other', PricingCategory)\r\n| extend Usage = toreal(ConsumedQuantity), UsageUnit = iff(isnotempty(ConsumedUnit), ConsumedUnit, PricingUnit)",
+      "id": "9536d70b-293f-9eb8-82b5-f8b379bae6bd",
+      "usedVariables": [
+        "selectedBillingCurrency",
+        "subscriptions",
+        "resourceGroups",
+        "regions",
+        "serviceCategories",
+        "services",
+        "tagKey",
+        "tagValues"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "a678719f-e94d-2348-feb1-6414b733e76f"
+      },
+      "text": "CostsInScope\r\n| where ChargePeriodStart >= startofday(_startTime) and ChargePeriodStart <= _endTime",
+      "id": "f47dceb3-7f38-d2ad-dbe1-a5ee8a719a90",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "CostsInScope"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "a678719f-e94d-2348-feb1-6414b733e76f"
+      },
+      "text": "let latestDay = coalesce(toscalar(CostsInScope | summarize max(Day)), startofday(now()));\r\nlet firstDay = coalesce(toscalar(CostsInScope | summarize min(Day)), latestDay);\r\nlet startDay = max_of(firstDay, latestDay - 89d);\r\nlet currency = coalesce(toscalar(CostsInScope | summarize take_any(BillingCurrency)), '');\r\nlet detected = CostsInScope\r\n| where Day >= startDay\r\n| make-series Actual = sum(EffectiveCost) default = 0 on Day from startDay to latestDay + 1d step 1d by ServiceName\r\n| extend (Flag, Score, Expected) = series_decompose_anomalies(Actual, sensitivity, -1, 'linefit')\r\n| mv-expand Day to typeof(datetime), Actual to typeof(real), Expected to typeof(real), Flag to typeof(int), Score to typeof(real)\r\n| where Flag != 0 and abs(Actual - Expected) >= 1;\r\nlet spikes = toscalar(detected | where Flag > 0 | count);\r\nlet drops = toscalar(detected | where Flag < 0 | count);\r\nlet extra = toscalar(detected | where Flag > 0 | summarize sum(Actual - Expected));\r\nlet lastAnomaly = toscalar(detected | summarize max(Day));\r\nlet money = (value: real) {\r\n    let amount = round(abs(value), 2);\r\n    let whole = tolong(amount);\r\n    let cents = tolong(round((amount - whole) * 100, 0));\r\n    iff(isnull(value), '-', strcat(iff(value < 0, '-', ''), reverse(strcat_array(extract_all(@'(\\d{1,3})', reverse(tostring(whole))), ',')), '.', iff(cents < 10, '0', ''), tostring(cents), iff(isempty(currency), '', strcat(' ', currency))))\r\n};\r\ndatatable(SortOrder: int, Label: string)[1, 'Anomalies (90 days)', 2, 'Spikes', 3, 'Drops', 4, 'Extra cost of spikes', 5, 'Latest anomaly']\r\n| extend Value = case(\r\n    SortOrder == 1, tostring(spikes + drops),\r\n    SortOrder == 2, tostring(spikes),\r\n    SortOrder == 3, tostring(drops),\r\n    SortOrder == 4, money(coalesce(extra, 0.0)),\r\n    iff(isnull(lastAnomaly), '-', format_datetime(lastAnomaly, 'yyyy-MM-dd')))\r\n| order by SortOrder asc\r\n| project Label, Value",
+      "id": "eea381b5-dd80-af0b-ddaf-bc978b7b569e",
+      "usedVariables": [
+        "CostsInScope",
+        "sensitivity"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "a678719f-e94d-2348-feb1-6414b733e76f"
+      },
+      "text": "let latestDay = coalesce(toscalar(CostsInScope | summarize max(Day)), startofday(now()));\r\nlet firstDay = coalesce(toscalar(CostsInScope | summarize min(Day)), latestDay);\r\nlet startDay = max_of(firstDay, latestDay - 89d);CostsInScope\r\n| where Day >= startDay\r\n| make-series Actual = sum(EffectiveCost) default = 0 on Day from startDay to latestDay + 1d step 1d\r\n| extend (Flag, Score, Expected) = series_decompose_anomalies(Actual, sensitivity, -1, 'linefit')\r\n| extend Residual = series_subtract(Actual, Expected)\r\n| extend Deviation = series_stats_dynamic(Residual).stdev\r\n| mv-expand Day to typeof(datetime), Actual to typeof(real), Expected to typeof(real)\r\n| project Day, ['Actual cost'] = round(Actual, 2), ['Expected cost'] = round(max_of(Expected, 0.0), 2), ['Upper bound'] = round(max_of(Expected + sensitivity * toreal(Deviation), 0.0), 2)",
+      "id": "ad8c2601-8ac5-c37a-dd37-898ab9c9c0e6",
+      "usedVariables": [
+        "CostsInScope",
+        "sensitivity"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "a678719f-e94d-2348-feb1-6414b733e76f"
+      },
+      "text": "let latestDay = coalesce(toscalar(CostsInScope | summarize max(Day)), startofday(now()));\r\nlet firstDay = coalesce(toscalar(CostsInScope | summarize min(Day)), latestDay);\r\nlet startDay = max_of(firstDay, latestDay - 89d);CostsInScope\r\n| where Day >= startDay\r\n| make-series Actual = sum(EffectiveCost) default = 0 on Day from startDay to latestDay + 1d step 1d by ServiceName\r\n| extend (Flag, Score, Expected) = series_decompose_anomalies(Actual, sensitivity, -1, 'linefit')\r\n| mv-expand Day to typeof(datetime), Actual to typeof(real), Expected to typeof(real), Flag to typeof(int), Score to typeof(real)\r\n| where Flag != 0 and abs(Actual - Expected) >= 1\r\n| summarize Anomalies = count() by Day, Direction = iff(Flag > 0, 'Spike', 'Drop')\r\n| order by Day asc",
+      "id": "98715b4f-fab5-9bce-3066-b26eb66d2483",
+      "usedVariables": [
+        "CostsInScope",
+        "sensitivity"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "a678719f-e94d-2348-feb1-6414b733e76f"
+      },
+      "text": "let latestDay = coalesce(toscalar(CostsInScope | summarize max(Day)), startofday(now()));\r\nlet firstDay = coalesce(toscalar(CostsInScope | summarize min(Day)), latestDay);\r\nlet startDay = max_of(firstDay, latestDay - 89d);CostsInScope\r\n| where Day >= startDay\r\n| make-series Actual = sum(EffectiveCost) default = 0 on Day from startDay to latestDay + 1d step 1d by Subscription\r\n| extend (Flag, Score, Expected) = series_decompose_anomalies(Actual, sensitivity, -1, 'linefit')\r\n| mv-expand Day to typeof(datetime), Actual to typeof(real), Expected to typeof(real), Flag to typeof(int), Score to typeof(real)\r\n| where Flag != 0 and abs(Actual - Expected) >= 1\r\n| project Day = format_datetime(Day, 'yyyy-MM-dd'), Subscription, Direction = iff(Flag > 0, 'Spike', 'Drop'), Actual = round(Actual, 2), Expected = round(max_of(Expected, 0.0), 2), Deviation = round(Actual - Expected, 2), Score = round(Score, 1)\r\n| order by Day desc, Deviation desc\r\n| take 50",
+      "id": "b6912dc5-ca99-de8e-681b-c06a869fe0bb",
+      "usedVariables": [
+        "CostsInScope",
+        "sensitivity"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "a678719f-e94d-2348-feb1-6414b733e76f"
+      },
+      "text": "let latestDay = coalesce(toscalar(CostsInScope | summarize max(Day)), startofday(now()));\r\nlet firstDay = coalesce(toscalar(CostsInScope | summarize min(Day)), latestDay);\r\nlet startDay = max_of(firstDay, latestDay - 89d);CostsInScope\r\n| where Day >= startDay\r\n| make-series Actual = sum(EffectiveCost) default = 0 on Day from startDay to latestDay + 1d step 1d by ServiceName\r\n| extend (Flag, Score, Expected) = series_decompose_anomalies(Actual, sensitivity, -1, 'linefit')\r\n| mv-expand Day to typeof(datetime), Actual to typeof(real), Expected to typeof(real), Flag to typeof(int), Score to typeof(real)\r\n| where Flag != 0 and abs(Actual - Expected) >= 1\r\n| project Day = format_datetime(Day, 'yyyy-MM-dd'), ServiceName, Direction = iff(Flag > 0, 'Spike', 'Drop'), Actual = round(Actual, 2), Expected = round(max_of(Expected, 0.0), 2), Deviation = round(Actual - Expected, 2), Score = round(Score, 1)\r\n| order by Day desc, Deviation desc\r\n| take 50",
+      "id": "40870bc1-1813-c3c9-1b82-6f9285417482",
+      "usedVariables": [
+        "CostsInScope",
+        "sensitivity"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "a678719f-e94d-2348-feb1-6414b733e76f"
+      },
+      "text": "let latestDay = coalesce(toscalar(CostsInScope | summarize max(Day)), startofday(now()));\r\nlet firstDay = coalesce(toscalar(CostsInScope | summarize min(Day)), latestDay);\r\nlet startDay = max_of(firstDay, latestDay - 89d);let topResources = CostsInScope | where Day >= startDay and isnotempty(ResourceId) | summarize Cost = sum(EffectiveCost) by ResourceId | top 100 by Cost | project ResourceId;\r\nlet names = CostsInScope | where ResourceId in (topResources) | summarize Resource = take_any(Resource), ResourceGroup = take_any(ResourceGroup), Service = take_any(ServiceName) by ResourceId;\r\nCostsInScope\r\n| where Day >= startDay and ResourceId in (topResources)\r\n| make-series Actual = sum(EffectiveCost) default = 0 on Day from startDay to latestDay + 1d step 1d by ResourceId\r\n| extend (Flag, Score, Expected) = series_decompose_anomalies(Actual, sensitivity, -1, 'linefit')\r\n| mv-expand Day to typeof(datetime), Actual to typeof(real), Expected to typeof(real), Flag to typeof(int), Score to typeof(real)\r\n| where Flag != 0 and abs(Actual - Expected) >= 1\r\n| join kind=leftouter names on ResourceId\r\n| project Day = format_datetime(Day, 'yyyy-MM-dd'), Resource, ResourceGroup, Service, Direction = iff(Flag > 0, 'Spike', 'Drop'), Actual = round(Actual, 2), Expected = round(max_of(Expected, 0.0), 2),\r\n    Deviation = round(Actual - Expected, 2), Portal = strcat('https://portal.azure.com/#@/resource', ResourceId, '/overview')\r\n| order by Day desc, Deviation desc\r\n| take 100",
+      "id": "deba1d56-1069-f109-622c-49d6159162ef",
+      "usedVariables": [
+        "CostsInScope",
+        "sensitivity"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "a678719f-e94d-2348-feb1-6414b733e76f"
+      },
+      "text": "let currency = coalesce(toscalar(CostsInScope | summarize take_any(BillingCurrency)), '');\r\nlet latestDay = coalesce(toscalar(CostsInScope | summarize max(Day)), startofday(now()));\r\nlet firstDay = max_of(coalesce(toscalar(CostsInScope | summarize min(Day)), latestDay), latestDay - 179d);\r\nlet points = CostsInScope\r\n    | where Day >= firstDay\r\n    | make-series Cost = sum(EffectiveCost) default = 0 on Day from firstDay to latestDay + 63d step 1d\r\n    | extend Forecast = series_decompose_forecast(Cost, 62)\r\n    | mv-expand Day to typeof(datetime), Cost to typeof(real), Forecast to typeof(real)\r\n    | extend Value = iff(Day <= latestDay, Cost, max_of(Forecast, 0.0));\r\nlet next30 = toscalar(points | where Day > latestDay and Day <= latestDay + 30d | summarize sum(Value));\r\nlet last30 = toscalar(points | where Day > latestDay - 30d and Day <= latestDay | summarize sum(Value));\r\nlet thisMonthTotal = toscalar(points | where startofmonth(Day) == startofmonth(now()) | summarize sum(Value));\r\nlet nextMonthTotal = toscalar(points | where startofmonth(Day) == startofmonth(now(), 1) | summarize sum(Value));\r\nlet change = iff(coalesce(last30, 0.0) == 0, real(null), (next30 - last30) * 100.0 / last30);\r\nlet money = (value: real) {\r\n    let amount = round(abs(value), 2);\r\n    let whole = tolong(amount);\r\n    let cents = tolong(round((amount - whole) * 100, 0));\r\n    iff(isnull(value), '-', strcat(iff(value < 0, '-', ''), reverse(strcat_array(extract_all(@'(\\d{1,3})', reverse(tostring(whole))), ',')), '.', iff(cents < 10, '0', ''), tostring(cents), iff(isempty(currency), '', strcat(' ', currency))))\r\n};\r\ndatatable(SortOrder: int, Label: string)[1, 'Forecast next 30 days', 2, 'Last 30 days (actual)', 3, 'Next 30 vs last 30 days', 4, 'This month (actual + forecast)', 5, 'Next month (forecast)']\r\n| extend Value = case(\r\n    SortOrder == 1, money(next30),\r\n    SortOrder == 2, money(last30),\r\n    SortOrder == 3, iff(isnull(change), '-', strcat(iff(change > 0, '+', ''), tostring(round(change, 1)), '%')),\r\n    SortOrder == 4, money(thisMonthTotal),\r\n    money(nextMonthTotal))\r\n| extend Trend = case(SortOrder != 3 or isnull(change), 'none', change > 5, 'up', change < -5, 'down', 'flat')\r\n| order by SortOrder asc\r\n| project Label, Value, Trend",
+      "id": "bcf5823c-5b16-4ce2-6d45-78226d768d4b",
+      "usedVariables": [
+        "CostsInScope"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "a678719f-e94d-2348-feb1-6414b733e76f"
+      },
+      "text": "let latestDay = coalesce(toscalar(CostsInScope | summarize max(Day)), startofday(now()));\r\nlet firstDay = max_of(coalesce(toscalar(CostsInScope | summarize min(Day)), latestDay), latestDay - 179d);CostsInScope\r\n| where Day >= firstDay\r\n| make-series Cost = sum(EffectiveCost) default = 0 on Day from firstDay to latestDay + (horizon + 1) * 1d step 1d\r\n| extend Forecast = series_decompose_forecast(Cost, horizon)\r\n| mv-expand Day to typeof(datetime), Cost to typeof(real), Forecast to typeof(real)\r\n| project Day, ['Actual cost'] = iff(Day > latestDay, real(null), round(Cost, 2)), ['Forecast'] = case(Day < latestDay, real(null), Day == latestDay, round(Cost, 2), round(max_of(Forecast, 0.0), 2))",
+      "id": "91547152-0bb7-1982-6669-f4a9cc403482",
+      "usedVariables": [
+        "CostsInScope",
+        "horizon"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "a678719f-e94d-2348-feb1-6414b733e76f"
+      },
+      "text": "let latestDay = coalesce(toscalar(CostsInScope | summarize max(Day)), startofday(now()));\r\nlet firstDay = max_of(coalesce(toscalar(CostsInScope | summarize min(Day)), latestDay), latestDay - 179d);CostsInScope\r\n| where Day >= firstDay\r\n| make-series Cost = sum(EffectiveCost) default = 0 on Day from firstDay to latestDay + (horizon + 1) * 1d step 1d\r\n| extend Forecast = series_decompose_forecast(Cost, horizon)\r\n| mv-expand Day to typeof(datetime), Cost to typeof(real), Forecast to typeof(real)\r\n| where Day <= latestDay + horizon * 1d\r\n| summarize Actual = round(sumif(Cost, Day <= latestDay), 2), Forecast = round(sumif(max_of(Forecast, 0.0), Day > latestDay), 2) by Month = startofmonth(Day)\r\n| order by Month asc",
+      "id": "43b19b92-7c79-d4ea-d4b5-49eed1d1b2b7",
+      "usedVariables": [
+        "CostsInScope",
+        "horizon"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "a678719f-e94d-2348-feb1-6414b733e76f"
+      },
+      "text": "let latestDay = coalesce(toscalar(CostsInScope | summarize max(Day)), startofday(now()));\r\nCostsInScope\r\n| where Day > latestDay - 90d\r\n| make-series Cost = sum(EffectiveCost) default = 0 on Day from latestDay - 89d to latestDay + (horizon + 1) * 1d step 1d by Subscription\r\n| extend Forecast = series_decompose_forecast(Cost, horizon)\r\n| mv-apply Value = array_slice(Forecast, 90, 89 + horizon) to typeof(real) on (summarize NextForecast = sum(max_of(Value, 0.0)))\r\n| extend Recent = array_sum(array_slice(Cost, 90 - horizon, 89))\r\n| project Subscription, Recent = round(Recent, 2), Forecast = round(NextForecast, 2), ChangePercent = iff(Recent == 0, real(null), round((NextForecast - Recent) * 100.0 / Recent, 1))\r\n| order by Forecast desc",
+      "id": "f2ae6698-acfb-bdd8-8bb9-3c6ea16e97cb",
+      "usedVariables": [
+        "CostsInScope",
+        "horizon"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "a678719f-e94d-2348-feb1-6414b733e76f"
+      },
+      "text": "let latestDay = coalesce(toscalar(CostsInScope | summarize max(Day)), startofday(now()));\r\nCostsInScope\r\n| where Day > latestDay - 90d\r\n| make-series Cost = sum(EffectiveCost) default = 0 on Day from latestDay - 89d to latestDay + (horizon + 1) * 1d step 1d by ServiceCategory\r\n| extend Forecast = series_decompose_forecast(Cost, horizon)\r\n| mv-apply Value = array_slice(Forecast, 90, 89 + horizon) to typeof(real) on (summarize NextForecast = sum(max_of(Value, 0.0)))\r\n| project ServiceCategory, Recent = round(array_sum(array_slice(Cost, 90 - horizon, 89)), 2), Forecast = round(NextForecast, 2)\r\n| where Recent > 0 or Forecast > 0\r\n| order by Forecast desc",
+      "id": "510413b3-fe63-d449-e9c3-6dc44c4c75eb",
+      "usedVariables": [
+        "CostsInScope",
+        "horizon"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "a678719f-e94d-2348-feb1-6414b733e76f"
+      },
+      "text": "let currency = coalesce(toscalar(CostsInScope | summarize take_any(BillingCurrency)), '');\r\nlet thisMonth = startofmonth(now());\r\nlet nextMonth = startofmonth(now(), 1);\r\nlet lastMonthCost = toscalar(CostsInScope | where Day >= startofmonth(now(), -1) and Day < thisMonth | summarize sum(EffectiveCost));\r\nlet budgetEntered = coalesce(toreal(monthlyBudget), 0.0);\r\nlet budget = iff(budgetEntered > 0, budgetEntered, coalesce(lastMonthCost, 0.0));\r\nlet daily = CostsInScope | where Day >= thisMonth and Day < nextMonth | summarize Cost = sum(EffectiveCost) by Day;\r\nlet latestDay = toscalar(daily | summarize max(Day));\r\nlet monthToDate = coalesce(toscalar(daily | summarize sum(Cost)), 0.0);\r\nlet elapsedDays = iff(isnull(latestDay), 0, toint((latestDay - thisMonth) / 1d) + 1);\r\nlet daysInMonth = toint((nextMonth - thisMonth) / 1d);\r\nlet dailyRate = iff(elapsedDays == 0, 0.0, monthToDate / elapsedDays);\r\nlet projected = monthToDate + dailyRate * (daysInMonth - elapsedDays);\r\n\r\nlet exhaustDay = iff(dailyRate <= 0 or budget <= 0, datetime(null), thisMonth + toint(budget / dailyRate) * 1d);\r\nlet money = (value: real) {\r\n    let amount = round(abs(value), 2);\r\n    let whole = tolong(amount);\r\n    let cents = tolong(round((amount - whole) * 100, 0));\r\n    iff(isnull(value), '-', strcat(iff(value < 0, '-', ''), reverse(strcat_array(extract_all(@'(\\d{1,3})', reverse(tostring(whole))), ',')), '.', iff(cents < 10, '0', ''), tostring(cents), iff(isempty(currency), '', strcat(' ', currency))))\r\n};\r\ndatatable(SortOrder: int, Label: string)[1, 'Monthly budget', 2, 'Month to date', 3, 'Budget used', 4, 'Projected month end', 5, 'Projected variance', 6, 'Budget runs out']\r\n| extend Value = case(\r\n    SortOrder == 1, strcat(money(budget), iff(budgetEntered > 0, '', ' (last month)')),\r\n    SortOrder == 2, money(monthToDate),\r\n    SortOrder == 3, iff(budget <= 0, '-', strcat(tostring(round(monthToDate * 100.0 / budget, 1)), '%')),\r\n    SortOrder == 4, money(projected),\r\n    SortOrder == 5, iff(budget <= 0, '-', strcat(iff(projected > budget, '+', ''), money(projected - budget))),\r\n    iff(isnull(exhaustDay), '-', iff(exhaustDay >= nextMonth, 'Not this month', format_datetime(exhaustDay, 'yyyy-MM-dd'))))\r\n| extend Status = case(SortOrder !in (5, 6) or budget <= 0, 'none', projected > budget, 'over', 'under')\r\n| order by SortOrder asc\r\n| project Label, Value, Status",
+      "id": "7c900bd8-0b03-0813-7eba-86473e10f709",
+      "usedVariables": [
+        "CostsInScope",
+        "monthlyBudget"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "a678719f-e94d-2348-feb1-6414b733e76f"
+      },
+      "text": "let thisMonth = startofmonth(now());\r\nlet nextMonth = startofmonth(now(), 1);\r\nlet lastMonthCost = toscalar(CostsInScope | where Day >= startofmonth(now(), -1) and Day < thisMonth | summarize sum(EffectiveCost));\r\nlet budgetEntered = coalesce(toreal(monthlyBudget), 0.0);\r\nlet budget = iff(budgetEntered > 0, budgetEntered, coalesce(lastMonthCost, 0.0));\r\nlet daily = CostsInScope | where Day >= thisMonth and Day < nextMonth | summarize Cost = sum(EffectiveCost) by Day;\r\nlet latestDay = toscalar(daily | summarize max(Day));\r\nlet monthToDate = coalesce(toscalar(daily | summarize sum(Cost)), 0.0);\r\nlet elapsedDays = iff(isnull(latestDay), 0, toint((latestDay - thisMonth) / 1d) + 1);\r\nlet daysInMonth = toint((nextMonth - thisMonth) / 1d);\r\nlet dailyRate = iff(elapsedDays == 0, 0.0, monthToDate / elapsedDays);\r\nlet projected = monthToDate + dailyRate * (daysInMonth - elapsedDays);\r\ndaily\r\n| order by Day asc\r\n| extend Value = round(row_cumsum(Cost), 2)\r\n| project Day, Series = 'Actual (cumulative)', Value\r\n| union (range Day from thisMonth to nextMonth - 1d step 1d | project Day, Series = 'Budget', Value = round(budget, 2))\r\n| union (range Day from coalesce(latestDay, thisMonth) to nextMonth - 1d step 1d | where elapsedDays > 0 | project Day, Series = 'Projection', Value = round(monthToDate + dailyRate * ((Day - latestDay) / 1d), 2))\r\n| order by Day asc",
+      "id": "516a8b72-c7ce-adcd-49bb-b7db90c2898f",
+      "usedVariables": [
+        "CostsInScope",
+        "monthlyBudget"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "a678719f-e94d-2348-feb1-6414b733e76f"
+      },
+      "text": "let thisMonth = startofmonth(now());\r\nlet latestDay = toscalar(CostsInScope | where Day >= thisMonth | summarize max(Day));\r\nlet elapsedDays = iff(isnull(latestDay), 0, toint((latestDay - thisMonth) / 1d) + 1);\r\nlet daysInMonth = toint((startofmonth(now(), 1) - thisMonth) / 1d);\r\nCostsInScope\r\n| where Day >= thisMonth\r\n| summarize MonthToDate = round(sum(EffectiveCost), 2) by Subscription\r\n| extend Projected = round(iff(elapsedDays == 0, 0.0, MonthToDate / elapsedDays * daysInMonth), 2)\r\n| order by Projected desc",
+      "id": "1733475c-25ce-c9e7-7348-11fc121ec498",
+      "usedVariables": [
+        "CostsInScope"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "a678719f-e94d-2348-feb1-6414b733e76f"
+      },
+      "text": "let thisMonth = startofmonth(now());\r\nlet nextMonth = startofmonth(now(), 1);\r\nlet lastMonthCost = toscalar(CostsInScope | where Day >= startofmonth(now(), -1) and Day < thisMonth | summarize sum(EffectiveCost));\r\nlet budgetEntered = coalesce(toreal(monthlyBudget), 0.0);\r\nlet budget = iff(budgetEntered > 0, budgetEntered, coalesce(lastMonthCost, 0.0));\r\nlet daily = CostsInScope | where Day >= thisMonth and Day < nextMonth | summarize Cost = sum(EffectiveCost) by Day;\r\nlet latestDay = toscalar(daily | summarize max(Day));\r\nlet monthToDate = coalesce(toscalar(daily | summarize sum(Cost)), 0.0);\r\nlet elapsedDays = iff(isnull(latestDay), 0, toint((latestDay - thisMonth) / 1d) + 1);\r\nlet daysInMonth = toint((nextMonth - thisMonth) / 1d);\r\nlet dailyRate = iff(elapsedDays == 0, 0.0, monthToDate / elapsedDays);\r\nlet projected = monthToDate + dailyRate * (daysInMonth - elapsedDays);\r\nCostsInPeriod\r\n| summarize Actual = sum(EffectiveCost) by Month\r\n| extend Basis = iff(Month == thisMonth, projected, Actual)\r\n| project Month = iff(Month == thisMonth, strcat(format_datetime(Month, 'yyyy-MM'), ' (projected)'), format_datetime(Month, 'yyyy-MM')), Actual = round(Actual, 2), Projected = round(Basis, 2),\r\n    Budget = round(budget, 2), Variance = round(Basis - budget, 2), VariancePercent = iff(budget == 0, real(null), round((Basis - budget) * 100.0 / budget, 1)),\r\n    Status = iff(budget <= 0, 'No budget', iff(Basis > budget, 'Over budget', 'Within budget'))\r\n| order by Month desc",
+      "id": "17a07b66-cdc4-02a0-f1a2-be2b06490141",
+      "usedVariables": [
+        "CostsInScope",
+        "CostsInPeriod",
+        "monthlyBudget"
+      ]
+    }
+  ]
+}

@@ -1,5 +1,8 @@
 # Transcripts and deployment summaries (they contain tenant, subscription and resource details)
 logs/
 
+# AI agent plugin connection written by the deployment (tenant, subscription and eventhouse)
+.ftk/
+
 # Your own parameter files for unattended runs
 *.local.psd1

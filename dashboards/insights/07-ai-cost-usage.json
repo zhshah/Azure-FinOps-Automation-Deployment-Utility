@@ -1,0 +1,1237 @@
+{
+  "$schema": "https://dataexplorer.azure.com/static/d/schema/60/dashboard.json",
+  "id": "6d32ef1e-1b68-d146-1144-f8ef614e6dd5",
+  "schema_version": "60",
+  "title": "FinOps 7 - AI cost & usage",
+  "tiles": [
+    {
+      "id": "c77fd07a-3f67-28e8-7d43-f4f546d33c1a",
+      "title": "About",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "79ca417b-591a-ea21-9297-159524a8427b",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**AI spend** - generative AI and machine learning services (Azure OpenAI, AI Foundry, AI Services, AI Search, Machine Learning): spend, share of the cloud bill, forecast and allocation. Click a chart element to filter by it.",
+      "visualOptions": {}
+    },
+    {
+      "id": "61da13d8-8b01-81be-7768-00c6eb76b1dd",
+      "title": "AI summary",
+      "hideTitle": true,
+      "visualType": "multistat",
+      "pageId": "79ca417b-591a-ea21-9297-159524a8427b",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 24,
+        "height": 4
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "2586d8a8-daf4-2644-87fc-d1a1e5ee6336"
+      },
+      "visualOptions": {
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Value",
+        "colorRulesDisabled": true,
+        "colorStyle": "light",
+        "multiStat__displayOrientation": "horizontal",
+        "multiStat__labelColumn": "Label",
+        "multiStat__slot": {
+          "width": 6,
+          "height": 1
+        },
+        "colorRules": []
+      }
+    },
+    {
+      "id": "940bbaea-6f2c-65b1-1e1c-4e9dd0bd3816",
+      "title": "Daily AI spend by service",
+      "visualType": "stackedarea",
+      "pageId": "79ca417b-591a-ea21-9297-159524a8427b",
+      "layout": {
+        "x": 0,
+        "y": 6,
+        "width": 16,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "2e6a5ce6-9c6c-8673-27d6-521cc6a213cb"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Day",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": [
+          "ServiceName"
+        ],
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ServiceName",
+            "parameterId": "95461b5e-643c-c2bb-c285-f5a03e6b95ca",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "37575cfb-d967-5ab7-7bb9-b289c5e5b27a",
+      "title": "AI spend by subscription",
+      "visualType": "pie",
+      "pageId": "79ca417b-591a-ea21-9297-159524a8427b",
+      "layout": {
+        "x": 16,
+        "y": 6,
+        "width": 8,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "6b574f06-482f-3fdc-8f01-93a973c226c1"
+      },
+      "visualOptions": {
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumn": "Subscription",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": null,
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "labelDisabled": false,
+        "pie__label": [
+          "name",
+          "percentage"
+        ],
+        "tooltipDisabled": false,
+        "pie__tooltip": [
+          "name",
+          "percentage",
+          "value"
+        ],
+        "pie__orderBy": "size",
+        "pie__kind": "donut",
+        "pie__topNSlices": null,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "Subscription",
+            "parameterId": "f02612fe-4270-f450-6f79-8d6a8c1a8429",
+            "disabled": false
+          }
+        ],
+        "drillthrough": []
+      }
+    },
+    {
+      "id": "c38c5dab-936a-d994-2d5e-fcba9d15afae",
+      "title": "AI spend and 30-day forecast",
+      "description": "Time-series decomposition of daily AI spend (up to 180 days of history), 30 days ahead. Ignores the time range.",
+      "visualType": "timechart",
+      "pageId": "79ca417b-591a-ea21-9297-159524a8427b",
+      "layout": {
+        "x": 0,
+        "y": 15,
+        "width": 12,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "500f9c09-d9dc-5e12-68ca-d59a09aa74d0"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Day",
+        "yColumns": [
+          "Actual cost",
+          "Forecast"
+        ],
+        "seriesColumns": null,
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "6f964a24-5711-945c-93f6-663d591c20d2",
+      "title": "AI spend by tag value",
+      "description": "Allocation of AI spend by the tag chosen in the Tag filter (for example project or application).",
+      "visualType": "bar",
+      "pageId": "79ca417b-591a-ea21-9297-159524a8427b",
+      "layout": {
+        "x": 12,
+        "y": 15,
+        "width": 12,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "7f97075e-95e2-002f-636c-74ac6aba0922"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": true,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "TagValue",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": null,
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "TagValue",
+            "parameterId": "17651864-c4f5-b6f5-1074-acd261fc249c",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "8554d67a-d9fa-1415-6435-0e9919e45d0b",
+      "title": "About",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "d16719bb-80ab-e8f6-a8d3-676ac203fd4c",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**Models & tokens** - token-based AI usage by model (from the billing meters): input, output, cached input and cache writes, cost per million tokens and how much input is served from the cache (cheaper).",
+      "visualOptions": {}
+    },
+    {
+      "id": "832143e6-a101-f7d2-ed97-256c941c3cf9",
+      "title": "Token summary",
+      "hideTitle": true,
+      "visualType": "multistat",
+      "pageId": "d16719bb-80ab-e8f6-a8d3-676ac203fd4c",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 24,
+        "height": 4
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "81a21410-e9eb-f811-cda7-c72933368e1d"
+      },
+      "visualOptions": {
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Value",
+        "colorRulesDisabled": true,
+        "colorStyle": "light",
+        "multiStat__displayOrientation": "horizontal",
+        "multiStat__labelColumn": "Label",
+        "multiStat__slot": {
+          "width": 6,
+          "height": 1
+        },
+        "colorRules": []
+      }
+    },
+    {
+      "id": "9eaad1bd-8b34-574b-14f1-9eeebb56151d",
+      "title": "Tokens by model and type (millions)",
+      "visualType": "stackedcolumn",
+      "pageId": "d16719bb-80ab-e8f6-a8d3-676ac203fd4c",
+      "layout": {
+        "x": 0,
+        "y": 6,
+        "width": 12,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "f912a177-d069-22ab-d088-bf257ee29b9a"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Model",
+        "yColumns": [
+          "Tokens"
+        ],
+        "seriesColumns": [
+          "TokenType"
+        ],
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "12f01391-bbd8-44aa-fcc8-12be6fb50ff1",
+      "title": "Spend by model and service",
+      "visualType": "pie",
+      "pageId": "d16719bb-80ab-e8f6-a8d3-676ac203fd4c",
+      "layout": {
+        "x": 12,
+        "y": 6,
+        "width": 12,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "2c181639-d5d6-1c1e-7bd3-6c64e72ad338"
+      },
+      "visualOptions": {
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumn": "Model",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": null,
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "labelDisabled": false,
+        "pie__label": [
+          "name",
+          "percentage"
+        ],
+        "tooltipDisabled": false,
+        "pie__tooltip": [
+          "name",
+          "percentage",
+          "value"
+        ],
+        "pie__orderBy": "size",
+        "pie__kind": "donut",
+        "pie__topNSlices": null,
+        "crossFilter": [],
+        "drillthrough": []
+      }
+    },
+    {
+      "id": "06012755-4fea-4e6e-9b11-a9303de0ad28",
+      "title": "Daily tokens by type (millions)",
+      "visualType": "stackedcolumn",
+      "pageId": "d16719bb-80ab-e8f6-a8d3-676ac203fd4c",
+      "layout": {
+        "x": 0,
+        "y": 15,
+        "width": 12,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "c6009afd-3e1c-80f8-6444-9287a6513994"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Day",
+        "yColumns": [
+          "Tokens"
+        ],
+        "seriesColumns": [
+          "TokenType"
+        ],
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "33e3ba34-786d-b9bd-f47a-41d424e4da64",
+      "title": "Model economics",
+      "description": "Cost per million tokens by model and token type. Output tokens usually cost several times more than input tokens; cached input costs less.",
+      "visualType": "table",
+      "pageId": "d16719bb-80ab-e8f6-a8d3-676ac203fd4c",
+      "layout": {
+        "x": 12,
+        "y": 15,
+        "width": 12,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "f7f64da5-481b-8e8b-d744-9f0c452d7c96"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "1a9bbddc-5d84-e072-ff07-a0c2bd6f374c",
+            "ruleName": "Cost scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "Cost",
+            "themeName": "warm",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "e861445a-49b6-a634-dbd0-daf1815a01dc",
+      "title": "AI meters",
+      "description": "Every AI billing meter with its usage and unit.",
+      "visualType": "table",
+      "pageId": "d16719bb-80ab-e8f6-a8d3-676ac203fd4c",
+      "layout": {
+        "x": 0,
+        "y": 24,
+        "width": 24,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "20883bbe-a2b2-018c-17c5-8baa658be0d6"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": true,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": []
+      }
+    },
+    {
+      "id": "3a85e13d-c49f-b7db-3d5d-a212e30d7bb6",
+      "title": "About",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "997e14cf-70eb-a553-5c85-8cd38b2fb485",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**AI resources & anomalies** - which AI resources (accounts, projects, search services) spend what, and days on which AI spend was unexpectedly high or low.",
+      "visualOptions": {}
+    },
+    {
+      "id": "ae2ce244-4ece-e998-d168-d92db7541efe",
+      "title": "AI resources",
+      "visualType": "table",
+      "pageId": "997e14cf-70eb-a553-5c85-8cd38b2fb485",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 24,
+        "height": 10
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "a8c416a3-183a-b6e6-a5ea-06b598cfccca"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ResourceGroup",
+            "parameterId": "43a544ac-d1b5-e8fc-302a-c579b61bc98d",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "34d8cdad-6e45-b5c1-c40d-f75a47b2cf48",
+            "ruleName": "Cost scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "Cost",
+            "themeName": "warm",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "5b18694f-2bf1-00c4-0aea-50211c19045b",
+      "title": "Daily AI spend vs expected (last 90 days)",
+      "visualType": "timechart",
+      "pageId": "997e14cf-70eb-a553-5c85-8cd38b2fb485",
+      "layout": {
+        "x": 0,
+        "y": 12,
+        "width": 14,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "44d00e6e-bbf0-0e41-4ca6-95c105014031"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Day",
+        "yColumns": [
+          "Actual cost",
+          "Expected cost"
+        ],
+        "seriesColumns": null,
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "d8b6ef0e-40d7-377c-bb41-2df89c763e5d",
+      "title": "AI spend by resource and day (last 30 days)",
+      "visualType": "heatmap",
+      "pageId": "997e14cf-70eb-a553-5c85-8cd38b2fb485",
+      "layout": {
+        "x": 14,
+        "y": 12,
+        "width": 10,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "02233a6d-89d3-2c70-f248-d9ee99e0680a"
+      },
+      "visualOptions": {
+        "xColumn": "Day",
+        "yColumns": [
+          "Resource"
+        ],
+        "xColumnTitle": "",
+        "yColumnTitle": "",
+        "heatMap__dataColumn": "Cost",
+        "heatMap__colorPaletteKey": "orange"
+      }
+    }
+  ],
+  "baseQueries": [
+    {
+      "id": "35955c30-df8d-ef50-1f9b-ba7865cb05e1",
+      "queryId": "09058fce-793d-208f-402a-8cfae7c14a30",
+      "variableName": "CostsInScope"
+    },
+    {
+      "id": "a5ab734f-9236-d6e4-ecb1-9ce7b753a69b",
+      "queryId": "c6753b57-88e4-373c-ff28-b6751daf4eb6",
+      "variableName": "CostsInPeriod"
+    },
+    {
+      "id": "7cc52abe-b3ab-02a0-94ba-e7ca282618bf",
+      "queryId": "bddd86ae-0053-8df8-151c-87b4ed302915",
+      "variableName": "AICosts"
+    }
+  ],
+  "parameters": [
+    {
+      "kind": "duration",
+      "id": "2b036f7e-a084-5b2e-eba5-c1493df304f1",
+      "displayName": "Time range",
+      "description": "Charge period of the costs. Tiles that compare periods, forecast or detect anomalies use their own windows (see the tile descriptions).",
+      "beginVariableName": "_startTime",
+      "endVariableName": "_endTime",
+      "defaultValue": {
+        "kind": "dynamic",
+        "count": 3,
+        "unit": "months"
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "5cefd989-b6cd-7e61-303c-1b6f004955a4",
+      "displayName": "Currency",
+      "description": "Billing currency. Costs in different currencies are not converted, so totals use one currency at a time.",
+      "variableName": "selectedBillingCurrency",
+      "selectionType": "scalar",
+      "includeAllOption": false,
+      "defaultValue": {
+        "kind": "query-result"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "BillingCurrency",
+          "label": "Label"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "240dd109-d6ab-f5e8-8557-e5e0ba214df4"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "f02612fe-4270-f450-6f79-8d6a8c1a8429",
+      "displayName": "Subscription",
+      "description": "Subscriptions (FOCUS sub accounts).",
+      "variableName": "subscriptions",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "Subscription"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "019d516c-95b8-e48d-d7fc-4beea1f0a5f3"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "43a544ac-d1b5-e8fc-302a-c579b61bc98d",
+      "displayName": "Resource group",
+      "description": "Resource groups of the selected subscriptions.",
+      "variableName": "resourceGroups",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "ResourceGroup"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "ca749d54-971b-1f59-a433-77aa529faa51"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "a94afaf9-aa31-9981-07d4-934389895dda",
+      "displayName": "Region",
+      "description": "Azure regions.",
+      "variableName": "regions",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "Region"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "0104f35f-4bc4-a451-d5fb-0dafc8ab3392"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "330e4f10-0cc4-5035-b90c-bde686979bc4",
+      "displayName": "Service category",
+      "description": "FOCUS service categories.",
+      "variableName": "serviceCategories",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "ServiceCategory"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "01b08ba1-9d0b-785d-ca65-e8f79d130c8f"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "95461b5e-643c-c2bb-c285-f5a03e6b95ca",
+      "displayName": "Service",
+      "description": "Services of the selected service categories.",
+      "variableName": "services",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "ServiceName"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "759698fc-030e-970b-050d-0037773637e8"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "ea237f19-10aa-027d-34c1-dc2baf945314",
+      "displayName": "Tag",
+      "description": "Tag key used by the \"by tag\" visuals and by the Tag value filter.",
+      "variableName": "tagKey",
+      "selectionType": "scalar",
+      "includeAllOption": false,
+      "defaultValue": {
+        "kind": "query-result"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "TagKey",
+          "label": "Label"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "3d54d795-ff52-f383-e0e3-f14c3f8a53d1"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "17651864-c4f5-b6f5-1074-acd261fc249c",
+      "displayName": "Tag value",
+      "description": "Values of the selected tag.",
+      "variableName": "tagValues",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "TagValue"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "9e7e71d7-30cb-7079-4d5a-915fc185bffa"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    }
+  ],
+  "dataSources": [
+    {
+      "id": "e5324987-99fa-1392-1367-a6dbeda49ed6",
+      "kind": "manual-kusto",
+      "scopeId": "kusto",
+      "name": "Hub",
+      "clusterUri": "https://help.kusto.windows.net/",
+      "database": "Hub"
+    }
+  ],
+  "pages": [
+    {
+      "name": "AI spend",
+      "id": "79ca417b-591a-ea21-9297-159524a8427b"
+    },
+    {
+      "name": "Models & tokens",
+      "id": "d16719bb-80ab-e8f6-a8d3-676ac203fd4c"
+    },
+    {
+      "name": "AI resources & anomalies",
+      "id": "997e14cf-70eb-a553-5c85-8cd38b2fb485"
+    }
+  ],
+  "queries": [
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "e5324987-99fa-1392-1367-a6dbeda49ed6"
+      },
+      "text": "let currencies = Costs()\r\n    | where ChargePeriodStart >= ago(400d)\r\n    | where isnotempty(BillingCurrency)\r\n    | summarize Cost = sum(EffectiveCost) by BillingCurrency;\r\nlet currencyCount = toscalar(currencies | count);\r\ncurrencies\r\n| project BillingCurrency, Label = BillingCurrency, SortOrder = 0, Cost\r\n| union (\r\n    print BillingCurrency = '', Label = iff(currencyCount == 0, '(no data yet)', 'All currencies (not converted)'), SortOrder = 1, Cost = 0.0\r\n    | where currencyCount != 1\r\n)\r\n| order by SortOrder asc, Cost desc\r\n| project BillingCurrency, Label",
+      "id": "240dd109-d6ab-f5e8-8557-e5e0ba214df4",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "e5324987-99fa-1392-1367-a6dbeda49ed6"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| summarize Cost = sum(EffectiveCost) by Subscription = iff(isempty(SubAccountName), '(billing account)', SubAccountName)\r\n| order by Cost desc\r\n| project Subscription",
+      "id": "019d516c-95b8-e48d-d7fc-4beea1f0a5f3",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "e5324987-99fa-1392-1367-a6dbeda49ed6"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| extend Subscription = iff(isempty(SubAccountName), '(billing account)', SubAccountName)\r\n| where isempty(subscriptions) or array_length(subscriptions) == 0 or Subscription in (subscriptions)\r\n| summarize Cost = sum(EffectiveCost) by ResourceGroup = iff(isempty(x_ResourceGroupName), '(no resource group)', tolower(x_ResourceGroupName))\r\n| order by Cost desc\r\n| project ResourceGroup",
+      "id": "ca749d54-971b-1f59-a433-77aa529faa51",
+      "usedVariables": [
+        "subscriptions"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "e5324987-99fa-1392-1367-a6dbeda49ed6"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| summarize Cost = sum(EffectiveCost) by Region = iff(isempty(RegionName), '(no region)', RegionName)\r\n| order by Cost desc\r\n| project Region",
+      "id": "0104f35f-4bc4-a451-d5fb-0dafc8ab3392",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "e5324987-99fa-1392-1367-a6dbeda49ed6"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| summarize Cost = sum(EffectiveCost) by ServiceCategory = iff(isempty(ServiceCategory), 'Other', ServiceCategory)\r\n| order by Cost desc\r\n| project ServiceCategory",
+      "id": "01b08ba1-9d0b-785d-ca65-e8f79d130c8f",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "e5324987-99fa-1392-1367-a6dbeda49ed6"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| extend ServiceCategory = iff(isempty(ServiceCategory), 'Other', ServiceCategory)\r\n| where isempty(serviceCategories) or array_length(serviceCategories) == 0 or ServiceCategory in (serviceCategories)\r\n| summarize Cost = sum(EffectiveCost) by ServiceName = iff(isempty(ServiceName), '(unknown service)', ServiceName)\r\n| order by Cost desc\r\n| project ServiceName",
+      "id": "759698fc-030e-970b-050d-0037773637e8",
+      "usedVariables": [
+        "serviceCategories"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "e5324987-99fa-1392-1367-a6dbeda49ed6"
+      },
+      "text": "let tagKeys = Costs()\r\n    | where ChargePeriodStart >= ago(400d)\r\n    | mv-expand TagKey = bag_keys(Tags) to typeof(string)\r\n    | where isnotempty(TagKey)\r\n    | summarize Cost = sum(EffectiveCost) by TagKey;\r\nlet keyCount = toscalar(tagKeys | count);\r\ntagKeys\r\n| project TagKey, Label = TagKey, SortOrder = 0, Cost\r\n| union (print TagKey = '', Label = '(no tags yet)', SortOrder = 1, Cost = 0.0 | where keyCount == 0)\r\n| order by SortOrder asc, Cost desc\r\n| project TagKey, Label",
+      "id": "3d54d795-ff52-f383-e0e3-f14c3f8a53d1",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "e5324987-99fa-1392-1367-a6dbeda49ed6"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| extend TagValue = tostring(Tags[tagKey])\r\n| where isnotempty(TagValue)\r\n| summarize Cost = sum(EffectiveCost) by TagValue\r\n| order by Cost desc\r\n| project TagValue",
+      "id": "9e7e71d7-30cb-7079-4d5a-915fc185bffa",
+      "usedVariables": [
+        "tagKey"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "e5324987-99fa-1392-1367-a6dbeda49ed6"
+      },
+      "text": "Costs()\r\n| extend Day = startofday(ChargePeriodStart), Month = startofmonth(ChargePeriodStart)\r\n| extend Subscription = iff(isempty(SubAccountName), '(billing account)', SubAccountName)\r\n| extend ResourceGroup = iff(isempty(x_ResourceGroupName), '(no resource group)', tolower(x_ResourceGroupName))\r\n| extend Region = iff(isempty(RegionName), '(no region)', RegionName)\r\n| extend ServiceCategory = iff(isempty(ServiceCategory), 'Other', ServiceCategory)\r\n| extend ServiceName = iff(isempty(ServiceName), '(unknown service)', ServiceName)\r\n| where isempty(selectedBillingCurrency) or BillingCurrency == selectedBillingCurrency\r\n| where isempty(subscriptions) or array_length(subscriptions) == 0 or Subscription in (subscriptions)\r\n| where isempty(resourceGroups) or array_length(resourceGroups) == 0 or ResourceGroup in (resourceGroups)\r\n| where isempty(regions) or array_length(regions) == 0 or Region in (regions)\r\n| where isempty(serviceCategories) or array_length(serviceCategories) == 0 or ServiceCategory in (serviceCategories)\r\n| where isempty(services) or array_length(services) == 0 or ServiceName in (services)\r\n| where isempty(tagValues) or array_length(tagValues) == 0 or tostring(Tags[tagKey]) in (tagValues)\r\n| extend Resource = iff(isempty(ResourceName), '(no resource)', ResourceName)\r\n| extend ResourceTypeName = iff(isempty(ResourceType), '(no resource type)', ResourceType)\r\n| extend Meter = iff(isnotempty(SkuMeter), SkuMeter, iff(isnotempty(x_SkuMeterSubcategory), x_SkuMeterSubcategory, '(no meter)'))\r\n| extend MeterCategory = iff(isnotempty(x_SkuMeterCategory), x_SkuMeterCategory, ServiceName)\r\n| extend PricingModel = case(PricingCategory == 'Standard', 'On-demand', PricingCategory == 'Committed', 'Commitment discount', PricingCategory == 'Dynamic', 'Spot / dynamic', isempty(PricingCategory), 'Other', PricingCategory)\r\n| extend Usage = toreal(ConsumedQuantity), UsageUnit = iff(isnotempty(ConsumedUnit), ConsumedUnit, PricingUnit)",
+      "id": "09058fce-793d-208f-402a-8cfae7c14a30",
+      "usedVariables": [
+        "selectedBillingCurrency",
+        "subscriptions",
+        "resourceGroups",
+        "regions",
+        "serviceCategories",
+        "services",
+        "tagKey",
+        "tagValues"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "e5324987-99fa-1392-1367-a6dbeda49ed6"
+      },
+      "text": "CostsInScope\r\n| where ChargePeriodStart >= startofday(_startTime) and ChargePeriodStart <= _endTime",
+      "id": "c6753b57-88e4-373c-ff28-b6751daf4eb6",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "CostsInScope"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "e5324987-99fa-1392-1367-a6dbeda49ed6"
+      },
+      "text": "CostsInPeriod\r\n| where (ServiceCategory == 'AI and Machine Learning' or ServiceName has_any ('OpenAI', 'Cognitive', 'AI Services', 'Machine Learning', 'AI Foundry', 'Bot Service', 'AI Search'))\r\n| extend ModelFamily = iff(isnotempty(x_SkuMeterSubcategory), x_SkuMeterSubcategory, ServiceName)\r\n| extend MeterText = trim(@'\\s+', replace_regex(replace_regex(Meter, @'[-_]+', ' '), @'\\s+', ' '))\r\n| extend TokenType = case(\r\n    Meter !contains 'token' or ModelFamily has 'Defender', 'Not token based',\r\n    MeterText matches regex @'(?i)\\b(cd inp|cached|cchd)\\b', 'Cached input',\r\n    MeterText matches regex @'(?i)\\b(cd wr|cache write|cache wr)\\b', 'Cache write',\r\n    MeterText matches regex @'(?i)\\b(inp|inpt|input)\\b', 'Input',\r\n    MeterText matches regex @'(?i)\\b(opt|outp|outpt|output)\\b', 'Output',\r\n    'Other tokens')\r\n| extend ModelName = trim(@'\\s+', replace_regex(replace_regex(MeterText, @'(?i)\\s+((cd|cached|cchd)\\s+)?(inp|inpt|input|opt|outp|outpt|output|cd wr|cache write|cache wr|cached|cchd)\\b.*$', ''), @'(?i)(\\s+(gl|glbl|global|regnl|regional|dz|data zone))?(\\s+(1M|1K))?\\s+tokens?$', ''))\r\n| extend Model = strcat(ModelFamily, ' - ', iff(TokenType == 'Not token based', Meter, ModelName))\r\n| extend TokensMillions = case(TokenType == 'Not token based', 0.0, UsageUnit has '1M', Usage, UsageUnit has '1K', Usage / 1000.0, Usage / 1000000.0)",
+      "id": "bddd86ae-0053-8df8-151c-87b4ed302915",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "e5324987-99fa-1392-1367-a6dbeda49ed6"
+      },
+      "text": "let currency = coalesce(toscalar(CostsInScope | summarize take_any(BillingCurrency)), '');\r\nlet thisMonth = startofmonth(now());\r\nlet aiCost = coalesce(toscalar(AICosts | summarize sum(EffectiveCost)), 0.0);\r\nlet total = coalesce(toscalar(CostsInPeriod | summarize sum(EffectiveCost)), 0.0);\r\nlet daily = CostsInScope | where (ServiceCategory == 'AI and Machine Learning' or ServiceName has_any ('OpenAI', 'Cognitive', 'AI Services', 'Machine Learning', 'AI Foundry', 'Bot Service', 'AI Search')) | where Day >= thisMonth | summarize Cost = sum(EffectiveCost) by Day;\r\nlet latestDay = toscalar(daily | summarize max(Day));\r\nlet monthToDate = coalesce(toscalar(daily | summarize sum(Cost)), 0.0);\r\nlet elapsedDays = iff(isnull(latestDay), 0, toint((latestDay - thisMonth) / 1d) + 1);\r\nlet forecast = iff(elapsedDays == 0, real(null), monthToDate / elapsedDays * toint((startofmonth(now(), 1) - thisMonth) / 1d));\r\nlet resourceCount = toscalar(AICosts | where isnotempty(ResourceId) | summarize dcount(ResourceId));\r\nlet tokens = coalesce(toscalar(AICosts | summarize sum(TokensMillions)), 0.0);\r\nlet money = (value: real) {\r\n    let amount = round(abs(value), 2);\r\n    let whole = tolong(amount);\r\n    let cents = tolong(round((amount - whole) * 100, 0));\r\n    iff(isnull(value), '-', strcat(iff(value < 0, '-', ''), reverse(strcat_array(extract_all(@'(\\d{1,3})', reverse(tostring(whole))), ',')), '.', iff(cents < 10, '0', ''), tostring(cents), iff(isempty(currency), '', strcat(' ', currency))))\r\n};\r\ndatatable(SortOrder: int, Label: string)[1, 'AI spend in period', 2, 'Share of total spend', 3, 'AI month to date', 4, 'AI forecast this month', 5, 'AI resources', 6, 'Tokens (millions)']\r\n| extend Value = case(\r\n    SortOrder == 1, money(aiCost),\r\n    SortOrder == 2, iff(total == 0, '-', strcat(tostring(round(aiCost * 100.0 / total, 1)), '%')),\r\n    SortOrder == 3, money(monthToDate),\r\n    SortOrder == 4, money(forecast),\r\n    SortOrder == 5, tostring(resourceCount),\r\n    tostring(round(tokens, 2)))\r\n| order by SortOrder asc\r\n| project Label, Value",
+      "id": "2586d8a8-daf4-2644-87fc-d1a1e5ee6336",
+      "usedVariables": [
+        "CostsInScope",
+        "CostsInPeriod",
+        "AICosts"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "e5324987-99fa-1392-1367-a6dbeda49ed6"
+      },
+      "text": "AICosts\r\n| summarize Cost = round(sum(EffectiveCost), 2) by Day, ServiceName\r\n| order by Day asc",
+      "id": "2e6a5ce6-9c6c-8673-27d6-521cc6a213cb",
+      "usedVariables": [
+        "AICosts"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "e5324987-99fa-1392-1367-a6dbeda49ed6"
+      },
+      "text": "AICosts\r\n| summarize Cost = round(sum(EffectiveCost), 2) by Subscription\r\n| where Cost > 0",
+      "id": "6b574f06-482f-3fdc-8f01-93a973c226c1",
+      "usedVariables": [
+        "AICosts"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "e5324987-99fa-1392-1367-a6dbeda49ed6"
+      },
+      "text": "let ai = CostsInScope | where (ServiceCategory == 'AI and Machine Learning' or ServiceName has_any ('OpenAI', 'Cognitive', 'AI Services', 'Machine Learning', 'AI Foundry', 'Bot Service', 'AI Search'));\r\nlet latestDay = coalesce(toscalar(ai | summarize max(Day)), startofday(now()));\r\nlet firstDay = max_of(coalesce(toscalar(ai | summarize min(Day)), latestDay), latestDay - 179d);\r\nai\r\n| where Day >= firstDay\r\n| make-series Cost = sum(EffectiveCost) default = 0 on Day from firstDay to latestDay + 31d step 1d\r\n| extend Forecast = series_decompose_forecast(Cost, 30)\r\n| mv-expand Day to typeof(datetime), Cost to typeof(real), Forecast to typeof(real)\r\n| project Day, ['Actual cost'] = iff(Day > latestDay, real(null), round(Cost, 2)), ['Forecast'] = case(Day < latestDay, real(null), Day == latestDay, round(Cost, 2), round(max_of(Forecast, 0.0), 2))",
+      "id": "500f9c09-d9dc-5e12-68ca-d59a09aa74d0",
+      "usedVariables": [
+        "CostsInScope"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "e5324987-99fa-1392-1367-a6dbeda49ed6"
+      },
+      "text": "AICosts\r\n| summarize Cost = round(sum(EffectiveCost), 2) by TagValue = iff(isempty(tostring(Tags[tagKey])), '(not tagged)', tostring(Tags[tagKey]))\r\n| where Cost > 0\r\n| top 10 by Cost",
+      "id": "7f97075e-95e2-002f-636c-74ac6aba0922",
+      "usedVariables": [
+        "tagKey",
+        "AICosts"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "e5324987-99fa-1392-1367-a6dbeda49ed6"
+      },
+      "text": "let currency = coalesce(toscalar(CostsInScope | summarize take_any(BillingCurrency)), '');\r\nlet tokenCosts = AICosts | where TokenType != 'Not token based';\r\nlet tokens = coalesce(toscalar(tokenCosts | summarize sum(TokensMillions)), 0.0);\r\nlet tokenCost = coalesce(toscalar(tokenCosts | summarize sum(EffectiveCost)), 0.0);\r\nlet inputTokens = coalesce(toscalar(tokenCosts | where TokenType in ('Input', 'Cached input') | summarize sum(TokensMillions)), 0.0);\r\nlet cachedTokens = coalesce(toscalar(tokenCosts | where TokenType == 'Cached input' | summarize sum(TokensMillions)), 0.0);\r\nlet outputTokens = coalesce(toscalar(tokenCosts | where TokenType == 'Output' | summarize sum(TokensMillions)), 0.0);\r\nlet models = toscalar(tokenCosts | summarize dcount(Model));\r\nlet money = (value: real) {\r\n    let amount = round(abs(value), 2);\r\n    let whole = tolong(amount);\r\n    let cents = tolong(round((amount - whole) * 100, 0));\r\n    iff(isnull(value), '-', strcat(iff(value < 0, '-', ''), reverse(strcat_array(extract_all(@'(\\d{1,3})', reverse(tostring(whole))), ',')), '.', iff(cents < 10, '0', ''), tostring(cents), iff(isempty(currency), '', strcat(' ', currency))))\r\n};\r\ndatatable(SortOrder: int, Label: string)[1, 'Tokens (millions)', 2, 'Token-based spend', 3, 'Average cost per million tokens', 4, 'Output tokens (millions)', 5, 'Input served from cache', 6, 'Models']\r\n| extend Value = case(\r\n    SortOrder == 1, tostring(round(tokens, 2)),\r\n    SortOrder == 2, money(tokenCost),\r\n    SortOrder == 3, money(iff(tokens == 0, real(null), tokenCost / tokens)),\r\n    SortOrder == 4, tostring(round(outputTokens, 2)),\r\n    SortOrder == 5, iff(inputTokens == 0, '-', strcat(tostring(round(cachedTokens * 100.0 / inputTokens, 1)), '%')),\r\n    tostring(models))\r\n| order by SortOrder asc\r\n| project Label, Value",
+      "id": "81a21410-e9eb-f811-cda7-c72933368e1d",
+      "usedVariables": [
+        "CostsInScope",
+        "AICosts"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "e5324987-99fa-1392-1367-a6dbeda49ed6"
+      },
+      "text": "AICosts\r\n| where TokenType != 'Not token based'\r\n| summarize Tokens = round(sum(TokensMillions), 3) by Model, TokenType\r\n| order by Model asc",
+      "id": "f912a177-d069-22ab-d088-bf257ee29b9a",
+      "usedVariables": [
+        "AICosts"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "e5324987-99fa-1392-1367-a6dbeda49ed6"
+      },
+      "text": "AICosts\r\n| summarize Cost = round(sum(EffectiveCost), 2) by Model\r\n| where Cost > 0\r\n| top 10 by Cost",
+      "id": "2c181639-d5d6-1c1e-7bd3-6c64e72ad338",
+      "usedVariables": [
+        "AICosts"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "e5324987-99fa-1392-1367-a6dbeda49ed6"
+      },
+      "text": "AICosts\r\n| where TokenType != 'Not token based'\r\n| summarize Tokens = round(sum(TokensMillions), 4) by Day, TokenType\r\n| order by Day asc",
+      "id": "c6009afd-3e1c-80f8-6444-9287a6513994",
+      "usedVariables": [
+        "AICosts"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "e5324987-99fa-1392-1367-a6dbeda49ed6"
+      },
+      "text": "AICosts\r\n| where TokenType != 'Not token based'\r\n| summarize Tokens = sum(TokensMillions), Cost = sum(EffectiveCost), Meters = dcount(Meter) by Model, TokenType\r\n| project Model, TokenType, TokensMillions = round(Tokens, 3), Cost = round(Cost, 2), CostPerMillionTokens = iff(Tokens == 0, real(null), round(Cost / Tokens, 4)), Meters\r\n| order by Cost desc",
+      "id": "f7f64da5-481b-8e8b-d744-9f0c452d7c96",
+      "usedVariables": [
+        "AICosts"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "e5324987-99fa-1392-1367-a6dbeda49ed6"
+      },
+      "text": "AICosts\r\n| summarize Usage = sum(Usage), Cost = sum(EffectiveCost), UsageUnit = take_any(UsageUnit), Resources = dcount(ResourceId) by ServiceName, Meter, Model, TokenType\r\n| project ServiceName, Meter, Model, TokenType, Usage = round(Usage, 4), UsageUnit, Cost = round(Cost, 2), EffectiveUnitPrice = iff(Usage == 0, real(null), round(Cost / Usage, 6)), Resources\r\n| order by Cost desc",
+      "id": "20883bbe-a2b2-018c-17c5-8baa658be0d6",
+      "usedVariables": [
+        "AICosts"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "e5324987-99fa-1392-1367-a6dbeda49ed6"
+      },
+      "text": "AICosts\r\n| where isnotempty(ResourceId)\r\n| summarize Cost = sum(EffectiveCost), Tokens = sum(TokensMillions), Models = make_set_if(Model, TokenType != 'Not token based', 5), Days = dcount(Day), Resource = take_any(Resource), Service = take_any(ServiceName),\r\n    ResourceGroup = take_any(ResourceGroup), Subscription = take_any(Subscription), Region = take_any(Region) by ResourceId\r\n| project Resource, Service, ResourceGroup, Subscription, Region, Models = strcat_array(Models, ', '), TokensMillions = round(Tokens, 3), Cost = round(Cost, 2),\r\n    CostPerMillionTokens = iff(Tokens == 0, real(null), round(Cost / Tokens, 4)), DailyAverage = round(Cost / max_of(Days, 1), 2), Portal = strcat('https://portal.azure.com/#@/resource', ResourceId, '/overview')\r\n| order by Cost desc",
+      "id": "a8c416a3-183a-b6e6-a5ea-06b598cfccca",
+      "usedVariables": [
+        "AICosts"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "e5324987-99fa-1392-1367-a6dbeda49ed6"
+      },
+      "text": "let ai = CostsInScope | where (ServiceCategory == 'AI and Machine Learning' or ServiceName has_any ('OpenAI', 'Cognitive', 'AI Services', 'Machine Learning', 'AI Foundry', 'Bot Service', 'AI Search'));\r\nlet latestDay = coalesce(toscalar(ai | summarize max(Day)), startofday(now()));\r\nlet firstDay = coalesce(toscalar(ai | summarize min(Day)), latestDay);\r\nlet startDay = max_of(firstDay, latestDay - 89d);\r\nai\r\n| where Day >= startDay\r\n| make-series Actual = sum(EffectiveCost) default = 0 on Day from startDay to latestDay + 1d step 1d\r\n| extend (Flag, Score, Expected) = series_decompose_anomalies(Actual, 2.0, -1, 'linefit')\r\n| mv-expand Day to typeof(datetime), Actual to typeof(real), Expected to typeof(real)\r\n| project Day, ['Actual cost'] = round(Actual, 2), ['Expected cost'] = round(max_of(Expected, 0.0), 2)",
+      "id": "44d00e6e-bbf0-0e41-4ca6-95c105014031",
+      "usedVariables": [
+        "CostsInScope"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "e5324987-99fa-1392-1367-a6dbeda49ed6"
+      },
+      "text": "let ai = CostsInScope | where (ServiceCategory == 'AI and Machine Learning' or ServiceName has_any ('OpenAI', 'Cognitive', 'AI Services', 'Machine Learning', 'AI Foundry', 'Bot Service', 'AI Search')) | where isnotempty(ResourceId);\r\nlet latestDay = coalesce(toscalar(ai | summarize max(Day)), startofday(now()));\r\nlet topResources = ai | where Day > latestDay - 30d | summarize Cost = sum(EffectiveCost) by Resource | top 8 by Cost | project Resource;\r\nai\r\n| where Day > latestDay - 30d and Resource in (topResources)\r\n| summarize Cost = round(sum(EffectiveCost), 2) by Day = format_datetime(Day, 'MM-dd'), Resource\r\n| order by Day asc",
+      "id": "02233a6d-89d3-2c70-f248-d9ee99e0680a",
+      "usedVariables": [
+        "CostsInScope"
+      ]
+    }
+  ]
+}

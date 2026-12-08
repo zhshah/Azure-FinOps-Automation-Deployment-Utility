@@ -1,0 +1,4000 @@
+{
+  "$schema": "https://dataexplorer.azure.com/static/d/schema/60/dashboard.json",
+  "id": "46766d8d-b82c-74de-c648-477ebdbf8130",
+  "schema_version": "60",
+  "title": "FinOps 6 - Services deep dive",
+  "tiles": [
+    {
+      "id": "781399c6-13f9-b04e-033d-6755fac5c0d0",
+      "title": "About",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "3cb99c0d-9b7e-6ec2-5e34-4cca5a17fc22",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**All services** - the service catalog behind your spend: categories, services, how each develops and what it is billed by. Each page that follows looks at one family of services (**Any category** shows the category chosen in the Category filter).",
+      "visualOptions": {}
+    },
+    {
+      "id": "d5ac1c93-aa29-096e-623c-81a9ddae693b",
+      "title": "Daily cost by service category",
+      "visualType": "stackedarea",
+      "pageId": "3cb99c0d-9b7e-6ec2-5e34-4cca5a17fc22",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 16,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "c7a7446c-ae9a-4148-b34b-e5325b366c9d"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Day",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": [
+          "ServiceCategory"
+        ],
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ServiceCategory",
+            "parameterId": "b40e87a8-de2e-e6d7-7080-f44779afd7ad",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "dee72f1c-9986-cb1e-2e59-2ca101ac50f2",
+      "title": "Services by category",
+      "description": "Number of services used in each category.",
+      "visualType": "pie",
+      "pageId": "3cb99c0d-9b7e-6ec2-5e34-4cca5a17fc22",
+      "layout": {
+        "x": 16,
+        "y": 2,
+        "width": 8,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "55cba5d3-a1cd-bff4-677d-39348f57ad65"
+      },
+      "visualOptions": {
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumn": "ServiceCategory",
+        "yColumns": [
+          "Services"
+        ],
+        "seriesColumns": null,
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "labelDisabled": false,
+        "pie__label": [
+          "name",
+          "percentage"
+        ],
+        "tooltipDisabled": false,
+        "pie__tooltip": [
+          "name",
+          "percentage",
+          "value"
+        ],
+        "pie__orderBy": "size",
+        "pie__kind": "donut",
+        "pie__topNSlices": null,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ServiceCategory",
+            "parameterId": "b40e87a8-de2e-e6d7-7080-f44779afd7ad",
+            "disabled": false
+          }
+        ],
+        "drillthrough": []
+      }
+    },
+    {
+      "id": "05b362cc-0123-1456-a80e-190e53d0c2ea",
+      "title": "Service catalog",
+      "description": "Change: last 30 days against the 30 days before.",
+      "visualType": "table",
+      "pageId": "3cb99c0d-9b7e-6ec2-5e34-4cca5a17fc22",
+      "layout": {
+        "x": 0,
+        "y": 11,
+        "width": 24,
+        "height": 12
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "de6bc2f6-0ea8-e31f-7713-228994ab0457"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ServiceName",
+            "parameterId": "06740d50-0e3e-d83f-affb-31cda94ef1af",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "0f124da4-0c19-c364-555e-f6f9d17b8d90",
+            "ruleType": "colorByCondition",
+            "applyToColumn": "ChangePercent",
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "ChangePercent",
+                "operator": ">",
+                "values": [
+                  "10"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "red",
+            "tag": "Up more than 10%",
+            "icon": "arrowUp",
+            "ruleName": "Up more than 10%",
+            "visualType": "table"
+          },
+          {
+            "id": "5abe7d64-c18b-6755-422b-5fffa6eb8c2c",
+            "ruleType": "colorByCondition",
+            "applyToColumn": "ChangePercent",
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "ChangePercent",
+                "operator": "<",
+                "values": [
+                  "0"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "green",
+            "tag": "Down",
+            "icon": "arrowDown",
+            "ruleName": "Down",
+            "visualType": "table"
+          },
+          {
+            "id": "d0e59588-267f-9a4f-05ad-6cf5aba6663f",
+            "ruleName": "Cost scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "Cost",
+            "themeName": "blue",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "4c04fac4-f641-3a40-b05a-63661c9d4c78",
+      "title": "About",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "0b454663-2c32-df2e-06c1-9c82c40c78b9",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**Compute** - Virtual machines, scale sets, Kubernetes node pools, container and serverless compute. Usage quantities and effective unit prices per meter show what drives the cost.",
+      "visualOptions": {}
+    },
+    {
+      "id": "b6efcd69-e6e4-0983-08cd-9b1872009d2c",
+      "title": "Compute summary",
+      "hideTitle": true,
+      "visualType": "multistat",
+      "pageId": "0b454663-2c32-df2e-06c1-9c82c40c78b9",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 24,
+        "height": 4
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "39a86812-671c-deab-d8a8-8b3b2233d455"
+      },
+      "visualOptions": {
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Value",
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "multiStat__displayOrientation": "horizontal",
+        "multiStat__labelColumn": "Label",
+        "multiStat__slot": {
+          "width": 6,
+          "height": 1
+        },
+        "colorRules": [
+          {
+            "id": "1c21f8e9-ca42-d466-e2c7-28488b54ef34",
+            "ruleType": "colorByCondition",
+            "applyToColumn": null,
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Trend",
+                "operator": "==",
+                "values": [
+                  "up"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "red",
+            "tag": "Growing",
+            "icon": "arrowUp",
+            "ruleName": "Growing",
+            "visualType": "multistat"
+          },
+          {
+            "id": "62824de5-85c7-ae2e-8a13-1ee0fb874483",
+            "ruleType": "colorByCondition",
+            "applyToColumn": null,
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Trend",
+                "operator": "==",
+                "values": [
+                  "down"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "green",
+            "tag": "Shrinking",
+            "icon": "arrowDown",
+            "ruleName": "Shrinking",
+            "visualType": "multistat"
+          }
+        ]
+      }
+    },
+    {
+      "id": "2118acd9-95e5-920b-fc43-4c1d713c3a14",
+      "title": "Daily compute cost by service",
+      "visualType": "stackedarea",
+      "pageId": "0b454663-2c32-df2e-06c1-9c82c40c78b9",
+      "layout": {
+        "x": 0,
+        "y": 6,
+        "width": 16,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "793adb99-8db5-7939-f020-ce1abcdb79b1"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Day",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": [
+          "ServiceName"
+        ],
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ServiceName",
+            "parameterId": "06740d50-0e3e-d83f-affb-31cda94ef1af",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "de9364e9-6614-714e-8874-60495899b003",
+      "title": "Cost by region",
+      "visualType": "pie",
+      "pageId": "0b454663-2c32-df2e-06c1-9c82c40c78b9",
+      "layout": {
+        "x": 16,
+        "y": 6,
+        "width": 8,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "0ebe5791-e6d2-2685-5796-7125361addef"
+      },
+      "visualOptions": {
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumn": "Region",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": null,
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "labelDisabled": false,
+        "pie__label": [
+          "name",
+          "percentage"
+        ],
+        "tooltipDisabled": false,
+        "pie__tooltip": [
+          "name",
+          "percentage",
+          "value"
+        ],
+        "pie__orderBy": "size",
+        "pie__kind": "donut",
+        "pie__topNSlices": null,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "Region",
+            "parameterId": "b0af5fc1-150f-3c57-e7d4-028dd0ad0445",
+            "disabled": false
+          }
+        ],
+        "drillthrough": []
+      }
+    },
+    {
+      "id": "1465d01b-e385-492d-7d76-853bd4f9c5fa",
+      "title": "Meters, usage and unit prices",
+      "description": "Usage: consumed quantity in the meter's unit. Effective unit price = cost / usage.",
+      "visualType": "table",
+      "pageId": "0b454663-2c32-df2e-06c1-9c82c40c78b9",
+      "layout": {
+        "x": 0,
+        "y": 15,
+        "width": 24,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "00da32f4-79ae-e6f9-1994-06f5d10e34fb"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "6c0e844c-f430-87de-84fa-226ae6383899",
+            "ruleName": "Cost scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "Cost",
+            "themeName": "blue",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "9b8a9067-acb6-9eac-6f77-b8492f4f83e1",
+      "title": "Resources",
+      "visualType": "table",
+      "pageId": "0b454663-2c32-df2e-06c1-9c82c40c78b9",
+      "layout": {
+        "x": 0,
+        "y": 24,
+        "width": 16,
+        "height": 10
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "e491c75e-6877-3979-8219-1fb33f935d97"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ResourceGroup",
+            "parameterId": "784058a5-7d77-335f-696e-4a218944ebce",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "085c03e5-cc6c-c5c5-77f6-ce9ace96234c",
+            "ruleName": "Cost scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "Cost",
+            "themeName": "warm",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "6a752cb6-a6e1-a337-1a98-5e4e7d222486",
+      "title": "Cost by meter category",
+      "visualType": "bar",
+      "pageId": "0b454663-2c32-df2e-06c1-9c82c40c78b9",
+      "layout": {
+        "x": 16,
+        "y": 24,
+        "width": 8,
+        "height": 10
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "8697d0a5-f37b-3e49-708c-be132593b244"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": true,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "MeterCategory",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": null,
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "52dcd2fe-c942-6f69-377f-d39308d7179b",
+      "title": "About",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "498e2dfc-56cb-79b3-67aa-08f7d824cf72",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**Storage** - Storage accounts, disks, files and backup storage: capacity, transactions and data retrieval. Usage quantities and effective unit prices per meter show what drives the cost.",
+      "visualOptions": {}
+    },
+    {
+      "id": "3e85c7c9-38ee-f30b-6439-5dcb16fa0576",
+      "title": "Storage summary",
+      "hideTitle": true,
+      "visualType": "multistat",
+      "pageId": "498e2dfc-56cb-79b3-67aa-08f7d824cf72",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 24,
+        "height": 4
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "9ec679b2-4ace-e88b-18b3-874bde86070e"
+      },
+      "visualOptions": {
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Value",
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "multiStat__displayOrientation": "horizontal",
+        "multiStat__labelColumn": "Label",
+        "multiStat__slot": {
+          "width": 6,
+          "height": 1
+        },
+        "colorRules": [
+          {
+            "id": "b351f771-48f5-71cd-9864-b75d312ef1e6",
+            "ruleType": "colorByCondition",
+            "applyToColumn": null,
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Trend",
+                "operator": "==",
+                "values": [
+                  "up"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "red",
+            "tag": "Growing",
+            "icon": "arrowUp",
+            "ruleName": "Growing",
+            "visualType": "multistat"
+          },
+          {
+            "id": "7652b889-e504-215d-cd8d-2145d33ffd0d",
+            "ruleType": "colorByCondition",
+            "applyToColumn": null,
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Trend",
+                "operator": "==",
+                "values": [
+                  "down"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "green",
+            "tag": "Shrinking",
+            "icon": "arrowDown",
+            "ruleName": "Shrinking",
+            "visualType": "multistat"
+          }
+        ]
+      }
+    },
+    {
+      "id": "908438e9-21c9-f3fa-df95-3fc85572b680",
+      "title": "Daily storage cost by service",
+      "visualType": "stackedarea",
+      "pageId": "498e2dfc-56cb-79b3-67aa-08f7d824cf72",
+      "layout": {
+        "x": 0,
+        "y": 6,
+        "width": 16,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "92f05b51-03ad-f791-a13f-b4dd9daeac68"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Day",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": [
+          "ServiceName"
+        ],
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ServiceName",
+            "parameterId": "06740d50-0e3e-d83f-affb-31cda94ef1af",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "e0dff78d-aad3-aa26-19f2-1a0acf0bda3b",
+      "title": "Cost by region",
+      "visualType": "pie",
+      "pageId": "498e2dfc-56cb-79b3-67aa-08f7d824cf72",
+      "layout": {
+        "x": 16,
+        "y": 6,
+        "width": 8,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "21897603-4f27-2682-c2fe-98dc25c109d3"
+      },
+      "visualOptions": {
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumn": "Region",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": null,
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "labelDisabled": false,
+        "pie__label": [
+          "name",
+          "percentage"
+        ],
+        "tooltipDisabled": false,
+        "pie__tooltip": [
+          "name",
+          "percentage",
+          "value"
+        ],
+        "pie__orderBy": "size",
+        "pie__kind": "donut",
+        "pie__topNSlices": null,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "Region",
+            "parameterId": "b0af5fc1-150f-3c57-e7d4-028dd0ad0445",
+            "disabled": false
+          }
+        ],
+        "drillthrough": []
+      }
+    },
+    {
+      "id": "b6fb95c2-8786-53e9-3d97-9e9776697fcc",
+      "title": "Meters, usage and unit prices",
+      "description": "Usage: consumed quantity in the meter's unit. Effective unit price = cost / usage.",
+      "visualType": "table",
+      "pageId": "498e2dfc-56cb-79b3-67aa-08f7d824cf72",
+      "layout": {
+        "x": 0,
+        "y": 15,
+        "width": 24,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "6ad5f97e-8ac8-0b8e-ca45-7b0f53ee872d"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "76e2de0c-c9b6-184d-94a9-9ef6cb5f3513",
+            "ruleName": "Cost scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "Cost",
+            "themeName": "blue",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "6431b886-f4fa-aab8-0cb7-15ec449389f8",
+      "title": "Resources",
+      "visualType": "table",
+      "pageId": "498e2dfc-56cb-79b3-67aa-08f7d824cf72",
+      "layout": {
+        "x": 0,
+        "y": 24,
+        "width": 16,
+        "height": 10
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "a56a43d7-8903-b75b-3797-12ac01339f83"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ResourceGroup",
+            "parameterId": "784058a5-7d77-335f-696e-4a218944ebce",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "e4164638-2c6b-c7f7-5923-e42adc70ce8c",
+            "ruleName": "Cost scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "Cost",
+            "themeName": "warm",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "a54bcbc7-4dc5-08b2-e6d9-d91c65718069",
+      "title": "Cost by meter category",
+      "visualType": "bar",
+      "pageId": "498e2dfc-56cb-79b3-67aa-08f7d824cf72",
+      "layout": {
+        "x": 16,
+        "y": 24,
+        "width": 8,
+        "height": 10
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "b9800ac7-50be-5047-f051-ca78c17142fc"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": true,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "MeterCategory",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": null,
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "d84d9579-b306-3606-4923-d1888b4d1a36",
+      "title": "About",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "ac09614e-6e64-0dbb-63f1-04129f270574",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**Networking** - Private endpoints, NAT gateways, load balancers, public IP addresses, DNS and data transfer. Usage quantities and effective unit prices per meter show what drives the cost.",
+      "visualOptions": {}
+    },
+    {
+      "id": "2717ff46-bc92-f89a-80c9-2b5c0aa3e31c",
+      "title": "Networking summary",
+      "hideTitle": true,
+      "visualType": "multistat",
+      "pageId": "ac09614e-6e64-0dbb-63f1-04129f270574",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 24,
+        "height": 4
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "d42f70e7-c463-a5f3-cc57-d836e164da1c"
+      },
+      "visualOptions": {
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Value",
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "multiStat__displayOrientation": "horizontal",
+        "multiStat__labelColumn": "Label",
+        "multiStat__slot": {
+          "width": 6,
+          "height": 1
+        },
+        "colorRules": [
+          {
+            "id": "4b1bab38-b6aa-7fbb-70c3-e0b01c39ba07",
+            "ruleType": "colorByCondition",
+            "applyToColumn": null,
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Trend",
+                "operator": "==",
+                "values": [
+                  "up"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "red",
+            "tag": "Growing",
+            "icon": "arrowUp",
+            "ruleName": "Growing",
+            "visualType": "multistat"
+          },
+          {
+            "id": "d83151cf-5f37-51b5-d974-5107205b6cc1",
+            "ruleType": "colorByCondition",
+            "applyToColumn": null,
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Trend",
+                "operator": "==",
+                "values": [
+                  "down"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "green",
+            "tag": "Shrinking",
+            "icon": "arrowDown",
+            "ruleName": "Shrinking",
+            "visualType": "multistat"
+          }
+        ]
+      }
+    },
+    {
+      "id": "4c7f60f6-1547-f9b0-bf9f-8a7c01dc0d67",
+      "title": "Daily networking cost by service",
+      "visualType": "stackedarea",
+      "pageId": "ac09614e-6e64-0dbb-63f1-04129f270574",
+      "layout": {
+        "x": 0,
+        "y": 6,
+        "width": 16,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "e584f666-260e-1af1-67c5-655615462494"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Day",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": [
+          "ServiceName"
+        ],
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ServiceName",
+            "parameterId": "06740d50-0e3e-d83f-affb-31cda94ef1af",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "8cdf6eea-4f83-481f-f107-5be9b83a7246",
+      "title": "Cost by region",
+      "visualType": "pie",
+      "pageId": "ac09614e-6e64-0dbb-63f1-04129f270574",
+      "layout": {
+        "x": 16,
+        "y": 6,
+        "width": 8,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "45124cff-c76e-bdde-5777-9badc3f615a1"
+      },
+      "visualOptions": {
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumn": "Region",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": null,
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "labelDisabled": false,
+        "pie__label": [
+          "name",
+          "percentage"
+        ],
+        "tooltipDisabled": false,
+        "pie__tooltip": [
+          "name",
+          "percentage",
+          "value"
+        ],
+        "pie__orderBy": "size",
+        "pie__kind": "donut",
+        "pie__topNSlices": null,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "Region",
+            "parameterId": "b0af5fc1-150f-3c57-e7d4-028dd0ad0445",
+            "disabled": false
+          }
+        ],
+        "drillthrough": []
+      }
+    },
+    {
+      "id": "d2285e55-1d81-3fe0-45e9-2d49596132c6",
+      "title": "Meters, usage and unit prices",
+      "description": "Usage: consumed quantity in the meter's unit. Effective unit price = cost / usage.",
+      "visualType": "table",
+      "pageId": "ac09614e-6e64-0dbb-63f1-04129f270574",
+      "layout": {
+        "x": 0,
+        "y": 15,
+        "width": 24,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "5215bcf2-9834-e6c3-f87a-82f4c5f8874c"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "fb1dfc21-8200-1b49-c5f0-90996ab991ce",
+            "ruleName": "Cost scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "Cost",
+            "themeName": "blue",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "2ee865f4-3451-b6d1-cc4b-56fc29e6f005",
+      "title": "Resources",
+      "visualType": "table",
+      "pageId": "ac09614e-6e64-0dbb-63f1-04129f270574",
+      "layout": {
+        "x": 0,
+        "y": 24,
+        "width": 16,
+        "height": 10
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "9a628c92-b61c-4ad0-c1af-7d9f311d2e73"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ResourceGroup",
+            "parameterId": "784058a5-7d77-335f-696e-4a218944ebce",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "b2629bb5-705a-57e7-7d2b-eaa6acd7cfea",
+            "ruleName": "Cost scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "Cost",
+            "themeName": "warm",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "b628c1d8-476e-5512-99cb-5448d529aaa0",
+      "title": "Cost by meter category",
+      "visualType": "bar",
+      "pageId": "ac09614e-6e64-0dbb-63f1-04129f270574",
+      "layout": {
+        "x": 16,
+        "y": 24,
+        "width": 8,
+        "height": 10
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "ee322f72-f20f-75b3-96b4-4b5f3b022068"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": true,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "MeterCategory",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": null,
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "13f6df74-38e5-5819-e27d-f45e2459ca57",
+      "title": "About",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "9fc6dfa5-1056-cd55-4f18-b6b662336a63",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**Databases** - Azure SQL, Cosmos DB, PostgreSQL, MySQL and caches. Usage quantities and effective unit prices per meter show what drives the cost.",
+      "visualOptions": {}
+    },
+    {
+      "id": "9731010c-8425-af95-8786-c995d4e23d51",
+      "title": "Databases summary",
+      "hideTitle": true,
+      "visualType": "multistat",
+      "pageId": "9fc6dfa5-1056-cd55-4f18-b6b662336a63",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 24,
+        "height": 4
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "00b08494-7e7a-da9b-7825-f14672e7ac03"
+      },
+      "visualOptions": {
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Value",
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "multiStat__displayOrientation": "horizontal",
+        "multiStat__labelColumn": "Label",
+        "multiStat__slot": {
+          "width": 6,
+          "height": 1
+        },
+        "colorRules": [
+          {
+            "id": "a1d879b7-33f4-f988-1cb7-1de155a2e794",
+            "ruleType": "colorByCondition",
+            "applyToColumn": null,
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Trend",
+                "operator": "==",
+                "values": [
+                  "up"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "red",
+            "tag": "Growing",
+            "icon": "arrowUp",
+            "ruleName": "Growing",
+            "visualType": "multistat"
+          },
+          {
+            "id": "c90b96af-f714-5e5e-da99-1224da9c1de9",
+            "ruleType": "colorByCondition",
+            "applyToColumn": null,
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Trend",
+                "operator": "==",
+                "values": [
+                  "down"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "green",
+            "tag": "Shrinking",
+            "icon": "arrowDown",
+            "ruleName": "Shrinking",
+            "visualType": "multistat"
+          }
+        ]
+      }
+    },
+    {
+      "id": "941a48c2-cf88-d169-2e57-2274e382e8f5",
+      "title": "Daily databases cost by service",
+      "visualType": "stackedarea",
+      "pageId": "9fc6dfa5-1056-cd55-4f18-b6b662336a63",
+      "layout": {
+        "x": 0,
+        "y": 6,
+        "width": 16,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "6ed98e8f-4dc0-e1cf-58b3-5540d5b33fe3"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Day",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": [
+          "ServiceName"
+        ],
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ServiceName",
+            "parameterId": "06740d50-0e3e-d83f-affb-31cda94ef1af",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "264bbb6d-eb05-0a0d-66ad-a8335311ee18",
+      "title": "Cost by region",
+      "visualType": "pie",
+      "pageId": "9fc6dfa5-1056-cd55-4f18-b6b662336a63",
+      "layout": {
+        "x": 16,
+        "y": 6,
+        "width": 8,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "79cf4c5c-09e4-baa7-fd9c-78ddf90e2ad1"
+      },
+      "visualOptions": {
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumn": "Region",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": null,
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "labelDisabled": false,
+        "pie__label": [
+          "name",
+          "percentage"
+        ],
+        "tooltipDisabled": false,
+        "pie__tooltip": [
+          "name",
+          "percentage",
+          "value"
+        ],
+        "pie__orderBy": "size",
+        "pie__kind": "donut",
+        "pie__topNSlices": null,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "Region",
+            "parameterId": "b0af5fc1-150f-3c57-e7d4-028dd0ad0445",
+            "disabled": false
+          }
+        ],
+        "drillthrough": []
+      }
+    },
+    {
+      "id": "1551968b-f3f9-85a2-340c-705ea0694996",
+      "title": "Meters, usage and unit prices",
+      "description": "Usage: consumed quantity in the meter's unit. Effective unit price = cost / usage.",
+      "visualType": "table",
+      "pageId": "9fc6dfa5-1056-cd55-4f18-b6b662336a63",
+      "layout": {
+        "x": 0,
+        "y": 15,
+        "width": 24,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "30489038-cc93-5988-aded-a43c806e2692"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "2eb76ba4-b4e2-f6cc-ebd2-0d0824203ab3",
+            "ruleName": "Cost scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "Cost",
+            "themeName": "blue",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "9da90de9-2317-3fab-6ce0-7b19406cbf19",
+      "title": "Resources",
+      "visualType": "table",
+      "pageId": "9fc6dfa5-1056-cd55-4f18-b6b662336a63",
+      "layout": {
+        "x": 0,
+        "y": 24,
+        "width": 16,
+        "height": 10
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "eeaa0a07-a700-cb4b-388e-f769665455fc"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ResourceGroup",
+            "parameterId": "784058a5-7d77-335f-696e-4a218944ebce",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "23a770bd-3007-9f8b-af36-ac8820e6a102",
+            "ruleName": "Cost scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "Cost",
+            "themeName": "warm",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "efe49f1f-9af6-3c1a-1840-7e16223a1f9e",
+      "title": "Cost by meter category",
+      "visualType": "bar",
+      "pageId": "9fc6dfa5-1056-cd55-4f18-b6b662336a63",
+      "layout": {
+        "x": 16,
+        "y": 24,
+        "width": 8,
+        "height": 10
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "3ca53e22-e422-b7e9-efe2-edc9befb7d6a"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": true,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "MeterCategory",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": null,
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "ea455eb7-7018-4464-fe72-fcef9d84db10",
+      "title": "About",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "2286f374-bd29-d844-0437-c174fd2a5679",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**Analytics & data** - Microsoft Fabric capacity, Data Factory, Databricks, Synapse, Event Hubs and other data services. Usage quantities and effective unit prices per meter show what drives the cost.",
+      "visualOptions": {}
+    },
+    {
+      "id": "d9c377ad-d01c-06bc-12a5-d7485c63c055",
+      "title": "Analytics & data summary",
+      "hideTitle": true,
+      "visualType": "multistat",
+      "pageId": "2286f374-bd29-d844-0437-c174fd2a5679",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 24,
+        "height": 4
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "087a90f4-b84b-f822-2701-a92c970cbdb1"
+      },
+      "visualOptions": {
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Value",
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "multiStat__displayOrientation": "horizontal",
+        "multiStat__labelColumn": "Label",
+        "multiStat__slot": {
+          "width": 6,
+          "height": 1
+        },
+        "colorRules": [
+          {
+            "id": "56b55b2e-11ee-7f73-41d8-d08c39de0d94",
+            "ruleType": "colorByCondition",
+            "applyToColumn": null,
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Trend",
+                "operator": "==",
+                "values": [
+                  "up"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "red",
+            "tag": "Growing",
+            "icon": "arrowUp",
+            "ruleName": "Growing",
+            "visualType": "multistat"
+          },
+          {
+            "id": "6acf577d-3f6a-0ecc-50ca-4a67b2869f6f",
+            "ruleType": "colorByCondition",
+            "applyToColumn": null,
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Trend",
+                "operator": "==",
+                "values": [
+                  "down"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "green",
+            "tag": "Shrinking",
+            "icon": "arrowDown",
+            "ruleName": "Shrinking",
+            "visualType": "multistat"
+          }
+        ]
+      }
+    },
+    {
+      "id": "16ab6aa3-41f2-30fc-b872-557bdda52ab7",
+      "title": "Daily analytics & data cost by service",
+      "visualType": "stackedarea",
+      "pageId": "2286f374-bd29-d844-0437-c174fd2a5679",
+      "layout": {
+        "x": 0,
+        "y": 6,
+        "width": 16,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "d74f0e95-0670-b460-cc49-61951b2dec43"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Day",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": [
+          "ServiceName"
+        ],
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ServiceName",
+            "parameterId": "06740d50-0e3e-d83f-affb-31cda94ef1af",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "06577185-f058-7ed4-6fe8-82e27a075915",
+      "title": "Cost by region",
+      "visualType": "pie",
+      "pageId": "2286f374-bd29-d844-0437-c174fd2a5679",
+      "layout": {
+        "x": 16,
+        "y": 6,
+        "width": 8,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "e2ce866f-4cee-b455-7404-ff300c9b06ca"
+      },
+      "visualOptions": {
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumn": "Region",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": null,
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "labelDisabled": false,
+        "pie__label": [
+          "name",
+          "percentage"
+        ],
+        "tooltipDisabled": false,
+        "pie__tooltip": [
+          "name",
+          "percentage",
+          "value"
+        ],
+        "pie__orderBy": "size",
+        "pie__kind": "donut",
+        "pie__topNSlices": null,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "Region",
+            "parameterId": "b0af5fc1-150f-3c57-e7d4-028dd0ad0445",
+            "disabled": false
+          }
+        ],
+        "drillthrough": []
+      }
+    },
+    {
+      "id": "f55db527-4906-beee-cde3-ee875dacc14f",
+      "title": "Meters, usage and unit prices",
+      "description": "Usage: consumed quantity in the meter's unit. Effective unit price = cost / usage.",
+      "visualType": "table",
+      "pageId": "2286f374-bd29-d844-0437-c174fd2a5679",
+      "layout": {
+        "x": 0,
+        "y": 15,
+        "width": 24,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "77474538-b528-14a0-919b-67268ae73614"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "fb99963e-b785-7eca-3918-fbcbdc51a909",
+            "ruleName": "Cost scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "Cost",
+            "themeName": "blue",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "b43aa982-1706-9cb7-2379-8ed3f811a95f",
+      "title": "Resources",
+      "visualType": "table",
+      "pageId": "2286f374-bd29-d844-0437-c174fd2a5679",
+      "layout": {
+        "x": 0,
+        "y": 24,
+        "width": 16,
+        "height": 10
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "c11635b3-f8bb-92a9-091d-89a57b4630a5"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ResourceGroup",
+            "parameterId": "784058a5-7d77-335f-696e-4a218944ebce",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "8852743f-526e-ff01-451a-987502f36eab",
+            "ruleName": "Cost scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "Cost",
+            "themeName": "warm",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "f299ad12-cb4b-764f-0084-101171007d6c",
+      "title": "Cost by meter category",
+      "visualType": "bar",
+      "pageId": "2286f374-bd29-d844-0437-c174fd2a5679",
+      "layout": {
+        "x": 16,
+        "y": 24,
+        "width": 8,
+        "height": 10
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "3e86a447-1317-b58e-0ebb-29ab9f9c0f46"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": true,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "MeterCategory",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": null,
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "c4f7ca96-8ae7-163b-98a1-a1a098e01bed",
+      "title": "About",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "6d68cda0-53cd-0394-c80f-528ef1277428",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**Web, apps & developer** - App Service, Static Web Apps, Functions, API Management, communication and developer services. Usage quantities and effective unit prices per meter show what drives the cost.",
+      "visualOptions": {}
+    },
+    {
+      "id": "239b6d9a-c986-b9d6-6d10-c00f5dbc4ce3",
+      "title": "Web, apps & developer summary",
+      "hideTitle": true,
+      "visualType": "multistat",
+      "pageId": "6d68cda0-53cd-0394-c80f-528ef1277428",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 24,
+        "height": 4
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "aa856fa1-f1b0-70eb-46ee-195385033008"
+      },
+      "visualOptions": {
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Value",
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "multiStat__displayOrientation": "horizontal",
+        "multiStat__labelColumn": "Label",
+        "multiStat__slot": {
+          "width": 6,
+          "height": 1
+        },
+        "colorRules": [
+          {
+            "id": "cf0eb0e2-20c6-dd3d-c15d-4d156ed4c81d",
+            "ruleType": "colorByCondition",
+            "applyToColumn": null,
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Trend",
+                "operator": "==",
+                "values": [
+                  "up"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "red",
+            "tag": "Growing",
+            "icon": "arrowUp",
+            "ruleName": "Growing",
+            "visualType": "multistat"
+          },
+          {
+            "id": "6cfea503-bc3d-2a5f-9e45-8d8d9fbd6d8d",
+            "ruleType": "colorByCondition",
+            "applyToColumn": null,
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Trend",
+                "operator": "==",
+                "values": [
+                  "down"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "green",
+            "tag": "Shrinking",
+            "icon": "arrowDown",
+            "ruleName": "Shrinking",
+            "visualType": "multistat"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6e2c2110-b366-5953-4212-caba2e2846a5",
+      "title": "Daily web, apps & developer cost by service",
+      "visualType": "stackedarea",
+      "pageId": "6d68cda0-53cd-0394-c80f-528ef1277428",
+      "layout": {
+        "x": 0,
+        "y": 6,
+        "width": 16,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "c474b29a-ad3f-1d74-ec0c-68b640ec62fe"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Day",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": [
+          "ServiceName"
+        ],
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ServiceName",
+            "parameterId": "06740d50-0e3e-d83f-affb-31cda94ef1af",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "4a0c1104-cffb-39e3-0584-0567a79712b1",
+      "title": "Cost by region",
+      "visualType": "pie",
+      "pageId": "6d68cda0-53cd-0394-c80f-528ef1277428",
+      "layout": {
+        "x": 16,
+        "y": 6,
+        "width": 8,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "d2f49c88-507e-b6e5-73a7-7b05c9f32701"
+      },
+      "visualOptions": {
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumn": "Region",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": null,
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "labelDisabled": false,
+        "pie__label": [
+          "name",
+          "percentage"
+        ],
+        "tooltipDisabled": false,
+        "pie__tooltip": [
+          "name",
+          "percentage",
+          "value"
+        ],
+        "pie__orderBy": "size",
+        "pie__kind": "donut",
+        "pie__topNSlices": null,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "Region",
+            "parameterId": "b0af5fc1-150f-3c57-e7d4-028dd0ad0445",
+            "disabled": false
+          }
+        ],
+        "drillthrough": []
+      }
+    },
+    {
+      "id": "b1616f64-14fa-c3f3-51fb-3baae4a132f1",
+      "title": "Meters, usage and unit prices",
+      "description": "Usage: consumed quantity in the meter's unit. Effective unit price = cost / usage.",
+      "visualType": "table",
+      "pageId": "6d68cda0-53cd-0394-c80f-528ef1277428",
+      "layout": {
+        "x": 0,
+        "y": 15,
+        "width": 24,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "83d3cecd-208c-6d19-241f-aa14eccd52e8"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "00bb5970-c6d1-2db2-ee31-49d70ec85e79",
+            "ruleName": "Cost scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "Cost",
+            "themeName": "blue",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "0dc90966-276d-97a5-f6f5-14a5cf1bc001",
+      "title": "Resources",
+      "visualType": "table",
+      "pageId": "6d68cda0-53cd-0394-c80f-528ef1277428",
+      "layout": {
+        "x": 0,
+        "y": 24,
+        "width": 16,
+        "height": 10
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "a04413b8-121c-955e-fb8b-7bd53ef2fa99"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ResourceGroup",
+            "parameterId": "784058a5-7d77-335f-696e-4a218944ebce",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "7b203708-39c4-a606-07d1-d6b3f0be819b",
+            "ruleName": "Cost scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "Cost",
+            "themeName": "warm",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "7765641d-93a0-4a92-c0fc-622220dbf44b",
+      "title": "Cost by meter category",
+      "visualType": "bar",
+      "pageId": "6d68cda0-53cd-0394-c80f-528ef1277428",
+      "layout": {
+        "x": 16,
+        "y": 24,
+        "width": 8,
+        "height": 10
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "dfa92364-7fdf-9438-4de7-02a21f5e6753"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": true,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "MeterCategory",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": null,
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "e80790af-cec9-bafc-b71f-9965f973cdf4",
+      "title": "About",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "c6f1a79d-8253-1814-aa3e-e89d2fd74283",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**Management & security** - Monitoring, Log Analytics, Defender for Cloud, Key Vault, identity and other platform services. Usage quantities and effective unit prices per meter show what drives the cost.",
+      "visualOptions": {}
+    },
+    {
+      "id": "b76c40b8-897f-8332-b57a-d9e77262ae41",
+      "title": "Management & security summary",
+      "hideTitle": true,
+      "visualType": "multistat",
+      "pageId": "c6f1a79d-8253-1814-aa3e-e89d2fd74283",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 24,
+        "height": 4
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "8875dd38-c006-bbe7-e0ce-c23b9a9c5e9f"
+      },
+      "visualOptions": {
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Value",
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "multiStat__displayOrientation": "horizontal",
+        "multiStat__labelColumn": "Label",
+        "multiStat__slot": {
+          "width": 6,
+          "height": 1
+        },
+        "colorRules": [
+          {
+            "id": "46cece88-1f8a-05cf-8e3e-f71ffbbefdbd",
+            "ruleType": "colorByCondition",
+            "applyToColumn": null,
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Trend",
+                "operator": "==",
+                "values": [
+                  "up"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "red",
+            "tag": "Growing",
+            "icon": "arrowUp",
+            "ruleName": "Growing",
+            "visualType": "multistat"
+          },
+          {
+            "id": "5cb6cba6-888d-0816-bc75-9a7fa6b1cd32",
+            "ruleType": "colorByCondition",
+            "applyToColumn": null,
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Trend",
+                "operator": "==",
+                "values": [
+                  "down"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "green",
+            "tag": "Shrinking",
+            "icon": "arrowDown",
+            "ruleName": "Shrinking",
+            "visualType": "multistat"
+          }
+        ]
+      }
+    },
+    {
+      "id": "34eab921-f9db-1522-928a-5bc00ac1574e",
+      "title": "Daily management & security cost by service",
+      "visualType": "stackedarea",
+      "pageId": "c6f1a79d-8253-1814-aa3e-e89d2fd74283",
+      "layout": {
+        "x": 0,
+        "y": 6,
+        "width": 16,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "daf55e9f-460d-8cf7-6a52-690ead51de16"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Day",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": [
+          "ServiceName"
+        ],
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ServiceName",
+            "parameterId": "06740d50-0e3e-d83f-affb-31cda94ef1af",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "4caecff1-d00d-62e1-168b-3f05e2f8dbe8",
+      "title": "Cost by region",
+      "visualType": "pie",
+      "pageId": "c6f1a79d-8253-1814-aa3e-e89d2fd74283",
+      "layout": {
+        "x": 16,
+        "y": 6,
+        "width": 8,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "93f44387-47db-5c66-5574-7c74f4e0e13f"
+      },
+      "visualOptions": {
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumn": "Region",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": null,
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "labelDisabled": false,
+        "pie__label": [
+          "name",
+          "percentage"
+        ],
+        "tooltipDisabled": false,
+        "pie__tooltip": [
+          "name",
+          "percentage",
+          "value"
+        ],
+        "pie__orderBy": "size",
+        "pie__kind": "donut",
+        "pie__topNSlices": null,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "Region",
+            "parameterId": "b0af5fc1-150f-3c57-e7d4-028dd0ad0445",
+            "disabled": false
+          }
+        ],
+        "drillthrough": []
+      }
+    },
+    {
+      "id": "40ee479f-674f-fe53-23b5-8ff0848b0b52",
+      "title": "Meters, usage and unit prices",
+      "description": "Usage: consumed quantity in the meter's unit. Effective unit price = cost / usage.",
+      "visualType": "table",
+      "pageId": "c6f1a79d-8253-1814-aa3e-e89d2fd74283",
+      "layout": {
+        "x": 0,
+        "y": 15,
+        "width": 24,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "a7538f33-86e6-553d-f834-66d0f1fc66ab"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "8fdce509-4312-32c9-720b-bb5c140bdcb4",
+            "ruleName": "Cost scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "Cost",
+            "themeName": "blue",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "0ad68136-086f-5012-9856-fb7b5f024df0",
+      "title": "Resources",
+      "visualType": "table",
+      "pageId": "c6f1a79d-8253-1814-aa3e-e89d2fd74283",
+      "layout": {
+        "x": 0,
+        "y": 24,
+        "width": 16,
+        "height": 10
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "d3c7fc3e-a49f-427c-4b2b-196c7e497e64"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ResourceGroup",
+            "parameterId": "784058a5-7d77-335f-696e-4a218944ebce",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "14d5be00-0b5e-cc0c-dc6b-29b8e1fd93e7",
+            "ruleName": "Cost scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "Cost",
+            "themeName": "warm",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "0c46f353-acdc-56ce-938a-99cff91de286",
+      "title": "Cost by meter category",
+      "visualType": "bar",
+      "pageId": "c6f1a79d-8253-1814-aa3e-e89d2fd74283",
+      "layout": {
+        "x": 16,
+        "y": 24,
+        "width": 8,
+        "height": 10
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "d883d68b-3163-1556-d26a-4f74cb63c4f5"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": true,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "MeterCategory",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": null,
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "dd3ae57a-3a36-7478-84fe-5880ab28a19c",
+      "title": "About",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "e97f5d4b-d2d1-55b4-b019-5dafe0cfaf1a",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**Selected category** - the service category chosen in the **Category** filter. Usage quantities and effective unit prices per meter show what drives the cost.",
+      "visualOptions": {}
+    },
+    {
+      "id": "14e737e5-5003-d224-c3bd-28691a6a30e8",
+      "title": "Selected category summary",
+      "hideTitle": true,
+      "visualType": "multistat",
+      "pageId": "e97f5d4b-d2d1-55b4-b019-5dafe0cfaf1a",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 24,
+        "height": 4
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "782ba3ab-042a-ab90-f8ac-9e50a1dabdef"
+      },
+      "visualOptions": {
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Value",
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "multiStat__displayOrientation": "horizontal",
+        "multiStat__labelColumn": "Label",
+        "multiStat__slot": {
+          "width": 6,
+          "height": 1
+        },
+        "colorRules": [
+          {
+            "id": "0027a2f5-d3f3-0ea2-2767-249e8601797e",
+            "ruleType": "colorByCondition",
+            "applyToColumn": null,
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Trend",
+                "operator": "==",
+                "values": [
+                  "up"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "red",
+            "tag": "Growing",
+            "icon": "arrowUp",
+            "ruleName": "Growing",
+            "visualType": "multistat"
+          },
+          {
+            "id": "645a9b8a-2457-1299-647a-a1b9f4eb6701",
+            "ruleType": "colorByCondition",
+            "applyToColumn": null,
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Trend",
+                "operator": "==",
+                "values": [
+                  "down"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "green",
+            "tag": "Shrinking",
+            "icon": "arrowDown",
+            "ruleName": "Shrinking",
+            "visualType": "multistat"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6a21378a-695b-8a37-6436-532524b2a4c0",
+      "title": "Daily selected category cost by service",
+      "visualType": "stackedarea",
+      "pageId": "e97f5d4b-d2d1-55b4-b019-5dafe0cfaf1a",
+      "layout": {
+        "x": 0,
+        "y": 6,
+        "width": 16,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "71c8551d-890a-9c1d-c4c4-eac0a40b1f5e"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Day",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": [
+          "ServiceName"
+        ],
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ServiceName",
+            "parameterId": "06740d50-0e3e-d83f-affb-31cda94ef1af",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "34a7c6fa-1733-c8bb-ec32-8c34ae6be99f",
+      "title": "Cost by region",
+      "visualType": "pie",
+      "pageId": "e97f5d4b-d2d1-55b4-b019-5dafe0cfaf1a",
+      "layout": {
+        "x": 16,
+        "y": 6,
+        "width": 8,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "e492b647-8758-274c-9a40-ec4104cf9d59"
+      },
+      "visualOptions": {
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumn": "Region",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": null,
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "labelDisabled": false,
+        "pie__label": [
+          "name",
+          "percentage"
+        ],
+        "tooltipDisabled": false,
+        "pie__tooltip": [
+          "name",
+          "percentage",
+          "value"
+        ],
+        "pie__orderBy": "size",
+        "pie__kind": "donut",
+        "pie__topNSlices": null,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "Region",
+            "parameterId": "b0af5fc1-150f-3c57-e7d4-028dd0ad0445",
+            "disabled": false
+          }
+        ],
+        "drillthrough": []
+      }
+    },
+    {
+      "id": "60087d9b-0584-3b3f-8fb4-28f13c5a8e10",
+      "title": "Meters, usage and unit prices",
+      "description": "Usage: consumed quantity in the meter's unit. Effective unit price = cost / usage.",
+      "visualType": "table",
+      "pageId": "e97f5d4b-d2d1-55b4-b019-5dafe0cfaf1a",
+      "layout": {
+        "x": 0,
+        "y": 15,
+        "width": 24,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "e7c038bb-a301-1028-2513-8c829bbbc1cc"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "9baac4fb-bacd-6603-95ea-72bca8840025",
+            "ruleName": "Cost scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "Cost",
+            "themeName": "blue",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ecb9790c-3551-f073-5779-c662ad7f8991",
+      "title": "Resources",
+      "visualType": "table",
+      "pageId": "e97f5d4b-d2d1-55b4-b019-5dafe0cfaf1a",
+      "layout": {
+        "x": 0,
+        "y": 24,
+        "width": 16,
+        "height": 10
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "c874a305-15f5-2e6e-a0a1-385c010662dd"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ResourceGroup",
+            "parameterId": "784058a5-7d77-335f-696e-4a218944ebce",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "0f0d857a-2b54-50eb-9fd0-4250b16156d6",
+            "ruleName": "Cost scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "Cost",
+            "themeName": "warm",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "a2898b9c-603f-7b82-5d06-b795b2d407fa",
+      "title": "Cost by meter category",
+      "visualType": "bar",
+      "pageId": "e97f5d4b-d2d1-55b4-b019-5dafe0cfaf1a",
+      "layout": {
+        "x": 16,
+        "y": 24,
+        "width": 8,
+        "height": 10
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "eb5b6b63-ba17-316b-96be-08524b3219ae"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": true,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "MeterCategory",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": null,
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    }
+  ],
+  "baseQueries": [
+    {
+      "id": "3bfd5f2d-e958-15df-6aa7-8842b633641c",
+      "queryId": "1f8ec49a-6f65-bb34-87e8-fb5ef69d6598",
+      "variableName": "CostsInScope"
+    },
+    {
+      "id": "0bed8ae4-e424-505f-64e2-f0effef223b0",
+      "queryId": "2caddb9e-9368-9ebc-243a-e3d4a92b6de5",
+      "variableName": "CostsInPeriod"
+    }
+  ],
+  "parameters": [
+    {
+      "kind": "duration",
+      "id": "8bca888b-8c10-81bd-2e3b-b1f424602359",
+      "displayName": "Time range",
+      "description": "Charge period of the costs. Tiles that compare periods, forecast or detect anomalies use their own windows (see the tile descriptions).",
+      "beginVariableName": "_startTime",
+      "endVariableName": "_endTime",
+      "defaultValue": {
+        "kind": "dynamic",
+        "count": 3,
+        "unit": "months"
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "0d34e77c-39f9-5136-6714-da7e95013641",
+      "displayName": "Currency",
+      "description": "Billing currency. Costs in different currencies are not converted, so totals use one currency at a time.",
+      "variableName": "selectedBillingCurrency",
+      "selectionType": "scalar",
+      "includeAllOption": false,
+      "defaultValue": {
+        "kind": "query-result"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "BillingCurrency",
+          "label": "Label"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "7402ac5f-5fc5-4f2e-05be-e34bb22bc303"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "d3b209f2-5ebb-ad56-dbcf-8fac27c792fe",
+      "displayName": "Subscription",
+      "description": "Subscriptions (FOCUS sub accounts).",
+      "variableName": "subscriptions",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "Subscription"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "c2992979-50f8-6054-585c-924a7f6933c8"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "784058a5-7d77-335f-696e-4a218944ebce",
+      "displayName": "Resource group",
+      "description": "Resource groups of the selected subscriptions.",
+      "variableName": "resourceGroups",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "ResourceGroup"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "4a1ea115-431d-d540-9dfb-e596866ad72d"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "b0af5fc1-150f-3c57-e7d4-028dd0ad0445",
+      "displayName": "Region",
+      "description": "Azure regions.",
+      "variableName": "regions",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "Region"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "c4cbc164-2b3a-2084-0063-5f3b1c997b52"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "b40e87a8-de2e-e6d7-7080-f44779afd7ad",
+      "displayName": "Service category",
+      "description": "FOCUS service categories.",
+      "variableName": "serviceCategories",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "ServiceCategory"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "5a5af2c0-5629-744c-140c-47542177ce69"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "06740d50-0e3e-d83f-affb-31cda94ef1af",
+      "displayName": "Service",
+      "description": "Services of the selected service categories.",
+      "variableName": "services",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "ServiceName"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "212e1449-68c5-d982-b069-c046e424450f"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "5bb83ca6-6c60-b5b2-8150-9df6944724eb",
+      "displayName": "Tag",
+      "description": "Tag key used by the \"by tag\" visuals and by the Tag value filter.",
+      "variableName": "tagKey",
+      "selectionType": "scalar",
+      "includeAllOption": false,
+      "defaultValue": {
+        "kind": "query-result"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "TagKey",
+          "label": "Label"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "5c3044a7-5013-baf9-77f9-f060f75ad674"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "0e61cb44-82f4-2f07-9d2f-3bf055484431",
+      "displayName": "Tag value",
+      "description": "Values of the selected tag.",
+      "variableName": "tagValues",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "TagValue"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "fa78a365-1344-e0c4-7272-1bdbf3cdd6ac"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "65e6a6d3-14a7-54cf-3131-47ce331fd6c0",
+      "displayName": "Category",
+      "description": "Service category shown on the Any category page.",
+      "variableName": "focusCategory",
+      "selectionType": "scalar",
+      "includeAllOption": false,
+      "defaultValue": {
+        "kind": "query-result"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "ServiceCategory"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "2e17baf9-0045-0b06-b23e-1986d3c5f935"
+        }
+      },
+      "showOnPages": {
+        "kind": "selection",
+        "pageIds": [
+          "e97f5d4b-d2d1-55b4-b019-5dafe0cfaf1a"
+        ]
+      }
+    }
+  ],
+  "dataSources": [
+    {
+      "id": "22adcdae-8c60-39af-1242-afcdfede9279",
+      "kind": "manual-kusto",
+      "scopeId": "kusto",
+      "name": "Hub",
+      "clusterUri": "https://help.kusto.windows.net/",
+      "database": "Hub"
+    }
+  ],
+  "pages": [
+    {
+      "name": "All services",
+      "id": "3cb99c0d-9b7e-6ec2-5e34-4cca5a17fc22"
+    },
+    {
+      "name": "Compute",
+      "id": "0b454663-2c32-df2e-06c1-9c82c40c78b9"
+    },
+    {
+      "name": "Storage",
+      "id": "498e2dfc-56cb-79b3-67aa-08f7d824cf72"
+    },
+    {
+      "name": "Networking",
+      "id": "ac09614e-6e64-0dbb-63f1-04129f270574"
+    },
+    {
+      "name": "Databases",
+      "id": "9fc6dfa5-1056-cd55-4f18-b6b662336a63"
+    },
+    {
+      "name": "Analytics & data",
+      "id": "2286f374-bd29-d844-0437-c174fd2a5679"
+    },
+    {
+      "name": "Web, apps & developer",
+      "id": "6d68cda0-53cd-0394-c80f-528ef1277428"
+    },
+    {
+      "name": "Management & security",
+      "id": "c6f1a79d-8253-1814-aa3e-e89d2fd74283"
+    },
+    {
+      "name": "Any category",
+      "id": "e97f5d4b-d2d1-55b4-b019-5dafe0cfaf1a"
+    }
+  ],
+  "queries": [
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "let currencies = Costs()\r\n    | where ChargePeriodStart >= ago(400d)\r\n    | where isnotempty(BillingCurrency)\r\n    | summarize Cost = sum(EffectiveCost) by BillingCurrency;\r\nlet currencyCount = toscalar(currencies | count);\r\ncurrencies\r\n| project BillingCurrency, Label = BillingCurrency, SortOrder = 0, Cost\r\n| union (\r\n    print BillingCurrency = '', Label = iff(currencyCount == 0, '(no data yet)', 'All currencies (not converted)'), SortOrder = 1, Cost = 0.0\r\n    | where currencyCount != 1\r\n)\r\n| order by SortOrder asc, Cost desc\r\n| project BillingCurrency, Label",
+      "id": "7402ac5f-5fc5-4f2e-05be-e34bb22bc303",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| summarize Cost = sum(EffectiveCost) by Subscription = iff(isempty(SubAccountName), '(billing account)', SubAccountName)\r\n| order by Cost desc\r\n| project Subscription",
+      "id": "c2992979-50f8-6054-585c-924a7f6933c8",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| extend Subscription = iff(isempty(SubAccountName), '(billing account)', SubAccountName)\r\n| where isempty(subscriptions) or array_length(subscriptions) == 0 or Subscription in (subscriptions)\r\n| summarize Cost = sum(EffectiveCost) by ResourceGroup = iff(isempty(x_ResourceGroupName), '(no resource group)', tolower(x_ResourceGroupName))\r\n| order by Cost desc\r\n| project ResourceGroup",
+      "id": "4a1ea115-431d-d540-9dfb-e596866ad72d",
+      "usedVariables": [
+        "subscriptions"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| summarize Cost = sum(EffectiveCost) by Region = iff(isempty(RegionName), '(no region)', RegionName)\r\n| order by Cost desc\r\n| project Region",
+      "id": "c4cbc164-2b3a-2084-0063-5f3b1c997b52",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| summarize Cost = sum(EffectiveCost) by ServiceCategory = iff(isempty(ServiceCategory), 'Other', ServiceCategory)\r\n| order by Cost desc\r\n| project ServiceCategory",
+      "id": "5a5af2c0-5629-744c-140c-47542177ce69",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| extend ServiceCategory = iff(isempty(ServiceCategory), 'Other', ServiceCategory)\r\n| where isempty(serviceCategories) or array_length(serviceCategories) == 0 or ServiceCategory in (serviceCategories)\r\n| summarize Cost = sum(EffectiveCost) by ServiceName = iff(isempty(ServiceName), '(unknown service)', ServiceName)\r\n| order by Cost desc\r\n| project ServiceName",
+      "id": "212e1449-68c5-d982-b069-c046e424450f",
+      "usedVariables": [
+        "serviceCategories"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "let tagKeys = Costs()\r\n    | where ChargePeriodStart >= ago(400d)\r\n    | mv-expand TagKey = bag_keys(Tags) to typeof(string)\r\n    | where isnotempty(TagKey)\r\n    | summarize Cost = sum(EffectiveCost) by TagKey;\r\nlet keyCount = toscalar(tagKeys | count);\r\ntagKeys\r\n| project TagKey, Label = TagKey, SortOrder = 0, Cost\r\n| union (print TagKey = '', Label = '(no tags yet)', SortOrder = 1, Cost = 0.0 | where keyCount == 0)\r\n| order by SortOrder asc, Cost desc\r\n| project TagKey, Label",
+      "id": "5c3044a7-5013-baf9-77f9-f060f75ad674",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| extend TagValue = tostring(Tags[tagKey])\r\n| where isnotempty(TagValue)\r\n| summarize Cost = sum(EffectiveCost) by TagValue\r\n| order by Cost desc\r\n| project TagValue",
+      "id": "fa78a365-1344-e0c4-7272-1bdbf3cdd6ac",
+      "usedVariables": [
+        "tagKey"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "Costs()\r\n| extend Day = startofday(ChargePeriodStart), Month = startofmonth(ChargePeriodStart)\r\n| extend Subscription = iff(isempty(SubAccountName), '(billing account)', SubAccountName)\r\n| extend ResourceGroup = iff(isempty(x_ResourceGroupName), '(no resource group)', tolower(x_ResourceGroupName))\r\n| extend Region = iff(isempty(RegionName), '(no region)', RegionName)\r\n| extend ServiceCategory = iff(isempty(ServiceCategory), 'Other', ServiceCategory)\r\n| extend ServiceName = iff(isempty(ServiceName), '(unknown service)', ServiceName)\r\n| where isempty(selectedBillingCurrency) or BillingCurrency == selectedBillingCurrency\r\n| where isempty(subscriptions) or array_length(subscriptions) == 0 or Subscription in (subscriptions)\r\n| where isempty(resourceGroups) or array_length(resourceGroups) == 0 or ResourceGroup in (resourceGroups)\r\n| where isempty(regions) or array_length(regions) == 0 or Region in (regions)\r\n| where isempty(serviceCategories) or array_length(serviceCategories) == 0 or ServiceCategory in (serviceCategories)\r\n| where isempty(services) or array_length(services) == 0 or ServiceName in (services)\r\n| where isempty(tagValues) or array_length(tagValues) == 0 or tostring(Tags[tagKey]) in (tagValues)\r\n| extend Resource = iff(isempty(ResourceName), '(no resource)', ResourceName)\r\n| extend ResourceTypeName = iff(isempty(ResourceType), '(no resource type)', ResourceType)\r\n| extend Meter = iff(isnotempty(SkuMeter), SkuMeter, iff(isnotempty(x_SkuMeterSubcategory), x_SkuMeterSubcategory, '(no meter)'))\r\n| extend MeterCategory = iff(isnotempty(x_SkuMeterCategory), x_SkuMeterCategory, ServiceName)\r\n| extend PricingModel = case(PricingCategory == 'Standard', 'On-demand', PricingCategory == 'Committed', 'Commitment discount', PricingCategory == 'Dynamic', 'Spot / dynamic', isempty(PricingCategory), 'Other', PricingCategory)\r\n| extend Usage = toreal(ConsumedQuantity), UsageUnit = iff(isnotempty(ConsumedUnit), ConsumedUnit, PricingUnit)",
+      "id": "1f8ec49a-6f65-bb34-87e8-fb5ef69d6598",
+      "usedVariables": [
+        "selectedBillingCurrency",
+        "subscriptions",
+        "resourceGroups",
+        "regions",
+        "serviceCategories",
+        "services",
+        "tagKey",
+        "tagValues"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInScope\r\n| where ChargePeriodStart >= startofday(_startTime) and ChargePeriodStart <= _endTime",
+      "id": "2caddb9e-9368-9ebc-243a-e3d4a92b6de5",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "CostsInScope"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "let categoryCosts = Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| summarize Cost = sum(EffectiveCost) by ServiceCategory = iff(isempty(ServiceCategory), 'Other', ServiceCategory);\r\ncategoryCosts\r\n| union (print ServiceCategory = 'Compute', Cost = real(null) | where toscalar(categoryCosts | count) == 0)\r\n| order by Cost desc nulls last\r\n| project ServiceCategory",
+      "id": "2e17baf9-0045-0b06-b23e-1986d3c5f935",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| summarize Cost = round(sum(EffectiveCost), 2) by Day, ServiceCategory\r\n| order by Day asc",
+      "id": "c7a7446c-ae9a-4148-b34b-e5325b366c9d",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| summarize Services = dcount(ServiceName) by ServiceCategory\r\n| order by Services desc",
+      "id": "55cba5d3-a1cd-bff4-677d-39348f57ad65",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "let latestDay = coalesce(toscalar(CostsInScope | summarize max(Day)), startofday(now()));\r\nlet total = toscalar(CostsInPeriod | summarize sum(EffectiveCost));\r\nlet recent = CostsInScope | where Day > latestDay - 60d | summarize Last30 = sumif(EffectiveCost, Day > latestDay - 30d), Previous30 = sumif(EffectiveCost, Day <= latestDay - 30d) by ServiceName;\r\nCostsInPeriod\r\n| summarize Cost = sum(EffectiveCost), Resources = dcount(ResourceId), Meters = dcount(Meter), Regions = dcount(Region), Subscriptions = dcount(Subscription) by ServiceCategory, ServiceName\r\n| join kind=leftouter recent on ServiceName\r\n| project ServiceCategory, ServiceName, Cost = round(Cost, 2), SharePercent = iff(coalesce(total, 0.0) == 0, real(null), round(Cost * 100.0 / total, 1)),\r\n    ChangePercent = iff(coalesce(Previous30, 0.0) == 0, real(null), round((Last30 - Previous30) * 100.0 / Previous30, 1)), Resources, Meters, Regions, Subscriptions\r\n| order by Cost desc",
+      "id": "de6bc2f6-0ea8-e31f-7713-228994ab0457",
+      "usedVariables": [
+        "CostsInScope",
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "let currency = coalesce(toscalar(CostsInScope | summarize take_any(BillingCurrency)), '');\r\nlet latestDay = coalesce(toscalar(CostsInScope | summarize max(Day)), startofday(now()));\r\nlet inPeriod = coalesce(toscalar(CostsInPeriod | where ServiceCategory == 'Compute' | summarize sum(EffectiveCost)), 0.0);\r\nlet total = coalesce(toscalar(CostsInPeriod | summarize sum(EffectiveCost)), 0.0);\r\nlet last30 = coalesce(toscalar(CostsInScope | where ServiceCategory == 'Compute' | where Day > latestDay - 30d | summarize sum(EffectiveCost)), 0.0);\r\nlet previous30 = coalesce(toscalar(CostsInScope | where ServiceCategory == 'Compute' | where Day <= latestDay - 30d and Day > latestDay - 60d | summarize sum(EffectiveCost)), 0.0);\r\nlet change = iff(previous30 == 0, real(null), (last30 - previous30) * 100.0 / previous30);\r\nlet serviceCount = toscalar(CostsInPeriod | where ServiceCategory == 'Compute' | summarize dcount(ServiceName));\r\nlet resourceCount = toscalar(CostsInPeriod | where ServiceCategory == 'Compute' | where isnotempty(ResourceId) | summarize dcount(ResourceId));\r\nlet money = (value: real) {\r\n    let amount = round(abs(value), 2);\r\n    let whole = tolong(amount);\r\n    let cents = tolong(round((amount - whole) * 100, 0));\r\n    iff(isnull(value), '-', strcat(iff(value < 0, '-', ''), reverse(strcat_array(extract_all(@'(\\d{1,3})', reverse(tostring(whole))), ',')), '.', iff(cents < 10, '0', ''), tostring(cents), iff(isempty(currency), '', strcat(' ', currency))))\r\n};\r\ndatatable(SortOrder: int, Label: string)[1, 'Cost in period', 2, 'Share of total', 3, 'Last 30 days', 4, 'Change vs previous 30 days', 5, 'Services', 6, 'Resources']\r\n| extend Value = case(\r\n    SortOrder == 1, money(inPeriod),\r\n    SortOrder == 2, iff(total == 0, '-', strcat(tostring(round(inPeriod * 100.0 / total, 1)), '%')),\r\n    SortOrder == 3, money(last30),\r\n    SortOrder == 4, iff(isnull(change), '-', strcat(iff(change > 0, '+', ''), tostring(round(change, 1)), '%')),\r\n    SortOrder == 5, tostring(serviceCount),\r\n    tostring(resourceCount))\r\n| extend Trend = case(SortOrder != 4 or isnull(change), 'none', change > 5, 'up', change < -5, 'down', 'flat')\r\n| order by SortOrder asc\r\n| project Label, Value, Trend",
+      "id": "39a86812-671c-deab-d8a8-8b3b2233d455",
+      "usedVariables": [
+        "CostsInScope",
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory == 'Compute'\r\n| summarize Cost = round(sum(EffectiveCost), 2) by Day, ServiceName\r\n| order by Day asc",
+      "id": "793adb99-8db5-7939-f020-ce1abcdb79b1",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory == 'Compute'\r\n| summarize Cost = round(sum(EffectiveCost), 2) by Region\r\n| where Cost > 0\r\n| top 10 by Cost",
+      "id": "0ebe5791-e6d2-2685-5796-7125361addef",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory == 'Compute'\r\n| summarize Usage = sum(Usage), Cost = sum(EffectiveCost), UsageUnit = take_any(UsageUnit), Resources = dcount(ResourceId), Days = dcount(Day) by ServiceName, MeterCategory, Meter\r\n| top 50 by Cost\r\n| project ServiceName, MeterCategory, Meter, Usage = round(Usage, 3), UsageUnit, EffectiveUnitPrice = iff(Usage == 0, real(null), round(Cost / Usage, 6)), Cost = round(Cost, 2), Resources, Days",
+      "id": "00da32f4-79ae-e6f9-1994-06f5d10e34fb",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory == 'Compute'\r\n| where isnotempty(ResourceId)\r\n| summarize Cost = sum(EffectiveCost), Days = dcount(Day), Resource = take_any(Resource), ResourceType = take_any(ResourceTypeName), ResourceGroup = take_any(ResourceGroup),\r\n    Subscription = take_any(Subscription), Region = take_any(Region), Meters = dcount(Meter) by ResourceId\r\n| top 30 by Cost\r\n| project Resource, ResourceType, ResourceGroup, Subscription, Region, Meters, Cost = round(Cost, 2), DailyAverage = round(Cost / max_of(Days, 1), 2), Portal = strcat('https://portal.azure.com/#@/resource', ResourceId, '/overview')",
+      "id": "e491c75e-6877-3979-8219-1fb33f935d97",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory == 'Compute'\r\n| summarize Cost = round(sum(EffectiveCost), 2) by MeterCategory\r\n| where Cost > 0\r\n| top 10 by Cost",
+      "id": "8697d0a5-f37b-3e49-708c-be132593b244",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "let currency = coalesce(toscalar(CostsInScope | summarize take_any(BillingCurrency)), '');\r\nlet latestDay = coalesce(toscalar(CostsInScope | summarize max(Day)), startofday(now()));\r\nlet inPeriod = coalesce(toscalar(CostsInPeriod | where ServiceCategory == 'Storage' | summarize sum(EffectiveCost)), 0.0);\r\nlet total = coalesce(toscalar(CostsInPeriod | summarize sum(EffectiveCost)), 0.0);\r\nlet last30 = coalesce(toscalar(CostsInScope | where ServiceCategory == 'Storage' | where Day > latestDay - 30d | summarize sum(EffectiveCost)), 0.0);\r\nlet previous30 = coalesce(toscalar(CostsInScope | where ServiceCategory == 'Storage' | where Day <= latestDay - 30d and Day > latestDay - 60d | summarize sum(EffectiveCost)), 0.0);\r\nlet change = iff(previous30 == 0, real(null), (last30 - previous30) * 100.0 / previous30);\r\nlet serviceCount = toscalar(CostsInPeriod | where ServiceCategory == 'Storage' | summarize dcount(ServiceName));\r\nlet resourceCount = toscalar(CostsInPeriod | where ServiceCategory == 'Storage' | where isnotempty(ResourceId) | summarize dcount(ResourceId));\r\nlet money = (value: real) {\r\n    let amount = round(abs(value), 2);\r\n    let whole = tolong(amount);\r\n    let cents = tolong(round((amount - whole) * 100, 0));\r\n    iff(isnull(value), '-', strcat(iff(value < 0, '-', ''), reverse(strcat_array(extract_all(@'(\\d{1,3})', reverse(tostring(whole))), ',')), '.', iff(cents < 10, '0', ''), tostring(cents), iff(isempty(currency), '', strcat(' ', currency))))\r\n};\r\ndatatable(SortOrder: int, Label: string)[1, 'Cost in period', 2, 'Share of total', 3, 'Last 30 days', 4, 'Change vs previous 30 days', 5, 'Services', 6, 'Resources']\r\n| extend Value = case(\r\n    SortOrder == 1, money(inPeriod),\r\n    SortOrder == 2, iff(total == 0, '-', strcat(tostring(round(inPeriod * 100.0 / total, 1)), '%')),\r\n    SortOrder == 3, money(last30),\r\n    SortOrder == 4, iff(isnull(change), '-', strcat(iff(change > 0, '+', ''), tostring(round(change, 1)), '%')),\r\n    SortOrder == 5, tostring(serviceCount),\r\n    tostring(resourceCount))\r\n| extend Trend = case(SortOrder != 4 or isnull(change), 'none', change > 5, 'up', change < -5, 'down', 'flat')\r\n| order by SortOrder asc\r\n| project Label, Value, Trend",
+      "id": "9ec679b2-4ace-e88b-18b3-874bde86070e",
+      "usedVariables": [
+        "CostsInScope",
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory == 'Storage'\r\n| summarize Cost = round(sum(EffectiveCost), 2) by Day, ServiceName\r\n| order by Day asc",
+      "id": "92f05b51-03ad-f791-a13f-b4dd9daeac68",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory == 'Storage'\r\n| summarize Cost = round(sum(EffectiveCost), 2) by Region\r\n| where Cost > 0\r\n| top 10 by Cost",
+      "id": "21897603-4f27-2682-c2fe-98dc25c109d3",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory == 'Storage'\r\n| summarize Usage = sum(Usage), Cost = sum(EffectiveCost), UsageUnit = take_any(UsageUnit), Resources = dcount(ResourceId), Days = dcount(Day) by ServiceName, MeterCategory, Meter\r\n| top 50 by Cost\r\n| project ServiceName, MeterCategory, Meter, Usage = round(Usage, 3), UsageUnit, EffectiveUnitPrice = iff(Usage == 0, real(null), round(Cost / Usage, 6)), Cost = round(Cost, 2), Resources, Days",
+      "id": "6ad5f97e-8ac8-0b8e-ca45-7b0f53ee872d",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory == 'Storage'\r\n| where isnotempty(ResourceId)\r\n| summarize Cost = sum(EffectiveCost), Days = dcount(Day), Resource = take_any(Resource), ResourceType = take_any(ResourceTypeName), ResourceGroup = take_any(ResourceGroup),\r\n    Subscription = take_any(Subscription), Region = take_any(Region), Meters = dcount(Meter) by ResourceId\r\n| top 30 by Cost\r\n| project Resource, ResourceType, ResourceGroup, Subscription, Region, Meters, Cost = round(Cost, 2), DailyAverage = round(Cost / max_of(Days, 1), 2), Portal = strcat('https://portal.azure.com/#@/resource', ResourceId, '/overview')",
+      "id": "a56a43d7-8903-b75b-3797-12ac01339f83",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory == 'Storage'\r\n| summarize Cost = round(sum(EffectiveCost), 2) by MeterCategory\r\n| where Cost > 0\r\n| top 10 by Cost",
+      "id": "b9800ac7-50be-5047-f051-ca78c17142fc",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "let currency = coalesce(toscalar(CostsInScope | summarize take_any(BillingCurrency)), '');\r\nlet latestDay = coalesce(toscalar(CostsInScope | summarize max(Day)), startofday(now()));\r\nlet inPeriod = coalesce(toscalar(CostsInPeriod | where ServiceCategory == 'Networking' | summarize sum(EffectiveCost)), 0.0);\r\nlet total = coalesce(toscalar(CostsInPeriod | summarize sum(EffectiveCost)), 0.0);\r\nlet last30 = coalesce(toscalar(CostsInScope | where ServiceCategory == 'Networking' | where Day > latestDay - 30d | summarize sum(EffectiveCost)), 0.0);\r\nlet previous30 = coalesce(toscalar(CostsInScope | where ServiceCategory == 'Networking' | where Day <= latestDay - 30d and Day > latestDay - 60d | summarize sum(EffectiveCost)), 0.0);\r\nlet change = iff(previous30 == 0, real(null), (last30 - previous30) * 100.0 / previous30);\r\nlet serviceCount = toscalar(CostsInPeriod | where ServiceCategory == 'Networking' | summarize dcount(ServiceName));\r\nlet resourceCount = toscalar(CostsInPeriod | where ServiceCategory == 'Networking' | where isnotempty(ResourceId) | summarize dcount(ResourceId));\r\nlet money = (value: real) {\r\n    let amount = round(abs(value), 2);\r\n    let whole = tolong(amount);\r\n    let cents = tolong(round((amount - whole) * 100, 0));\r\n    iff(isnull(value), '-', strcat(iff(value < 0, '-', ''), reverse(strcat_array(extract_all(@'(\\d{1,3})', reverse(tostring(whole))), ',')), '.', iff(cents < 10, '0', ''), tostring(cents), iff(isempty(currency), '', strcat(' ', currency))))\r\n};\r\ndatatable(SortOrder: int, Label: string)[1, 'Cost in period', 2, 'Share of total', 3, 'Last 30 days', 4, 'Change vs previous 30 days', 5, 'Services', 6, 'Resources']\r\n| extend Value = case(\r\n    SortOrder == 1, money(inPeriod),\r\n    SortOrder == 2, iff(total == 0, '-', strcat(tostring(round(inPeriod * 100.0 / total, 1)), '%')),\r\n    SortOrder == 3, money(last30),\r\n    SortOrder == 4, iff(isnull(change), '-', strcat(iff(change > 0, '+', ''), tostring(round(change, 1)), '%')),\r\n    SortOrder == 5, tostring(serviceCount),\r\n    tostring(resourceCount))\r\n| extend Trend = case(SortOrder != 4 or isnull(change), 'none', change > 5, 'up', change < -5, 'down', 'flat')\r\n| order by SortOrder asc\r\n| project Label, Value, Trend",
+      "id": "d42f70e7-c463-a5f3-cc57-d836e164da1c",
+      "usedVariables": [
+        "CostsInScope",
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory == 'Networking'\r\n| summarize Cost = round(sum(EffectiveCost), 2) by Day, ServiceName\r\n| order by Day asc",
+      "id": "e584f666-260e-1af1-67c5-655615462494",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory == 'Networking'\r\n| summarize Cost = round(sum(EffectiveCost), 2) by Region\r\n| where Cost > 0\r\n| top 10 by Cost",
+      "id": "45124cff-c76e-bdde-5777-9badc3f615a1",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory == 'Networking'\r\n| summarize Usage = sum(Usage), Cost = sum(EffectiveCost), UsageUnit = take_any(UsageUnit), Resources = dcount(ResourceId), Days = dcount(Day) by ServiceName, MeterCategory, Meter\r\n| top 50 by Cost\r\n| project ServiceName, MeterCategory, Meter, Usage = round(Usage, 3), UsageUnit, EffectiveUnitPrice = iff(Usage == 0, real(null), round(Cost / Usage, 6)), Cost = round(Cost, 2), Resources, Days",
+      "id": "5215bcf2-9834-e6c3-f87a-82f4c5f8874c",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory == 'Networking'\r\n| where isnotempty(ResourceId)\r\n| summarize Cost = sum(EffectiveCost), Days = dcount(Day), Resource = take_any(Resource), ResourceType = take_any(ResourceTypeName), ResourceGroup = take_any(ResourceGroup),\r\n    Subscription = take_any(Subscription), Region = take_any(Region), Meters = dcount(Meter) by ResourceId\r\n| top 30 by Cost\r\n| project Resource, ResourceType, ResourceGroup, Subscription, Region, Meters, Cost = round(Cost, 2), DailyAverage = round(Cost / max_of(Days, 1), 2), Portal = strcat('https://portal.azure.com/#@/resource', ResourceId, '/overview')",
+      "id": "9a628c92-b61c-4ad0-c1af-7d9f311d2e73",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory == 'Networking'\r\n| summarize Cost = round(sum(EffectiveCost), 2) by MeterCategory\r\n| where Cost > 0\r\n| top 10 by Cost",
+      "id": "ee322f72-f20f-75b3-96b4-4b5f3b022068",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "let currency = coalesce(toscalar(CostsInScope | summarize take_any(BillingCurrency)), '');\r\nlet latestDay = coalesce(toscalar(CostsInScope | summarize max(Day)), startofday(now()));\r\nlet inPeriod = coalesce(toscalar(CostsInPeriod | where ServiceCategory == 'Databases' | summarize sum(EffectiveCost)), 0.0);\r\nlet total = coalesce(toscalar(CostsInPeriod | summarize sum(EffectiveCost)), 0.0);\r\nlet last30 = coalesce(toscalar(CostsInScope | where ServiceCategory == 'Databases' | where Day > latestDay - 30d | summarize sum(EffectiveCost)), 0.0);\r\nlet previous30 = coalesce(toscalar(CostsInScope | where ServiceCategory == 'Databases' | where Day <= latestDay - 30d and Day > latestDay - 60d | summarize sum(EffectiveCost)), 0.0);\r\nlet change = iff(previous30 == 0, real(null), (last30 - previous30) * 100.0 / previous30);\r\nlet serviceCount = toscalar(CostsInPeriod | where ServiceCategory == 'Databases' | summarize dcount(ServiceName));\r\nlet resourceCount = toscalar(CostsInPeriod | where ServiceCategory == 'Databases' | where isnotempty(ResourceId) | summarize dcount(ResourceId));\r\nlet money = (value: real) {\r\n    let amount = round(abs(value), 2);\r\n    let whole = tolong(amount);\r\n    let cents = tolong(round((amount - whole) * 100, 0));\r\n    iff(isnull(value), '-', strcat(iff(value < 0, '-', ''), reverse(strcat_array(extract_all(@'(\\d{1,3})', reverse(tostring(whole))), ',')), '.', iff(cents < 10, '0', ''), tostring(cents), iff(isempty(currency), '', strcat(' ', currency))))\r\n};\r\ndatatable(SortOrder: int, Label: string)[1, 'Cost in period', 2, 'Share of total', 3, 'Last 30 days', 4, 'Change vs previous 30 days', 5, 'Services', 6, 'Resources']\r\n| extend Value = case(\r\n    SortOrder == 1, money(inPeriod),\r\n    SortOrder == 2, iff(total == 0, '-', strcat(tostring(round(inPeriod * 100.0 / total, 1)), '%')),\r\n    SortOrder == 3, money(last30),\r\n    SortOrder == 4, iff(isnull(change), '-', strcat(iff(change > 0, '+', ''), tostring(round(change, 1)), '%')),\r\n    SortOrder == 5, tostring(serviceCount),\r\n    tostring(resourceCount))\r\n| extend Trend = case(SortOrder != 4 or isnull(change), 'none', change > 5, 'up', change < -5, 'down', 'flat')\r\n| order by SortOrder asc\r\n| project Label, Value, Trend",
+      "id": "00b08494-7e7a-da9b-7825-f14672e7ac03",
+      "usedVariables": [
+        "CostsInScope",
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory == 'Databases'\r\n| summarize Cost = round(sum(EffectiveCost), 2) by Day, ServiceName\r\n| order by Day asc",
+      "id": "6ed98e8f-4dc0-e1cf-58b3-5540d5b33fe3",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory == 'Databases'\r\n| summarize Cost = round(sum(EffectiveCost), 2) by Region\r\n| where Cost > 0\r\n| top 10 by Cost",
+      "id": "79cf4c5c-09e4-baa7-fd9c-78ddf90e2ad1",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory == 'Databases'\r\n| summarize Usage = sum(Usage), Cost = sum(EffectiveCost), UsageUnit = take_any(UsageUnit), Resources = dcount(ResourceId), Days = dcount(Day) by ServiceName, MeterCategory, Meter\r\n| top 50 by Cost\r\n| project ServiceName, MeterCategory, Meter, Usage = round(Usage, 3), UsageUnit, EffectiveUnitPrice = iff(Usage == 0, real(null), round(Cost / Usage, 6)), Cost = round(Cost, 2), Resources, Days",
+      "id": "30489038-cc93-5988-aded-a43c806e2692",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory == 'Databases'\r\n| where isnotempty(ResourceId)\r\n| summarize Cost = sum(EffectiveCost), Days = dcount(Day), Resource = take_any(Resource), ResourceType = take_any(ResourceTypeName), ResourceGroup = take_any(ResourceGroup),\r\n    Subscription = take_any(Subscription), Region = take_any(Region), Meters = dcount(Meter) by ResourceId\r\n| top 30 by Cost\r\n| project Resource, ResourceType, ResourceGroup, Subscription, Region, Meters, Cost = round(Cost, 2), DailyAverage = round(Cost / max_of(Days, 1), 2), Portal = strcat('https://portal.azure.com/#@/resource', ResourceId, '/overview')",
+      "id": "eeaa0a07-a700-cb4b-388e-f769665455fc",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory == 'Databases'\r\n| summarize Cost = round(sum(EffectiveCost), 2) by MeterCategory\r\n| where Cost > 0\r\n| top 10 by Cost",
+      "id": "3ca53e22-e422-b7e9-efe2-edc9befb7d6a",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "let currency = coalesce(toscalar(CostsInScope | summarize take_any(BillingCurrency)), '');\r\nlet latestDay = coalesce(toscalar(CostsInScope | summarize max(Day)), startofday(now()));\r\nlet inPeriod = coalesce(toscalar(CostsInPeriod | where ServiceCategory in ('Analytics', 'Integration') | summarize sum(EffectiveCost)), 0.0);\r\nlet total = coalesce(toscalar(CostsInPeriod | summarize sum(EffectiveCost)), 0.0);\r\nlet last30 = coalesce(toscalar(CostsInScope | where ServiceCategory in ('Analytics', 'Integration') | where Day > latestDay - 30d | summarize sum(EffectiveCost)), 0.0);\r\nlet previous30 = coalesce(toscalar(CostsInScope | where ServiceCategory in ('Analytics', 'Integration') | where Day <= latestDay - 30d and Day > latestDay - 60d | summarize sum(EffectiveCost)), 0.0);\r\nlet change = iff(previous30 == 0, real(null), (last30 - previous30) * 100.0 / previous30);\r\nlet serviceCount = toscalar(CostsInPeriod | where ServiceCategory in ('Analytics', 'Integration') | summarize dcount(ServiceName));\r\nlet resourceCount = toscalar(CostsInPeriod | where ServiceCategory in ('Analytics', 'Integration') | where isnotempty(ResourceId) | summarize dcount(ResourceId));\r\nlet money = (value: real) {\r\n    let amount = round(abs(value), 2);\r\n    let whole = tolong(amount);\r\n    let cents = tolong(round((amount - whole) * 100, 0));\r\n    iff(isnull(value), '-', strcat(iff(value < 0, '-', ''), reverse(strcat_array(extract_all(@'(\\d{1,3})', reverse(tostring(whole))), ',')), '.', iff(cents < 10, '0', ''), tostring(cents), iff(isempty(currency), '', strcat(' ', currency))))\r\n};\r\ndatatable(SortOrder: int, Label: string)[1, 'Cost in period', 2, 'Share of total', 3, 'Last 30 days', 4, 'Change vs previous 30 days', 5, 'Services', 6, 'Resources']\r\n| extend Value = case(\r\n    SortOrder == 1, money(inPeriod),\r\n    SortOrder == 2, iff(total == 0, '-', strcat(tostring(round(inPeriod * 100.0 / total, 1)), '%')),\r\n    SortOrder == 3, money(last30),\r\n    SortOrder == 4, iff(isnull(change), '-', strcat(iff(change > 0, '+', ''), tostring(round(change, 1)), '%')),\r\n    SortOrder == 5, tostring(serviceCount),\r\n    tostring(resourceCount))\r\n| extend Trend = case(SortOrder != 4 or isnull(change), 'none', change > 5, 'up', change < -5, 'down', 'flat')\r\n| order by SortOrder asc\r\n| project Label, Value, Trend",
+      "id": "087a90f4-b84b-f822-2701-a92c970cbdb1",
+      "usedVariables": [
+        "CostsInScope",
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory in ('Analytics', 'Integration')\r\n| summarize Cost = round(sum(EffectiveCost), 2) by Day, ServiceName\r\n| order by Day asc",
+      "id": "d74f0e95-0670-b460-cc49-61951b2dec43",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory in ('Analytics', 'Integration')\r\n| summarize Cost = round(sum(EffectiveCost), 2) by Region\r\n| where Cost > 0\r\n| top 10 by Cost",
+      "id": "e2ce866f-4cee-b455-7404-ff300c9b06ca",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory in ('Analytics', 'Integration')\r\n| summarize Usage = sum(Usage), Cost = sum(EffectiveCost), UsageUnit = take_any(UsageUnit), Resources = dcount(ResourceId), Days = dcount(Day) by ServiceName, MeterCategory, Meter\r\n| top 50 by Cost\r\n| project ServiceName, MeterCategory, Meter, Usage = round(Usage, 3), UsageUnit, EffectiveUnitPrice = iff(Usage == 0, real(null), round(Cost / Usage, 6)), Cost = round(Cost, 2), Resources, Days",
+      "id": "77474538-b528-14a0-919b-67268ae73614",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory in ('Analytics', 'Integration')\r\n| where isnotempty(ResourceId)\r\n| summarize Cost = sum(EffectiveCost), Days = dcount(Day), Resource = take_any(Resource), ResourceType = take_any(ResourceTypeName), ResourceGroup = take_any(ResourceGroup),\r\n    Subscription = take_any(Subscription), Region = take_any(Region), Meters = dcount(Meter) by ResourceId\r\n| top 30 by Cost\r\n| project Resource, ResourceType, ResourceGroup, Subscription, Region, Meters, Cost = round(Cost, 2), DailyAverage = round(Cost / max_of(Days, 1), 2), Portal = strcat('https://portal.azure.com/#@/resource', ResourceId, '/overview')",
+      "id": "c11635b3-f8bb-92a9-091d-89a57b4630a5",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory in ('Analytics', 'Integration')\r\n| summarize Cost = round(sum(EffectiveCost), 2) by MeterCategory\r\n| where Cost > 0\r\n| top 10 by Cost",
+      "id": "3e86a447-1317-b58e-0ebb-29ab9f9c0f46",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "let currency = coalesce(toscalar(CostsInScope | summarize take_any(BillingCurrency)), '');\r\nlet latestDay = coalesce(toscalar(CostsInScope | summarize max(Day)), startofday(now()));\r\nlet inPeriod = coalesce(toscalar(CostsInPeriod | where ServiceCategory in ('Web', 'Containers', 'Developer Tools', 'Mobile', 'Internet of Things', 'Media') | summarize sum(EffectiveCost)), 0.0);\r\nlet total = coalesce(toscalar(CostsInPeriod | summarize sum(EffectiveCost)), 0.0);\r\nlet last30 = coalesce(toscalar(CostsInScope | where ServiceCategory in ('Web', 'Containers', 'Developer Tools', 'Mobile', 'Internet of Things', 'Media') | where Day > latestDay - 30d | summarize sum(EffectiveCost)), 0.0);\r\nlet previous30 = coalesce(toscalar(CostsInScope | where ServiceCategory in ('Web', 'Containers', 'Developer Tools', 'Mobile', 'Internet of Things', 'Media') | where Day <= latestDay - 30d and Day > latestDay - 60d | summarize sum(EffectiveCost)), 0.0);\r\nlet change = iff(previous30 == 0, real(null), (last30 - previous30) * 100.0 / previous30);\r\nlet serviceCount = toscalar(CostsInPeriod | where ServiceCategory in ('Web', 'Containers', 'Developer Tools', 'Mobile', 'Internet of Things', 'Media') | summarize dcount(ServiceName));\r\nlet resourceCount = toscalar(CostsInPeriod | where ServiceCategory in ('Web', 'Containers', 'Developer Tools', 'Mobile', 'Internet of Things', 'Media') | where isnotempty(ResourceId) | summarize dcount(ResourceId));\r\nlet money = (value: real) {\r\n    let amount = round(abs(value), 2);\r\n    let whole = tolong(amount);\r\n    let cents = tolong(round((amount - whole) * 100, 0));\r\n    iff(isnull(value), '-', strcat(iff(value < 0, '-', ''), reverse(strcat_array(extract_all(@'(\\d{1,3})', reverse(tostring(whole))), ',')), '.', iff(cents < 10, '0', ''), tostring(cents), iff(isempty(currency), '', strcat(' ', currency))))\r\n};\r\ndatatable(SortOrder: int, Label: string)[1, 'Cost in period', 2, 'Share of total', 3, 'Last 30 days', 4, 'Change vs previous 30 days', 5, 'Services', 6, 'Resources']\r\n| extend Value = case(\r\n    SortOrder == 1, money(inPeriod),\r\n    SortOrder == 2, iff(total == 0, '-', strcat(tostring(round(inPeriod * 100.0 / total, 1)), '%')),\r\n    SortOrder == 3, money(last30),\r\n    SortOrder == 4, iff(isnull(change), '-', strcat(iff(change > 0, '+', ''), tostring(round(change, 1)), '%')),\r\n    SortOrder == 5, tostring(serviceCount),\r\n    tostring(resourceCount))\r\n| extend Trend = case(SortOrder != 4 or isnull(change), 'none', change > 5, 'up', change < -5, 'down', 'flat')\r\n| order by SortOrder asc\r\n| project Label, Value, Trend",
+      "id": "aa856fa1-f1b0-70eb-46ee-195385033008",
+      "usedVariables": [
+        "CostsInScope",
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory in ('Web', 'Containers', 'Developer Tools', 'Mobile', 'Internet of Things', 'Media')\r\n| summarize Cost = round(sum(EffectiveCost), 2) by Day, ServiceName\r\n| order by Day asc",
+      "id": "c474b29a-ad3f-1d74-ec0c-68b640ec62fe",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory in ('Web', 'Containers', 'Developer Tools', 'Mobile', 'Internet of Things', 'Media')\r\n| summarize Cost = round(sum(EffectiveCost), 2) by Region\r\n| where Cost > 0\r\n| top 10 by Cost",
+      "id": "d2f49c88-507e-b6e5-73a7-7b05c9f32701",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory in ('Web', 'Containers', 'Developer Tools', 'Mobile', 'Internet of Things', 'Media')\r\n| summarize Usage = sum(Usage), Cost = sum(EffectiveCost), UsageUnit = take_any(UsageUnit), Resources = dcount(ResourceId), Days = dcount(Day) by ServiceName, MeterCategory, Meter\r\n| top 50 by Cost\r\n| project ServiceName, MeterCategory, Meter, Usage = round(Usage, 3), UsageUnit, EffectiveUnitPrice = iff(Usage == 0, real(null), round(Cost / Usage, 6)), Cost = round(Cost, 2), Resources, Days",
+      "id": "83d3cecd-208c-6d19-241f-aa14eccd52e8",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory in ('Web', 'Containers', 'Developer Tools', 'Mobile', 'Internet of Things', 'Media')\r\n| where isnotempty(ResourceId)\r\n| summarize Cost = sum(EffectiveCost), Days = dcount(Day), Resource = take_any(Resource), ResourceType = take_any(ResourceTypeName), ResourceGroup = take_any(ResourceGroup),\r\n    Subscription = take_any(Subscription), Region = take_any(Region), Meters = dcount(Meter) by ResourceId\r\n| top 30 by Cost\r\n| project Resource, ResourceType, ResourceGroup, Subscription, Region, Meters, Cost = round(Cost, 2), DailyAverage = round(Cost / max_of(Days, 1), 2), Portal = strcat('https://portal.azure.com/#@/resource', ResourceId, '/overview')",
+      "id": "a04413b8-121c-955e-fb8b-7bd53ef2fa99",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory in ('Web', 'Containers', 'Developer Tools', 'Mobile', 'Internet of Things', 'Media')\r\n| summarize Cost = round(sum(EffectiveCost), 2) by MeterCategory\r\n| where Cost > 0\r\n| top 10 by Cost",
+      "id": "dfa92364-7fdf-9438-4de7-02a21f5e6753",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "let currency = coalesce(toscalar(CostsInScope | summarize take_any(BillingCurrency)), '');\r\nlet latestDay = coalesce(toscalar(CostsInScope | summarize max(Day)), startofday(now()));\r\nlet inPeriod = coalesce(toscalar(CostsInPeriod | where ServiceCategory in ('Management and Governance', 'Security', 'Identity', 'Multicloud', 'Migration', 'Other') | summarize sum(EffectiveCost)), 0.0);\r\nlet total = coalesce(toscalar(CostsInPeriod | summarize sum(EffectiveCost)), 0.0);\r\nlet last30 = coalesce(toscalar(CostsInScope | where ServiceCategory in ('Management and Governance', 'Security', 'Identity', 'Multicloud', 'Migration', 'Other') | where Day > latestDay - 30d | summarize sum(EffectiveCost)), 0.0);\r\nlet previous30 = coalesce(toscalar(CostsInScope | where ServiceCategory in ('Management and Governance', 'Security', 'Identity', 'Multicloud', 'Migration', 'Other') | where Day <= latestDay - 30d and Day > latestDay - 60d | summarize sum(EffectiveCost)), 0.0);\r\nlet change = iff(previous30 == 0, real(null), (last30 - previous30) * 100.0 / previous30);\r\nlet serviceCount = toscalar(CostsInPeriod | where ServiceCategory in ('Management and Governance', 'Security', 'Identity', 'Multicloud', 'Migration', 'Other') | summarize dcount(ServiceName));\r\nlet resourceCount = toscalar(CostsInPeriod | where ServiceCategory in ('Management and Governance', 'Security', 'Identity', 'Multicloud', 'Migration', 'Other') | where isnotempty(ResourceId) | summarize dcount(ResourceId));\r\nlet money = (value: real) {\r\n    let amount = round(abs(value), 2);\r\n    let whole = tolong(amount);\r\n    let cents = tolong(round((amount - whole) * 100, 0));\r\n    iff(isnull(value), '-', strcat(iff(value < 0, '-', ''), reverse(strcat_array(extract_all(@'(\\d{1,3})', reverse(tostring(whole))), ',')), '.', iff(cents < 10, '0', ''), tostring(cents), iff(isempty(currency), '', strcat(' ', currency))))\r\n};\r\ndatatable(SortOrder: int, Label: string)[1, 'Cost in period', 2, 'Share of total', 3, 'Last 30 days', 4, 'Change vs previous 30 days', 5, 'Services', 6, 'Resources']\r\n| extend Value = case(\r\n    SortOrder == 1, money(inPeriod),\r\n    SortOrder == 2, iff(total == 0, '-', strcat(tostring(round(inPeriod * 100.0 / total, 1)), '%')),\r\n    SortOrder == 3, money(last30),\r\n    SortOrder == 4, iff(isnull(change), '-', strcat(iff(change > 0, '+', ''), tostring(round(change, 1)), '%')),\r\n    SortOrder == 5, tostring(serviceCount),\r\n    tostring(resourceCount))\r\n| extend Trend = case(SortOrder != 4 or isnull(change), 'none', change > 5, 'up', change < -5, 'down', 'flat')\r\n| order by SortOrder asc\r\n| project Label, Value, Trend",
+      "id": "8875dd38-c006-bbe7-e0ce-c23b9a9c5e9f",
+      "usedVariables": [
+        "CostsInScope",
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory in ('Management and Governance', 'Security', 'Identity', 'Multicloud', 'Migration', 'Other')\r\n| summarize Cost = round(sum(EffectiveCost), 2) by Day, ServiceName\r\n| order by Day asc",
+      "id": "daf55e9f-460d-8cf7-6a52-690ead51de16",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory in ('Management and Governance', 'Security', 'Identity', 'Multicloud', 'Migration', 'Other')\r\n| summarize Cost = round(sum(EffectiveCost), 2) by Region\r\n| where Cost > 0\r\n| top 10 by Cost",
+      "id": "93f44387-47db-5c66-5574-7c74f4e0e13f",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory in ('Management and Governance', 'Security', 'Identity', 'Multicloud', 'Migration', 'Other')\r\n| summarize Usage = sum(Usage), Cost = sum(EffectiveCost), UsageUnit = take_any(UsageUnit), Resources = dcount(ResourceId), Days = dcount(Day) by ServiceName, MeterCategory, Meter\r\n| top 50 by Cost\r\n| project ServiceName, MeterCategory, Meter, Usage = round(Usage, 3), UsageUnit, EffectiveUnitPrice = iff(Usage == 0, real(null), round(Cost / Usage, 6)), Cost = round(Cost, 2), Resources, Days",
+      "id": "a7538f33-86e6-553d-f834-66d0f1fc66ab",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory in ('Management and Governance', 'Security', 'Identity', 'Multicloud', 'Migration', 'Other')\r\n| where isnotempty(ResourceId)\r\n| summarize Cost = sum(EffectiveCost), Days = dcount(Day), Resource = take_any(Resource), ResourceType = take_any(ResourceTypeName), ResourceGroup = take_any(ResourceGroup),\r\n    Subscription = take_any(Subscription), Region = take_any(Region), Meters = dcount(Meter) by ResourceId\r\n| top 30 by Cost\r\n| project Resource, ResourceType, ResourceGroup, Subscription, Region, Meters, Cost = round(Cost, 2), DailyAverage = round(Cost / max_of(Days, 1), 2), Portal = strcat('https://portal.azure.com/#@/resource', ResourceId, '/overview')",
+      "id": "d3c7fc3e-a49f-427c-4b2b-196c7e497e64",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory in ('Management and Governance', 'Security', 'Identity', 'Multicloud', 'Migration', 'Other')\r\n| summarize Cost = round(sum(EffectiveCost), 2) by MeterCategory\r\n| where Cost > 0\r\n| top 10 by Cost",
+      "id": "d883d68b-3163-1556-d26a-4f74cb63c4f5",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "let currency = coalesce(toscalar(CostsInScope | summarize take_any(BillingCurrency)), '');\r\nlet latestDay = coalesce(toscalar(CostsInScope | summarize max(Day)), startofday(now()));\r\nlet inPeriod = coalesce(toscalar(CostsInPeriod | where ServiceCategory == focusCategory | summarize sum(EffectiveCost)), 0.0);\r\nlet total = coalesce(toscalar(CostsInPeriod | summarize sum(EffectiveCost)), 0.0);\r\nlet last30 = coalesce(toscalar(CostsInScope | where ServiceCategory == focusCategory | where Day > latestDay - 30d | summarize sum(EffectiveCost)), 0.0);\r\nlet previous30 = coalesce(toscalar(CostsInScope | where ServiceCategory == focusCategory | where Day <= latestDay - 30d and Day > latestDay - 60d | summarize sum(EffectiveCost)), 0.0);\r\nlet change = iff(previous30 == 0, real(null), (last30 - previous30) * 100.0 / previous30);\r\nlet serviceCount = toscalar(CostsInPeriod | where ServiceCategory == focusCategory | summarize dcount(ServiceName));\r\nlet resourceCount = toscalar(CostsInPeriod | where ServiceCategory == focusCategory | where isnotempty(ResourceId) | summarize dcount(ResourceId));\r\nlet money = (value: real) {\r\n    let amount = round(abs(value), 2);\r\n    let whole = tolong(amount);\r\n    let cents = tolong(round((amount - whole) * 100, 0));\r\n    iff(isnull(value), '-', strcat(iff(value < 0, '-', ''), reverse(strcat_array(extract_all(@'(\\d{1,3})', reverse(tostring(whole))), ',')), '.', iff(cents < 10, '0', ''), tostring(cents), iff(isempty(currency), '', strcat(' ', currency))))\r\n};\r\ndatatable(SortOrder: int, Label: string)[1, 'Cost in period', 2, 'Share of total', 3, 'Last 30 days', 4, 'Change vs previous 30 days', 5, 'Services', 6, 'Resources']\r\n| extend Value = case(\r\n    SortOrder == 1, money(inPeriod),\r\n    SortOrder == 2, iff(total == 0, '-', strcat(tostring(round(inPeriod * 100.0 / total, 1)), '%')),\r\n    SortOrder == 3, money(last30),\r\n    SortOrder == 4, iff(isnull(change), '-', strcat(iff(change > 0, '+', ''), tostring(round(change, 1)), '%')),\r\n    SortOrder == 5, tostring(serviceCount),\r\n    tostring(resourceCount))\r\n| extend Trend = case(SortOrder != 4 or isnull(change), 'none', change > 5, 'up', change < -5, 'down', 'flat')\r\n| order by SortOrder asc\r\n| project Label, Value, Trend",
+      "id": "782ba3ab-042a-ab90-f8ac-9e50a1dabdef",
+      "usedVariables": [
+        "CostsInScope",
+        "CostsInPeriod",
+        "focusCategory"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory == focusCategory\r\n| summarize Cost = round(sum(EffectiveCost), 2) by Day, ServiceName\r\n| order by Day asc",
+      "id": "71c8551d-890a-9c1d-c4c4-eac0a40b1f5e",
+      "usedVariables": [
+        "CostsInPeriod",
+        "focusCategory"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory == focusCategory\r\n| summarize Cost = round(sum(EffectiveCost), 2) by Region\r\n| where Cost > 0\r\n| top 10 by Cost",
+      "id": "e492b647-8758-274c-9a40-ec4104cf9d59",
+      "usedVariables": [
+        "CostsInPeriod",
+        "focusCategory"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory == focusCategory\r\n| summarize Usage = sum(Usage), Cost = sum(EffectiveCost), UsageUnit = take_any(UsageUnit), Resources = dcount(ResourceId), Days = dcount(Day) by ServiceName, MeterCategory, Meter\r\n| top 50 by Cost\r\n| project ServiceName, MeterCategory, Meter, Usage = round(Usage, 3), UsageUnit, EffectiveUnitPrice = iff(Usage == 0, real(null), round(Cost / Usage, 6)), Cost = round(Cost, 2), Resources, Days",
+      "id": "e7c038bb-a301-1028-2513-8c829bbbc1cc",
+      "usedVariables": [
+        "CostsInPeriod",
+        "focusCategory"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory == focusCategory\r\n| where isnotempty(ResourceId)\r\n| summarize Cost = sum(EffectiveCost), Days = dcount(Day), Resource = take_any(Resource), ResourceType = take_any(ResourceTypeName), ResourceGroup = take_any(ResourceGroup),\r\n    Subscription = take_any(Subscription), Region = take_any(Region), Meters = dcount(Meter) by ResourceId\r\n| top 30 by Cost\r\n| project Resource, ResourceType, ResourceGroup, Subscription, Region, Meters, Cost = round(Cost, 2), DailyAverage = round(Cost / max_of(Days, 1), 2), Portal = strcat('https://portal.azure.com/#@/resource', ResourceId, '/overview')",
+      "id": "c874a305-15f5-2e6e-a0a1-385c010662dd",
+      "usedVariables": [
+        "CostsInPeriod",
+        "focusCategory"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "22adcdae-8c60-39af-1242-afcdfede9279"
+      },
+      "text": "CostsInPeriod\r\n| where ServiceCategory == focusCategory\r\n| summarize Cost = round(sum(EffectiveCost), 2) by MeterCategory\r\n| where Cost > 0\r\n| top 10 by Cost",
+      "id": "eb5b6b63-ba17-316b-96be-08524b3219ae",
+      "usedVariables": [
+        "CostsInPeriod",
+        "focusCategory"
+      ]
+    }
+  ]
+}

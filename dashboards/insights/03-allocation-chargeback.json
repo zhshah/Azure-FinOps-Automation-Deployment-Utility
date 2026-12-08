@@ -1,0 +1,1416 @@
+{
+  "$schema": "https://dataexplorer.azure.com/static/d/schema/60/dashboard.json",
+  "id": "ccfbe674-f30f-f8c9-44f2-a63cafe2ed67",
+  "schema_version": "60",
+  "title": "FinOps 3 - Allocation & chargeback",
+  "tiles": [
+    {
+      "id": "c988b88d-37e5-00dd-1f60-5d2787a1b3e4",
+      "title": "About",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "4a3b03d0-8345-5543-4061-092b991bff57",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**Showback** - cost by the values of the tag chosen in the **Tag** filter (for example cost center, project or application) and by subscription and resource group. Click a slice to filter by that tag value.",
+      "visualOptions": {}
+    },
+    {
+      "id": "a9f9a768-d6d8-43f5-80b6-ba9d5c0172f5",
+      "title": "Allocation summary",
+      "hideTitle": true,
+      "visualType": "multistat",
+      "pageId": "4a3b03d0-8345-5543-4061-092b991bff57",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 24,
+        "height": 4
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "79eb735b-d42a-e91c-099a-153092c8d0cc"
+      },
+      "visualOptions": {
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Value",
+        "colorRulesDisabled": true,
+        "colorStyle": "light",
+        "multiStat__displayOrientation": "horizontal",
+        "multiStat__labelColumn": "Label",
+        "multiStat__slot": {
+          "width": 5,
+          "height": 1
+        },
+        "colorRules": []
+      }
+    },
+    {
+      "id": "d2da9a4f-3d3a-edcb-bb5a-c5107a4a124f",
+      "title": "Cost by tag value",
+      "visualType": "pie",
+      "pageId": "4a3b03d0-8345-5543-4061-092b991bff57",
+      "layout": {
+        "x": 0,
+        "y": 6,
+        "width": 8,
+        "height": 10
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "db9aad48-a32f-589c-5913-84b4a35acf7a"
+      },
+      "visualOptions": {
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumn": "TagValue",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": null,
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "labelDisabled": false,
+        "pie__label": [
+          "name",
+          "percentage"
+        ],
+        "tooltipDisabled": false,
+        "pie__tooltip": [
+          "name",
+          "percentage",
+          "value"
+        ],
+        "pie__orderBy": "size",
+        "pie__kind": "donut",
+        "pie__topNSlices": null,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "TagValue",
+            "parameterId": "54d63d67-b9e0-3f7c-b692-fd158c1b7bf3",
+            "disabled": false
+          }
+        ],
+        "drillthrough": []
+      }
+    },
+    {
+      "id": "4f07cedc-44bd-903b-3538-a04e6d3cdfad",
+      "title": "Monthly cost by tag value",
+      "visualType": "stackedcolumn",
+      "pageId": "4a3b03d0-8345-5543-4061-092b991bff57",
+      "layout": {
+        "x": 8,
+        "y": 6,
+        "width": 16,
+        "height": 10
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "6c2a594c-4a19-c614-f9dd-87603499b67d"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Month",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": [
+          "TagValue"
+        ],
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "TagValue",
+            "parameterId": "54d63d67-b9e0-3f7c-b692-fd158c1b7bf3",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "9e95f468-0d68-1425-10cc-4e077535ff9f",
+      "title": "Showback by tag value and month",
+      "visualType": "table",
+      "pageId": "4a3b03d0-8345-5543-4061-092b991bff57",
+      "layout": {
+        "x": 0,
+        "y": 16,
+        "width": 24,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "1a5e0f08-1d8c-0883-59da-223188abefa8"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "947d91aa-ed54-72b2-4a00-12151c8201cb",
+            "ruleName": "Total scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "Total",
+            "themeName": "blue",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "28b21924-1436-7311-c1f8-58afc98030c7",
+      "title": "Showback by subscription and resource group",
+      "description": "Change: last 30 days against the 30 days before.",
+      "visualType": "table",
+      "pageId": "4a3b03d0-8345-5543-4061-092b991bff57",
+      "layout": {
+        "x": 0,
+        "y": 24,
+        "width": 24,
+        "height": 10
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "0a5d5e1c-8604-cf67-bd6d-0e5177cf9ff7"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ResourceGroup",
+            "parameterId": "a131551f-5563-a0c8-3062-d855f4d37514",
+            "disabled": false
+          },
+          {
+            "interaction": "column",
+            "property": "Subscription",
+            "parameterId": "4e22d3f7-83ac-c05b-7c6d-072104b17f56",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "a84b490e-d73d-6424-1941-26937c3c8aef",
+            "ruleType": "colorByCondition",
+            "applyToColumn": "ChangePercent",
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "ChangePercent",
+                "operator": ">",
+                "values": [
+                  "10"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "red",
+            "tag": "Up more than 10%",
+            "icon": "arrowUp",
+            "ruleName": "Up more than 10%",
+            "visualType": "table"
+          },
+          {
+            "id": "bf55aa5b-48fc-d688-b3cf-8601d2a19611",
+            "ruleType": "colorByCondition",
+            "applyToColumn": "ChangePercent",
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "ChangePercent",
+                "operator": "<",
+                "values": [
+                  "0"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "green",
+            "tag": "Down",
+            "icon": "arrowDown",
+            "ruleName": "Down",
+            "visualType": "table"
+          },
+          {
+            "id": "fa6e1f90-bc52-fae5-6c21-2028f8a37a0e",
+            "ruleName": "Cost scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "Cost",
+            "themeName": "blue",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "9a1a4167-e879-f602-c93f-0f68cc39d1e5",
+      "title": "About",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "17f73800-d57a-b4d2-3b4c-c7688c3dbd7a",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**Chargeback & invoices** - billed cost (what the invoice shows) against effective cost (amortized, what is charged back) by billing period, charge type and billing hierarchy. Open billing periods are not invoiced yet.",
+      "visualOptions": {}
+    },
+    {
+      "id": "857f4410-e05a-75f6-c1aa-196eabfb085c",
+      "title": "Billing summary",
+      "hideTitle": true,
+      "visualType": "multistat",
+      "pageId": "17f73800-d57a-b4d2-3b4c-c7688c3dbd7a",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 24,
+        "height": 4
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "8125116d-5ee3-0310-1efe-1b480dfefca8"
+      },
+      "visualOptions": {
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Value",
+        "colorRulesDisabled": true,
+        "colorStyle": "light",
+        "multiStat__displayOrientation": "horizontal",
+        "multiStat__labelColumn": "Label",
+        "multiStat__slot": {
+          "width": 6,
+          "height": 1
+        },
+        "colorRules": []
+      }
+    },
+    {
+      "id": "5f443079-a5fb-0d95-1c36-48f5caa7fdbe",
+      "title": "Invoice view by billing period and subscription",
+      "visualType": "table",
+      "pageId": "17f73800-d57a-b4d2-3b4c-c7688c3dbd7a",
+      "layout": {
+        "x": 0,
+        "y": 6,
+        "width": 24,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "1c6d9934-fe9c-dee3-166b-233140d4d633"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "Subscription",
+            "parameterId": "4e22d3f7-83ac-c05b-7c6d-072104b17f56",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "b58443a0-badf-38c3-1e62-b54b82b55ee8",
+            "ruleType": "colorByCondition",
+            "applyToColumn": "Invoice",
+            "hideText": false,
+            "applyTo": "cells",
+            "conditions": [
+              {
+                "column": "Invoice",
+                "operator": "==",
+                "values": [
+                  "Open (not invoiced yet)"
+                ]
+              }
+            ],
+            "chainingOperator": "and",
+            "colorStyle": "bold",
+            "color": "yellow",
+            "tag": "Not invoiced yet",
+            "icon": "warning",
+            "ruleName": "Not invoiced yet",
+            "visualType": "table"
+          },
+          {
+            "id": "8e1de8e1-0a0b-a9ed-b740-e7a1aa3bfc10",
+            "ruleName": "BilledCost scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "BilledCost",
+            "themeName": "blue",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "cd77ec9d-fd86-c5ed-c93b-a914227a4e0d",
+      "title": "Billed cost by billing period and charge category",
+      "visualType": "stackedcolumn",
+      "pageId": "17f73800-d57a-b4d2-3b4c-c7688c3dbd7a",
+      "layout": {
+        "x": 0,
+        "y": 15,
+        "width": 12,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "afc73f2c-8d49-be67-4603-1d200d510b48"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "BillingPeriod",
+        "yColumns": [
+          "BilledCost"
+        ],
+        "seriesColumns": [
+          "ChargeCategory"
+        ],
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "b59e2d0d-1ab0-1ad7-21bd-18cde3bdc1d9",
+      "title": "Charges by category, class and frequency",
+      "description": "FOCUS charge categories (usage, purchase, tax, credit, adjustment), classes (corrections) and frequencies (usage-based, recurring, one-time).",
+      "visualType": "table",
+      "pageId": "17f73800-d57a-b4d2-3b4c-c7688c3dbd7a",
+      "layout": {
+        "x": 12,
+        "y": 15,
+        "width": 12,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "70b43389-e5f1-27a5-ee91-ec398aa434e7"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": true,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": []
+      }
+    },
+    {
+      "id": "70dbcd61-add7-947f-d202-090d22e9d761",
+      "title": "Billing hierarchy",
+      "description": "Billing account, billing profile and invoice section (Microsoft Customer Agreement) or enrollment (Enterprise Agreement).",
+      "visualType": "table",
+      "pageId": "17f73800-d57a-b4d2-3b4c-c7688c3dbd7a",
+      "layout": {
+        "x": 0,
+        "y": 24,
+        "width": 16,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "a0e1b66b-25ef-6374-f248-d5fcd81092d9"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": true,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": []
+      }
+    },
+    {
+      "id": "7067f305-f889-6414-e0e5-1b1f770734b5",
+      "title": "Cost by publisher",
+      "description": "Microsoft services against Marketplace and third-party publishers.",
+      "visualType": "pie",
+      "pageId": "17f73800-d57a-b4d2-3b4c-c7688c3dbd7a",
+      "layout": {
+        "x": 16,
+        "y": 24,
+        "width": 8,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "3709d8a4-4a44-450b-a2bf-724bd337f7b4"
+      },
+      "visualOptions": {
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumn": "Publisher",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": null,
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "labelDisabled": false,
+        "pie__label": [
+          "name",
+          "percentage"
+        ],
+        "tooltipDisabled": false,
+        "pie__tooltip": [
+          "name",
+          "percentage",
+          "value"
+        ],
+        "pie__orderBy": "size",
+        "pie__kind": "donut",
+        "pie__topNSlices": null,
+        "crossFilter": [],
+        "drillthrough": []
+      }
+    },
+    {
+      "id": "8a60bf2e-fcdf-6123-2f85-6e3511aa0360",
+      "title": "About",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "f4329eac-560b-9f3c-4674-a543b6c0ce56",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**Tag compliance** - choose the tag keys every resource should have in **Required tags**. A resource is compliant when it has all of them. Missing tags make showback and chargeback incomplete.",
+      "visualOptions": {}
+    },
+    {
+      "id": "e0a42200-7a9a-3191-4f95-6c546bf47b5c",
+      "title": "Compliance summary",
+      "hideTitle": true,
+      "visualType": "multistat",
+      "pageId": "f4329eac-560b-9f3c-4674-a543b6c0ce56",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 24,
+        "height": 4
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "3e68e47d-2e32-429b-4304-301137f706c8"
+      },
+      "visualOptions": {
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Value",
+        "colorRulesDisabled": true,
+        "colorStyle": "light",
+        "multiStat__displayOrientation": "horizontal",
+        "multiStat__labelColumn": "Label",
+        "multiStat__slot": {
+          "width": 5,
+          "height": 1
+        },
+        "colorRules": []
+      }
+    },
+    {
+      "id": "13b0d116-9322-1991-23c6-df6db85a8ba3",
+      "title": "Coverage by required tag (% of cost)",
+      "visualType": "bar",
+      "pageId": "f4329eac-560b-9f3c-4674-a543b6c0ce56",
+      "layout": {
+        "x": 0,
+        "y": 6,
+        "width": 12,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "cd6059de-8bdc-78e8-636a-0d7d9959a696"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": true,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "TagKey",
+        "yColumns": [
+          "CoveragePercent"
+        ],
+        "seriesColumns": null,
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "328a5735-3b39-646f-9bd8-00ec92824b38",
+      "title": "Compliant and non-compliant cost by subscription",
+      "visualType": "stackedcolumn",
+      "pageId": "f4329eac-560b-9f3c-4674-a543b6c0ce56",
+      "layout": {
+        "x": 12,
+        "y": 6,
+        "width": 12,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "32326400-2d52-cb4a-857a-c1d1cc7b41a4"
+      },
+      "visualOptions": {
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "",
+            "columns": [],
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        },
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumnTitle": "",
+        "xColumn": "Subscription",
+        "yColumns": [
+          "Cost"
+        ],
+        "seriesColumns": [
+          "Compliance"
+        ],
+        "xAxisScale": "linear",
+        "verticalLine": "",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "Subscription",
+            "parameterId": "4e22d3f7-83ac-c05b-7c6d-072104b17f56",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        },
+        "dataPointsTooltip": {
+          "all": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "0405a11d-195e-e31c-6e64-5ac5453cf1e8",
+      "title": "Resources missing required tags",
+      "visualType": "table",
+      "pageId": "f4329eac-560b-9f3c-4674-a543b6c0ce56",
+      "layout": {
+        "x": 0,
+        "y": 15,
+        "width": 24,
+        "height": 10
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "606282de-b14f-b673-a457-d3222c033a0b"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "17c45dd4-a087-b50a-d024-27290966a3f6",
+            "ruleName": "Cost scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "Cost",
+            "themeName": "warm",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "68ca47b5-3c00-ea5f-066f-af15fb04a3fa",
+      "title": "Tag inventory",
+      "description": "Every tag key in use: values, resources and the share of cost it covers. Similar keys with different spelling are candidates for consolidation.",
+      "visualType": "table",
+      "pageId": "f4329eac-560b-9f3c-4674-a543b6c0ce56",
+      "layout": {
+        "x": 0,
+        "y": 25,
+        "width": 24,
+        "height": 9
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "05efb96f-3c0a-bddc-a412-5b7d9414fdf5"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__renderLinks": [],
+        "colorRules": [
+          {
+            "id": "fca3ca02-9df9-9f42-f263-959b1879ba37",
+            "ruleName": "CoveragePercent scale",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "CoveragePercent",
+            "themeName": "blue",
+            "maxValue": null,
+            "minValue": null,
+            "reverseTheme": false
+          }
+        ]
+      }
+    }
+  ],
+  "baseQueries": [
+    {
+      "id": "1e75f669-c0f7-dea2-518a-e489244fa0c7",
+      "queryId": "9e45f389-920b-b2ce-68e8-af7215cb4f56",
+      "variableName": "CostsInScope"
+    },
+    {
+      "id": "1279d5a0-7a4a-5173-141f-e859d34b20d0",
+      "queryId": "f0f8b05a-ea0b-cdae-5a3d-951a60e43988",
+      "variableName": "CostsInPeriod"
+    }
+  ],
+  "parameters": [
+    {
+      "kind": "duration",
+      "id": "761be9f7-b1d2-dfbb-ec90-962ab34339e2",
+      "displayName": "Time range",
+      "description": "Charge period of the costs. Tiles that compare periods, forecast or detect anomalies use their own windows (see the tile descriptions).",
+      "beginVariableName": "_startTime",
+      "endVariableName": "_endTime",
+      "defaultValue": {
+        "kind": "dynamic",
+        "count": 3,
+        "unit": "months"
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "745f4229-69e7-f116-d7a8-e7941703253e",
+      "displayName": "Currency",
+      "description": "Billing currency. Costs in different currencies are not converted, so totals use one currency at a time.",
+      "variableName": "selectedBillingCurrency",
+      "selectionType": "scalar",
+      "includeAllOption": false,
+      "defaultValue": {
+        "kind": "query-result"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "BillingCurrency",
+          "label": "Label"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "d09fa91c-7e5f-17a7-4a2e-62d3c54db5de"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "4e22d3f7-83ac-c05b-7c6d-072104b17f56",
+      "displayName": "Subscription",
+      "description": "Subscriptions (FOCUS sub accounts).",
+      "variableName": "subscriptions",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "Subscription"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "b6765b6a-4f1a-1af8-f1bd-292f1ee4a289"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "a131551f-5563-a0c8-3062-d855f4d37514",
+      "displayName": "Resource group",
+      "description": "Resource groups of the selected subscriptions.",
+      "variableName": "resourceGroups",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "ResourceGroup"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "f68154b6-79e3-2c7b-eb32-3a0026cb5ae6"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "e2a9d4f7-c215-f4e5-1919-c3f76f39254b",
+      "displayName": "Region",
+      "description": "Azure regions.",
+      "variableName": "regions",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "Region"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "21f26feb-1702-aac8-7c24-58c63797a5d1"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "3a903752-b95c-1698-1503-eaa7c25731b0",
+      "displayName": "Service category",
+      "description": "FOCUS service categories.",
+      "variableName": "serviceCategories",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "ServiceCategory"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "2be1d338-535a-63e0-10c1-0b08ac665fcb"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "63497e8e-e398-33f8-26df-1d8df8460910",
+      "displayName": "Service",
+      "description": "Services of the selected service categories.",
+      "variableName": "services",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "ServiceName"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "296bf223-4a43-aa4d-4528-f94140fe03fd"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "6444e699-0b00-2fdf-e801-edcc988f37d6",
+      "displayName": "Tag",
+      "description": "Tag key used by the \"by tag\" visuals and by the Tag value filter.",
+      "variableName": "tagKey",
+      "selectionType": "scalar",
+      "includeAllOption": false,
+      "defaultValue": {
+        "kind": "query-result"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "TagKey",
+          "label": "Label"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "61219474-0c1c-7641-8ddb-44627b5d2012"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "54d63d67-b9e0-3f7c-b692-fd158c1b7bf3",
+      "displayName": "Tag value",
+      "description": "Values of the selected tag.",
+      "variableName": "tagValues",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "TagValue"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "4501bd7f-6d1a-b8bb-66a8-e644b2a0f19d"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "05758b1b-2c24-b1e6-f2fb-2bb2d2a45005",
+      "displayName": "Required tags",
+      "description": "Tag keys every resource should have (for example cost center, owner, environment). Lists the tag keys in use plus common FinOps tags. Default: the most used tag key.",
+      "variableName": "requiredTags",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "allIsNull": true,
+      "defaultValue": {
+        "kind": "query-result"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "TagKey"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "4d81ca10-9a90-088e-4173-1fd57f5f1991"
+        }
+      },
+      "showOnPages": {
+        "kind": "selection",
+        "pageIds": [
+          "f4329eac-560b-9f3c-4674-a543b6c0ce56"
+        ]
+      }
+    }
+  ],
+  "dataSources": [
+    {
+      "id": "f19d9392-c7d3-64e8-23d5-c8ea355c3a8d",
+      "kind": "manual-kusto",
+      "scopeId": "kusto",
+      "name": "Hub",
+      "clusterUri": "https://help.kusto.windows.net/",
+      "database": "Hub"
+    }
+  ],
+  "pages": [
+    {
+      "name": "Showback",
+      "id": "4a3b03d0-8345-5543-4061-092b991bff57"
+    },
+    {
+      "name": "Chargeback & invoices",
+      "id": "17f73800-d57a-b4d2-3b4c-c7688c3dbd7a"
+    },
+    {
+      "name": "Tag compliance",
+      "id": "f4329eac-560b-9f3c-4674-a543b6c0ce56"
+    }
+  ],
+  "queries": [
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "f19d9392-c7d3-64e8-23d5-c8ea355c3a8d"
+      },
+      "text": "let currencies = Costs()\r\n    | where ChargePeriodStart >= ago(400d)\r\n    | where isnotempty(BillingCurrency)\r\n    | summarize Cost = sum(EffectiveCost) by BillingCurrency;\r\nlet currencyCount = toscalar(currencies | count);\r\ncurrencies\r\n| project BillingCurrency, Label = BillingCurrency, SortOrder = 0, Cost\r\n| union (\r\n    print BillingCurrency = '', Label = iff(currencyCount == 0, '(no data yet)', 'All currencies (not converted)'), SortOrder = 1, Cost = 0.0\r\n    | where currencyCount != 1\r\n)\r\n| order by SortOrder asc, Cost desc\r\n| project BillingCurrency, Label",
+      "id": "d09fa91c-7e5f-17a7-4a2e-62d3c54db5de",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "f19d9392-c7d3-64e8-23d5-c8ea355c3a8d"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| summarize Cost = sum(EffectiveCost) by Subscription = iff(isempty(SubAccountName), '(billing account)', SubAccountName)\r\n| order by Cost desc\r\n| project Subscription",
+      "id": "b6765b6a-4f1a-1af8-f1bd-292f1ee4a289",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "f19d9392-c7d3-64e8-23d5-c8ea355c3a8d"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| extend Subscription = iff(isempty(SubAccountName), '(billing account)', SubAccountName)\r\n| where isempty(subscriptions) or array_length(subscriptions) == 0 or Subscription in (subscriptions)\r\n| summarize Cost = sum(EffectiveCost) by ResourceGroup = iff(isempty(x_ResourceGroupName), '(no resource group)', tolower(x_ResourceGroupName))\r\n| order by Cost desc\r\n| project ResourceGroup",
+      "id": "f68154b6-79e3-2c7b-eb32-3a0026cb5ae6",
+      "usedVariables": [
+        "subscriptions"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "f19d9392-c7d3-64e8-23d5-c8ea355c3a8d"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| summarize Cost = sum(EffectiveCost) by Region = iff(isempty(RegionName), '(no region)', RegionName)\r\n| order by Cost desc\r\n| project Region",
+      "id": "21f26feb-1702-aac8-7c24-58c63797a5d1",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "f19d9392-c7d3-64e8-23d5-c8ea355c3a8d"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| summarize Cost = sum(EffectiveCost) by ServiceCategory = iff(isempty(ServiceCategory), 'Other', ServiceCategory)\r\n| order by Cost desc\r\n| project ServiceCategory",
+      "id": "2be1d338-535a-63e0-10c1-0b08ac665fcb",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "f19d9392-c7d3-64e8-23d5-c8ea355c3a8d"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| extend ServiceCategory = iff(isempty(ServiceCategory), 'Other', ServiceCategory)\r\n| where isempty(serviceCategories) or array_length(serviceCategories) == 0 or ServiceCategory in (serviceCategories)\r\n| summarize Cost = sum(EffectiveCost) by ServiceName = iff(isempty(ServiceName), '(unknown service)', ServiceName)\r\n| order by Cost desc\r\n| project ServiceName",
+      "id": "296bf223-4a43-aa4d-4528-f94140fe03fd",
+      "usedVariables": [
+        "serviceCategories"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "f19d9392-c7d3-64e8-23d5-c8ea355c3a8d"
+      },
+      "text": "let tagKeys = Costs()\r\n    | where ChargePeriodStart >= ago(400d)\r\n    | mv-expand TagKey = bag_keys(Tags) to typeof(string)\r\n    | where isnotempty(TagKey)\r\n    | summarize Cost = sum(EffectiveCost) by TagKey;\r\nlet keyCount = toscalar(tagKeys | count);\r\ntagKeys\r\n| project TagKey, Label = TagKey, SortOrder = 0, Cost\r\n| union (print TagKey = '', Label = '(no tags yet)', SortOrder = 1, Cost = 0.0 | where keyCount == 0)\r\n| order by SortOrder asc, Cost desc\r\n| project TagKey, Label",
+      "id": "61219474-0c1c-7641-8ddb-44627b5d2012",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "f19d9392-c7d3-64e8-23d5-c8ea355c3a8d"
+      },
+      "text": "Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| extend TagValue = tostring(Tags[tagKey])\r\n| where isnotempty(TagValue)\r\n| summarize Cost = sum(EffectiveCost) by TagValue\r\n| order by Cost desc\r\n| project TagValue",
+      "id": "4501bd7f-6d1a-b8bb-66a8-e644b2a0f19d",
+      "usedVariables": [
+        "tagKey"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "f19d9392-c7d3-64e8-23d5-c8ea355c3a8d"
+      },
+      "text": "Costs()\r\n| extend Day = startofday(ChargePeriodStart), Month = startofmonth(ChargePeriodStart)\r\n| extend Subscription = iff(isempty(SubAccountName), '(billing account)', SubAccountName)\r\n| extend ResourceGroup = iff(isempty(x_ResourceGroupName), '(no resource group)', tolower(x_ResourceGroupName))\r\n| extend Region = iff(isempty(RegionName), '(no region)', RegionName)\r\n| extend ServiceCategory = iff(isempty(ServiceCategory), 'Other', ServiceCategory)\r\n| extend ServiceName = iff(isempty(ServiceName), '(unknown service)', ServiceName)\r\n| where isempty(selectedBillingCurrency) or BillingCurrency == selectedBillingCurrency\r\n| where isempty(subscriptions) or array_length(subscriptions) == 0 or Subscription in (subscriptions)\r\n| where isempty(resourceGroups) or array_length(resourceGroups) == 0 or ResourceGroup in (resourceGroups)\r\n| where isempty(regions) or array_length(regions) == 0 or Region in (regions)\r\n| where isempty(serviceCategories) or array_length(serviceCategories) == 0 or ServiceCategory in (serviceCategories)\r\n| where isempty(services) or array_length(services) == 0 or ServiceName in (services)\r\n| where isempty(tagValues) or array_length(tagValues) == 0 or tostring(Tags[tagKey]) in (tagValues)\r\n| extend Resource = iff(isempty(ResourceName), '(no resource)', ResourceName)\r\n| extend ResourceTypeName = iff(isempty(ResourceType), '(no resource type)', ResourceType)\r\n| extend Meter = iff(isnotempty(SkuMeter), SkuMeter, iff(isnotempty(x_SkuMeterSubcategory), x_SkuMeterSubcategory, '(no meter)'))\r\n| extend MeterCategory = iff(isnotempty(x_SkuMeterCategory), x_SkuMeterCategory, ServiceName)\r\n| extend PricingModel = case(PricingCategory == 'Standard', 'On-demand', PricingCategory == 'Committed', 'Commitment discount', PricingCategory == 'Dynamic', 'Spot / dynamic', isempty(PricingCategory), 'Other', PricingCategory)\r\n| extend Usage = toreal(ConsumedQuantity), UsageUnit = iff(isnotempty(ConsumedUnit), ConsumedUnit, PricingUnit)",
+      "id": "9e45f389-920b-b2ce-68e8-af7215cb4f56",
+      "usedVariables": [
+        "selectedBillingCurrency",
+        "subscriptions",
+        "resourceGroups",
+        "regions",
+        "serviceCategories",
+        "services",
+        "tagKey",
+        "tagValues"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "f19d9392-c7d3-64e8-23d5-c8ea355c3a8d"
+      },
+      "text": "CostsInScope\r\n| where ChargePeriodStart >= startofday(_startTime) and ChargePeriodStart <= _endTime",
+      "id": "f0f8b05a-ea0b-cdae-5a3d-951a60e43988",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "CostsInScope"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "f19d9392-c7d3-64e8-23d5-c8ea355c3a8d"
+      },
+      "text": "let tagKeysInUse = Costs()\r\n| where ChargePeriodStart >= ago(400d)\r\n| mv-expand TagKey = bag_keys(Tags) to typeof(string)\r\n| where isnotempty(TagKey)\r\n| summarize Cost = sum(EffectiveCost) by TagKey;\r\ntagKeysInUse\r\n| union (datatable(TagKey: string)['CostCenter', 'Owner', 'Environment', 'Application', 'BusinessUnit', 'Project'] | where TagKey !in~ (tagKeysInUse | project TagKey) | extend Cost = real(null))\r\n| order by Cost desc nulls last, TagKey asc\r\n| project TagKey",
+      "id": "4d81ca10-9a90-088e-4173-1fd57f5f1991",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "f19d9392-c7d3-64e8-23d5-c8ea355c3a8d"
+      },
+      "text": "let currency = coalesce(toscalar(CostsInScope | summarize take_any(BillingCurrency)), '');\r\nlet total = coalesce(toscalar(CostsInPeriod | summarize sum(EffectiveCost)), 0.0);\r\nlet allocated = coalesce(toscalar(CostsInPeriod | where isnotempty(tostring(Tags[tagKey])) | summarize sum(EffectiveCost)), 0.0);\r\nlet valueCount = toscalar(CostsInPeriod | where isnotempty(tostring(Tags[tagKey])) | summarize dcount(tostring(Tags[tagKey])));\r\nlet money = (value: real) {\r\n    let amount = round(abs(value), 2);\r\n    let whole = tolong(amount);\r\n    let cents = tolong(round((amount - whole) * 100, 0));\r\n    iff(isnull(value), '-', strcat(iff(value < 0, '-', ''), reverse(strcat_array(extract_all(@'(\\d{1,3})', reverse(tostring(whole))), ',')), '.', iff(cents < 10, '0', ''), tostring(cents), iff(isempty(currency), '', strcat(' ', currency))))\r\n};\r\ndatatable(SortOrder: int, Label: string)[1, 'Tag used for allocation', 2, 'Allocated cost', 3, 'Allocated share', 4, 'Unallocated cost', 5, 'Tag values']\r\n| extend Value = case(\r\n    SortOrder == 1, iff(isempty(tagKey), '(no tags yet)', tagKey),\r\n    SortOrder == 2, money(allocated),\r\n    SortOrder == 3, iff(total == 0, '-', strcat(tostring(round(allocated * 100.0 / total, 1)), '%')),\r\n    SortOrder == 4, money(total - allocated),\r\n    tostring(valueCount))\r\n| order by SortOrder asc\r\n| project Label, Value",
+      "id": "79eb735b-d42a-e91c-099a-153092c8d0cc",
+      "usedVariables": [
+        "tagKey",
+        "CostsInScope",
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "f19d9392-c7d3-64e8-23d5-c8ea355c3a8d"
+      },
+      "text": "CostsInPeriod\r\n| summarize Cost = round(sum(EffectiveCost), 2) by TagValue = iff(isempty(tostring(Tags[tagKey])), '(not tagged)', tostring(Tags[tagKey]))\r\n| where Cost > 0\r\n| top 12 by Cost",
+      "id": "db9aad48-a32f-589c-5913-84b4a35acf7a",
+      "usedVariables": [
+        "tagKey",
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "f19d9392-c7d3-64e8-23d5-c8ea355c3a8d"
+      },
+      "text": "let topValues = CostsInPeriod | summarize Cost = sum(EffectiveCost) by TagValue = iff(isempty(tostring(Tags[tagKey])), '(not tagged)', tostring(Tags[tagKey])) | top 10 by Cost | project TagValue;\r\nCostsInPeriod\r\n| extend TagValue = iff(isempty(tostring(Tags[tagKey])), '(not tagged)', tostring(Tags[tagKey]))\r\n| extend TagValue = iff(TagValue in (topValues), TagValue, 'Other')\r\n| summarize Cost = round(sum(EffectiveCost), 2) by Month, TagValue\r\n| order by Month asc, TagValue asc",
+      "id": "6c2a594c-4a19-c614-f9dd-87603499b67d",
+      "usedVariables": [
+        "tagKey",
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "f19d9392-c7d3-64e8-23d5-c8ea355c3a8d"
+      },
+      "text": "CostsInPeriod\r\n| summarize Cost = round(sum(EffectiveCost), 2) by TagValue = iff(isempty(tostring(Tags[tagKey])), '(not tagged)', tostring(Tags[tagKey])), Period = format_datetime(Month, 'yyyy-MM')\r\n| as monthly\r\n| union (monthly | summarize Cost = round(sum(Cost), 2) by TagValue, Period = 'Total')\r\n| evaluate pivot(Period, sum(Cost), TagValue)\r\n| order by column_ifexists('Total', 0.0) desc",
+      "id": "1a5e0f08-1d8c-0883-59da-223188abefa8",
+      "usedVariables": [
+        "tagKey",
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "f19d9392-c7d3-64e8-23d5-c8ea355c3a8d"
+      },
+      "text": "let latestDay = coalesce(toscalar(CostsInScope | summarize max(Day)), startofday(now()));\r\nlet total = toscalar(CostsInPeriod | summarize sum(EffectiveCost));\r\nlet recent = CostsInScope | where Day > latestDay - 60d | summarize Last30 = sumif(EffectiveCost, Day > latestDay - 30d), Previous30 = sumif(EffectiveCost, Day <= latestDay - 30d) by Subscription, ResourceGroup;\r\nCostsInPeriod\r\n| summarize Cost = sum(EffectiveCost), Resources = dcount(ResourceId), TagValues = make_set(iff(isempty(tostring(Tags[tagKey])), '(not tagged)', tostring(Tags[tagKey])), 5) by Subscription, ResourceGroup\r\n| join kind=leftouter recent on Subscription, ResourceGroup\r\n| project Subscription, ResourceGroup, Cost = round(Cost, 2), SharePercent = iff(coalesce(total, 0.0) == 0, real(null), round(Cost * 100.0 / total, 1)),\r\n    ChangePercent = iff(coalesce(Previous30, 0.0) == 0, real(null), round((Last30 - Previous30) * 100.0 / Previous30, 1)), Resources, TagValues = strcat_array(TagValues, ', ')\r\n| order by Cost desc",
+      "id": "0a5d5e1c-8604-cf67-bd6d-0e5177cf9ff7",
+      "usedVariables": [
+        "tagKey",
+        "CostsInScope",
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "f19d9392-c7d3-64e8-23d5-c8ea355c3a8d"
+      },
+      "text": "let currency = coalesce(toscalar(CostsInScope | summarize take_any(BillingCurrency)), '');\r\nlet billed = coalesce(toscalar(CostsInPeriod | summarize sum(BilledCost)), 0.0);\r\nlet effective = coalesce(toscalar(CostsInPeriod | summarize sum(EffectiveCost)), 0.0);\r\nlet listCost = coalesce(toscalar(CostsInPeriod | summarize sum(ListCost)), 0.0);\r\nlet periods = toscalar(CostsInPeriod | summarize dcount(BillingPeriodStart));\r\nlet charges = toscalar(CostsInPeriod | count);\r\nlet money = (value: real) {\r\n    let amount = round(abs(value), 2);\r\n    let whole = tolong(amount);\r\n    let cents = tolong(round((amount - whole) * 100, 0));\r\n    iff(isnull(value), '-', strcat(iff(value < 0, '-', ''), reverse(strcat_array(extract_all(@'(\\d{1,3})', reverse(tostring(whole))), ',')), '.', iff(cents < 10, '0', ''), tostring(cents), iff(isempty(currency), '', strcat(' ', currency))))\r\n};\r\ndatatable(SortOrder: int, Label: string)[1, 'Billed cost', 2, 'Effective cost', 3, 'Amortization (billed - effective)', 4, 'List cost', 5, 'Billing periods', 6, 'Charges']\r\n| extend Value = case(\r\n    SortOrder == 1, money(billed),\r\n    SortOrder == 2, money(effective),\r\n    SortOrder == 3, money(billed - effective),\r\n    SortOrder == 4, money(listCost),\r\n    SortOrder == 5, tostring(periods),\r\n    tostring(charges))\r\n| order by SortOrder asc\r\n| project Label, Value",
+      "id": "8125116d-5ee3-0310-1efe-1b480dfefca8",
+      "usedVariables": [
+        "CostsInScope",
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "f19d9392-c7d3-64e8-23d5-c8ea355c3a8d"
+      },
+      "text": "CostsInPeriod\r\n| extend BillingPeriod = format_datetime(coalesce(BillingPeriodStart, Month), 'yyyy-MM')\r\n| summarize BilledCost = sum(BilledCost), EffectiveCost = sum(EffectiveCost), ListCost = sum(ListCost), Invoices = make_set_if(InvoiceId, isnotempty(InvoiceId)), Charges = count(), Currency = take_any(BillingCurrency) by BillingPeriod, Subscription\r\n| project BillingPeriod, Subscription, BilledCost = round(BilledCost, 2), EffectiveCost = round(EffectiveCost, 2), ListCost = round(ListCost, 2), Amortization = round(BilledCost - EffectiveCost, 2),\r\n    Invoice = iff(array_length(Invoices) == 0, 'Open (not invoiced yet)', strcat_array(Invoices, ', ')), Charges, Currency\r\n| order by BillingPeriod desc, BilledCost desc",
+      "id": "1c6d9934-fe9c-dee3-166b-233140d4d633",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "f19d9392-c7d3-64e8-23d5-c8ea355c3a8d"
+      },
+      "text": "CostsInPeriod\r\n| summarize BilledCost = round(sum(BilledCost), 2) by BillingPeriod = format_datetime(coalesce(BillingPeriodStart, Month), 'yyyy-MM'), ChargeCategory = iff(isempty(ChargeCategory), '(none)', ChargeCategory)\r\n| order by BillingPeriod asc",
+      "id": "afc73f2c-8d49-be67-4603-1d200d510b48",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "f19d9392-c7d3-64e8-23d5-c8ea355c3a8d"
+      },
+      "text": "CostsInPeriod\r\n| summarize BilledCost = round(sum(BilledCost), 2), EffectiveCost = round(sum(EffectiveCost), 2), Charges = count()\r\n    by ChargeCategory = iff(isempty(ChargeCategory), '(none)', ChargeCategory), ChargeClass = iff(isempty(ChargeClass), 'Regular', ChargeClass), ChargeFrequency = iff(isempty(ChargeFrequency), '(none)', ChargeFrequency)\r\n| order by EffectiveCost desc",
+      "id": "70b43389-e5f1-27a5-ee91-ec398aa434e7",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "f19d9392-c7d3-64e8-23d5-c8ea355c3a8d"
+      },
+      "text": "CostsInPeriod\r\n| extend BillingAccount = iff(isempty(BillingAccountName), BillingAccountId, BillingAccountName)\r\n| extend BillingProfile = tostring(column_ifexists('x_BillingProfileName', '')), InvoiceSection = tostring(column_ifexists('x_InvoiceSectionName', ''))\r\n| summarize BilledCost = round(sum(BilledCost), 2), EffectiveCost = round(sum(EffectiveCost), 2), Subscriptions = dcount(Subscription)\r\n    by BillingAccount, BillingProfile = iff(isempty(BillingProfile), '(n/a)', BillingProfile), InvoiceSection = iff(isempty(InvoiceSection), '(n/a)', InvoiceSection), BillingAccountType = iff(isempty(BillingAccountType), '(n/a)', BillingAccountType)\r\n| order by BilledCost desc",
+      "id": "a0e1b66b-25ef-6374-f248-d5fcd81092d9",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "f19d9392-c7d3-64e8-23d5-c8ea355c3a8d"
+      },
+      "text": "CostsInPeriod\r\n| summarize Cost = round(sum(EffectiveCost), 2) by Publisher = iff(isempty(PublisherName), '(unknown)', PublisherName)\r\n| where Cost != 0\r\n| top 10 by Cost",
+      "id": "3709d8a4-4a44-450b-a2bf-724bd337f7b4",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "f19d9392-c7d3-64e8-23d5-c8ea355c3a8d"
+      },
+      "text": "let currency = coalesce(toscalar(CostsInScope | summarize take_any(BillingCurrency)), '');\r\nlet required = iff(isempty(requiredTags), dynamic([]), requiredTags);\r\nlet resources = CostsInPeriod\r\n    | where isnotempty(ResourceId)\r\n    | summarize Cost = sum(EffectiveCost), Tags = take_any(Tags) by ResourceId\r\n    | mv-apply Key = required to typeof(string) on (summarize Missing = countif(isempty(tostring(Tags[Key]))))\r\n    | extend Compliant = Missing == 0;\r\nlet total = coalesce(toscalar(resources | summarize sum(Cost)), 0.0);\r\nlet compliantCost = coalesce(toscalar(resources | where Compliant | summarize sum(Cost)), 0.0);\r\nlet nonCompliant = toscalar(resources | where not(Compliant) | count);\r\nlet money = (value: real) {\r\n    let amount = round(abs(value), 2);\r\n    let whole = tolong(amount);\r\n    let cents = tolong(round((amount - whole) * 100, 0));\r\n    iff(isnull(value), '-', strcat(iff(value < 0, '-', ''), reverse(strcat_array(extract_all(@'(\\d{1,3})', reverse(tostring(whole))), ',')), '.', iff(cents < 10, '0', ''), tostring(cents), iff(isempty(currency), '', strcat(' ', currency))))\r\n};\r\ndatatable(SortOrder: int, Label: string)[1, 'Required tags', 2, 'Compliant cost', 3, 'Non-compliant cost', 4, 'Non-compliant resources', 5, 'Resources checked']\r\n| extend Value = case(\r\n    SortOrder == 1, iff(array_length(required) == 0, '(none selected)', strcat_array(required, ', ')),\r\n    SortOrder == 2, iff(total == 0, '-', strcat(tostring(round(compliantCost * 100.0 / total, 1)), '%')),\r\n    SortOrder == 3, money(total - compliantCost),\r\n    SortOrder == 4, tostring(nonCompliant),\r\n    tostring(toscalar(resources | count)))\r\n| order by SortOrder asc\r\n| project Label, Value",
+      "id": "3e68e47d-2e32-429b-4304-301137f706c8",
+      "usedVariables": [
+        "CostsInScope",
+        "CostsInPeriod",
+        "requiredTags"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "f19d9392-c7d3-64e8-23d5-c8ea355c3a8d"
+      },
+      "text": "let required = iff(isempty(requiredTags), dynamic([]), requiredTags);\r\nCostsInPeriod\r\n| where isnotempty(ResourceId)\r\n| mv-expand TagKey = required to typeof(string)\r\n| summarize Cost = sum(EffectiveCost), Tagged = sumif(EffectiveCost, isnotempty(tostring(Tags[TagKey]))) by TagKey\r\n| project TagKey, CoveragePercent = iff(Cost == 0, 0.0, round(Tagged * 100.0 / Cost, 1))\r\n| order by CoveragePercent asc",
+      "id": "cd6059de-8bdc-78e8-636a-0d7d9959a696",
+      "usedVariables": [
+        "CostsInPeriod",
+        "requiredTags"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "f19d9392-c7d3-64e8-23d5-c8ea355c3a8d"
+      },
+      "text": "let required = iff(isempty(requiredTags), dynamic([]), requiredTags);\r\nCostsInPeriod\r\n| where isnotempty(ResourceId)\r\n| summarize Cost = sum(EffectiveCost), Tags = take_any(Tags), Subscription = take_any(Subscription) by ResourceId\r\n| mv-apply Key = required to typeof(string) on (summarize Missing = countif(isempty(tostring(Tags[Key]))))\r\n| summarize Cost = round(sum(Cost), 2) by Subscription, Compliance = iff(Missing == 0, 'Compliant', 'Missing required tags')\r\n| order by Subscription asc",
+      "id": "32326400-2d52-cb4a-857a-c1d1cc7b41a4",
+      "usedVariables": [
+        "CostsInPeriod",
+        "requiredTags"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "f19d9392-c7d3-64e8-23d5-c8ea355c3a8d"
+      },
+      "text": "let required = iff(isempty(requiredTags), dynamic([]), requiredTags);\r\nCostsInPeriod\r\n| where isnotempty(ResourceId)\r\n| summarize Cost = sum(EffectiveCost), Tags = take_any(Tags), Resource = take_any(Resource), ResourceType = take_any(ResourceTypeName), ResourceGroup = take_any(ResourceGroup), Subscription = take_any(Subscription) by ResourceId\r\n| mv-apply Key = required to typeof(string) on (summarize MissingTags = make_set_if(Key, isempty(tostring(Tags[Key]))))\r\n| where array_length(MissingTags) > 0\r\n| top 100 by Cost\r\n| project Resource, ResourceType, ResourceGroup, Subscription, MissingTags = strcat_array(MissingTags, ', '), Cost = round(Cost, 2), Portal = strcat('https://portal.azure.com/#@/resource', ResourceId, '/overview')",
+      "id": "606282de-b14f-b673-a457-d3222c033a0b",
+      "usedVariables": [
+        "CostsInPeriod",
+        "requiredTags"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "f19d9392-c7d3-64e8-23d5-c8ea355c3a8d"
+      },
+      "text": "let total = toscalar(CostsInPeriod | summarize sum(EffectiveCost));\r\nCostsInPeriod\r\n| mv-expand TagKey = bag_keys(Tags) to typeof(string)\r\n| where isnotempty(TagKey)\r\n| summarize Cost = sum(EffectiveCost), Values = dcount(tostring(Tags[TagKey])), Resources = dcount(ResourceId), Examples = make_set(tostring(Tags[TagKey]), 4) by TagKey\r\n| project TagKey, Values, Resources, Cost = round(Cost, 2), CoveragePercent = iff(coalesce(total, 0.0) == 0, real(null), round(Cost * 100.0 / total, 1)), Examples = strcat_array(Examples, ', ')\r\n| order by Cost desc",
+      "id": "05efb96f-3c0a-bddc-a412-5b7d9414fdf5",
+      "usedVariables": [
+        "CostsInPeriod"
+      ]
+    }
+  ]
+}

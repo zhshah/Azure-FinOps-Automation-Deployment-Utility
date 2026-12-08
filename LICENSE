@@ -23,9 +23,10 @@ SOFTWARE.
 --------------------------------------------------------------------------------
 Third-party notice
 
-template.json, finops-hub-dashboard.json and the files in the fabric folder come
-from the Microsoft FinOps toolkit (https://github.com/microsoft/finops-toolkit),
-which is licensed as follows:
+The files in the toolkit/v15 folder (template.json, parametersFile.json,
+finops-hub-dashboard.json, fabric/*.kql and workbooks/azuredeploy.json) come from
+release 15 of the Microsoft FinOps toolkit
+(https://github.com/microsoft/finops-toolkit), which is licensed as follows:
 
 MIT License
 

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "hubName": {
+      "value": "finops-hub"
+    },
+    "location": {
+      "value": null
+    },
+    "storageSku": {
+      "value": "Premium_LRS"
+    },
+    "enableInfrastructureEncryption": {
+      "value": null
+    },
+    "enablePurgeProtection": {
+      "value": null
+    },
+    "remoteHubStorageUri": {
+      "value": null
+    },
+    "remoteHubStorageKey": {
+      "value": null
+    },
+    "enableManagedExports": {
+      "value": null
+    },
+    "enableRecommendations": {
+      "value": null
+    },
+    "enableAHBRecommendations": {
+      "value": null
+    },
+    "enableSpotRecommendations": {
+      "value": null
+    },
+    "tags": {
+      "value": null
+    },
+    "tagsByResource": {
+      "value": {}
+    },
+    "scopesToMonitor": {
+      "value": null
+    },
+    "exportRetentionInDays": {
+      "value": null
+    },
+    "ingestionRetentionInMonths": {
+      "value": null
+    },
+    "dataExplorerRawRetentionInDays": {
+      "value": null
+    },
+    "dataExplorerFinalRetentionInMonths": {
+      "value": null
+    },
+    "virtualNetworkAddressPrefix": {
+      "value": null
+    }
+  }
+}
