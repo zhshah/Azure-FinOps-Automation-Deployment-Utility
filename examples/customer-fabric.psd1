@@ -8,10 +8,14 @@
 #      $p = Import-PowerShellDataFile ./customer.local.psd1
 #      ./Deploy-FinOpsHub-V4-Fabric.ps1 @p
 @{
-    # FinOps hub and Fabric capacity. Both use this region, which needs Fabric capacity quota.
+    # FinOps hub region (storage, Data Factory, private endpoints).
     SubscriptionId                  = '00000000-0000-0000-0000-000000000000'
     ResourceGroupName               = 'rg-finops-hub'
     Location                        = 'qatarcentral'
+
+    # Fabric capacity region, when it differs from the hub region. It needs all Fabric workloads and Fabric quota:
+    # Qatar Central offers only Power BI, so the capacity goes to UAE North. Remove this line to use the hub region.
+    FabricCapacityLocation          = 'uaenorth'
 
     # Fabric capacity SKU: F32 for production, F2 for a low-cost trial (any F SKU your quota allows).
     FabricCapacitySku               = 'F32'

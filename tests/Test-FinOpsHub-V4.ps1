@@ -8,7 +8,8 @@
     Offline tests (always): toolkit version parsing, toolkit file checks and download with hash verification, retention
     plan, AI agent plugin settings (write, merge, remove), HTTP retries, the toolkit dashboard repairs, the dashboard
     query check (with a simulated eventhouse), the FinOps insights dashboards builder (8 dashboards, deterministic, up to date,
-    schema version 60 when Python with jsonschema is available) and the network mode question of the guided setup.
+    schema version 60 when Python with jsonschema is available), the Fabric capacity region (-FabricCapacityLocation,
+    Power BI-only regions, nearest regions with quota) and the network mode question of the guided setup.
     Live tests (-SubscriptionId and -ResourceGroupName): read-only Azure calls - network mode policy detection, ARM
     preflight validation of the toolkit 15 template in both network modes, existing hub detection, NAT Gateway prices
     and the latest toolkit release; with -EventhouseQueryUri also every query of both dashboards against the hub.
@@ -270,6 +271,39 @@ try {
     else { Write-Host '  [SKIP] schema validation (python with jsonschema not found)' -ForegroundColor DarkGray }
 }
 finally { Remove-Item $builderTemp -Recurse -Force -ErrorAction SilentlyContinue }
+
+Write-Host 'Fabric capacity region (-FabricCapacityLocation)' -ForegroundColor Cyan
+$choice = Resolve-FabricCapacityRegion -Requested '' -ExistingRegion '' -HubRegion 'westeurope' -CapacityName 'fc1'
+Assert ($choice.Region -eq 'westeurope' -and $choice.Source -eq 'hub region') 'without -FabricCapacityLocation the capacity uses the hub region'
+$choice = Resolve-FabricCapacityRegion -Requested 'North Europe' -ExistingRegion '' -HubRegion 'westeurope' -CapacityName 'fc1'
+Assert ($choice.Region -eq 'northeurope' -and $choice.Source -eq '-FabricCapacityLocation') '-FabricCapacityLocation (display name accepted) puts the capacity in another region than the hub'
+$choice = Resolve-FabricCapacityRegion -Requested '' -ExistingRegion 'UAE North' -HubRegion 'qatarcentral' -CapacityName 'fc1'
+Assert ($choice.Region -eq 'uaenorth') 'a re-run without the parameter keeps the region of the existing capacity'
+$moved = try { Resolve-FabricCapacityRegion -Requested 'northeurope' -ExistingRegion 'uaenorth' -HubRegion 'westeurope' -CapacityName 'fc1' | Out-Null; '' } catch { $_.Exception.Message }
+Assert ($moved -match 'cannot move to northeurope' -and $moved -match '-FabricCapacityLocation uaenorth') 'an existing capacity is never moved to another region' $moved
+Assert ((Get-FabricRegionProblem -Subscription 'x' -RegionName 'qatarcentral') -match 'only Power BI') 'a Power BI-only region (Qatar Central) is refused for the capacity'
+$regionTests = & {
+    $script:FabricSkuCatalog = @('westeurope', 'northeurope', 'austriaeast', 'qatarcentral', 'uaenorth', 'australiaeast') | ForEach-Object { [pscustomobject]@{ Sku = 'F2'; Region = $_ } }
+    function Get-AzureRegions {
+        @(@('westeurope', 52.37, 4.9), @('northeurope', 53.35, -6.26), @('austriaeast', 48.2, 16.37), @('qatarcentral', 25.55, 51.44), @('uaenorth', 25.27, 55.3), @('australiaeast', -33.86, 151.21)) |
+            ForEach-Object { [pscustomobject]@{ name = $_[0]; metadata = [pscustomobject]@{ regionType = 'Physical'; latitude = [string]$_[1]; longitude = [string]$_[2] } } }
+    }
+    function Get-FabricQuota([string] $Subscription, [string] $RegionName) { $limit = if ($RegionName -eq 'westeurope') { 0 } else { 64 }; [pscustomobject]@{ Limit = $limit; Used = 0; Available = $limit } }
+    function Get-HubRegionProblem([string] $Subscription, [string] $RegionName) { $null }
+    function Get-ExistingHubCached { $null }
+    function Get-ExistingFabricCapacity { $null }
+    function Register-Providers { }
+    function Write-Info { }
+    [pscustomobject]@{
+        Nearest  = @(Get-NearestFabricRegions -Subscription 'x' -From 'westeurope')
+        Split    = Get-SuggestedHubRegion -Subscription 'x' -Group 'rg' -VnetRegion 'westeurope' -FabricRegion 'northeurope'
+        Together = Get-SuggestedHubRegion -Subscription 'x' -Group 'rg' -VnetRegion 'westeurope' -FabricRegion ''
+    }
+}
+$script:FabricSkuCatalog = $null
+Assert (($regionTests.Nearest -join ',') -eq 'northeurope,uaenorth,australiaeast') 'suggested capacity regions: nearest first, without Power BI-only regions or regions without quota' ($regionTests.Nearest -join ',')
+Assert ($regionTests.Split.Region -eq 'westeurope' -and $regionTests.Split.Reason -eq 'region of the virtual network') 'with -FabricCapacityLocation the hub stays in the virtual network region even without Fabric quota there' "$($regionTests.Split.Region) ($($regionTests.Split.Reason))"
+Assert ($regionTests.Together.Region -eq 'northeurope') 'without -FabricCapacityLocation the hub moves with the capacity to the nearest region with quota, as before' $regionTests.Together.Region
 
 Write-Host 'Guided setup: network mode question' -ForegroundColor Cyan
 $script:Answers = [System.Collections.Generic.Queue[string]]::new()

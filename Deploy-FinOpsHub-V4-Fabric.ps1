@@ -49,8 +49,11 @@
     created, a shared Data Factory Studio (portal) DNS record is only reused when its private endpoint still has a
     data factory behind it, a NAT Gateway left over after switching from Private to VNet mode is removed, a missing
     toolkit file is downloaded from the FinOps toolkit 15 GitHub release and checked against its SHA-256 hash, and an
-    unattended run without -Location picks the region the guided setup would suggest. All steps are idempotent - it is
-    safe to re-run. Remove-FinOpsHub-V4-Fabric.ps1 removes everything this script creates.
+    unattended run without -Location picks the region the guided setup would suggest. The Fabric capacity can be in
+    another region than the hub (-FabricCapacityLocation), for example where the subscription has Fabric quota or where
+    all Fabric workloads are offered, while storage, Data Factory and the private endpoints stay in the hub region;
+    regions that offer only Power BI (no eventhouses) are refused before anything is created. All steps are idempotent -
+    it is safe to re-run. Remove-FinOpsHub-V4-Fabric.ps1 removes everything this script creates.
 
       1. Pre-flight checks: Azure CLI sign-in, Fabric API access, toolkit 15 files, existing hub (version, network mode,
          retention), virtual network/subnet, Fabric region, SKU, quota and capacity name, network mode and Azure Policy,
@@ -79,9 +82,10 @@
     disabled and Azure Data Explorer is never deployed by this version.
 
     Guided setup: run the script without the subscription, resource group, virtual network or subnet parameters in an
-    interactive session. It lists your subscriptions, virtual networks, subnets, Fabric regions with quota, the network
-    modes (with the Azure Policy result and the NAT Gateway price) and private DNS zone locations, asks for the Fabric
-    SKU, runs all pre-flight checks, shows the plan and asks for confirmation. When -FabricCapacitySku is not passed,
+    interactive session. It lists your subscriptions, virtual networks and subnets, asks for the hub region and the Fabric
+    capacity region (suggesting the nearest regions with Fabric quota), lists the network modes (with the Azure Policy
+    result and the NAT Gateway price) and private DNS zone locations, asks for the Fabric SKU, runs all pre-flight checks,
+    shows the plan and asks for confirmation. When -FabricCapacitySku is not passed,
     the SKU is always asked for in interactive sessions (F2 is used for unattended runs).
 
     Requirements:
@@ -91,8 +95,8 @@
       - Azure: Owner (or Contributor + User Access Administrator) on the hub resource group (the toolkit 15 template
         assigns the Role Based Access Control Administrator role to the hub's Data Factory), Network Contributor on
         the virtual network, private DNS zone permissions on the DNS zone resource group, Cost Management Contributor
-        (or better) on the subscriptions to export, and Fabric capacity quota in the hub region (Azure portal > Quotas >
-        Microsoft Fabric).
+        (or better) on the subscriptions to export, and Fabric capacity quota in the Fabric capacity region (the hub
+        region unless -FabricCapacityLocation is passed; Azure portal > Quotas > Microsoft Fabric).
       - Fabric: the signed-in account must be able to use Microsoft Fabric (sign in once at
         https://app.fabric.microsoft.com), create workspaces and Fabric items (tenant settings, on by default).
 
@@ -137,10 +141,11 @@
     FinOps hub name. Overrides parametersFile.json. Default: finops-hub.
 
 .PARAMETER Location
-    Azure region of the hub AND the Fabric capacity (they must match). Overrides the parameters file. The region must
-    offer Fabric capacities and the subscription needs Fabric quota there; guided setup lists regions with quota.
-    Unattended runs without a location use the region of an existing capacity, else the virtual network region when
-    the hub works there, else the nearest region with Fabric quota.
+    Azure region of the hub (storage, Data Factory, Key Vault, workbooks) and, unless -FabricCapacityLocation is
+    passed, of the Fabric capacity. Overrides the parameters file. Without -FabricCapacityLocation the region must offer
+    all Fabric workloads and the subscription needs Fabric quota there. Unattended runs without a location use the
+    region of an existing hub, else of an existing capacity (without -FabricCapacityLocation), else the virtual network
+    region when the hub works there, else the nearest region that works.
 
 .PARAMETER NetworkMode
     Private: private endpoints plus a NAT Gateway (with a static public IP) that gives the hub's internal script and
@@ -174,6 +179,16 @@
 
 .PARAMETER FabricCapacityResourceGroupName
     Resource group of the Fabric capacity (in SubscriptionId). Default: the hub resource group.
+
+.PARAMETER FabricCapacityLocation
+    Azure region of the Fabric capacity when it should differ from the hub region (-Location), for example when the
+    subscription has no Fabric quota in the hub region, or the hub region offers only Power BI (such as Qatar Central or
+    UAE Central). The Fabric workspace, eventhouse and dashboards - and so the cost data in Fabric - are in this region;
+    storage, Data Factory and the private endpoints stay in the hub region, and the eventhouse loads the export files
+    from the hub storage across regions. The region must offer all Fabric workloads and the subscription needs Fabric
+    quota there (Azure portal > Quotas > Microsoft Fabric). Default: the region of an existing capacity, else the hub
+    region; guided setup asks and suggests the nearest regions with quota. An existing capacity cannot move to another
+    region. Alias: -FabricLocation.
 
 .PARAMETER FabricCapacityAdmins
     Extra Fabric capacity administrators (user principal names, or object IDs for service principals). The signed-in
@@ -302,6 +317,14 @@
 
 .EXAMPLE
     ./Deploy-FinOpsHub-V4-Fabric.ps1 -SubscriptionId 00000000-0000-0000-0000-000000000000 -ResourceGroupName rg-finops-hub `
+        -Location qatarcentral -FabricCapacityLocation uaenorth -FabricCapacitySku F2 -NetworkMode Private `
+        -VirtualNetworkName vnet-hub -VirtualNetworkResourceGroupName rg-network -PrivateEndpointSubnetName snet-pe
+
+    The hub (storage, Data Factory, private endpoints) in Qatar Central, which offers only Power BI, and the Fabric
+    capacity in UAE North, the nearest region with all Fabric workloads.
+
+.EXAMPLE
+    ./Deploy-FinOpsHub-V4-Fabric.ps1 -SubscriptionId 00000000-0000-0000-0000-000000000000 -ResourceGroupName rg-finops-hub `
         -VirtualNetworkName vnet-hub -VirtualNetworkResourceGroupName rg-network -PrivateEndpointSubnetName snet-pe -BackfillMonths 0
 
     Upgrades a hub deployed by version 3 (FinOps toolkit 14) in place: same region, capacity SKU, network setup and
@@ -317,6 +340,10 @@
     script prints the command), but no data is loaded while it is paused; re-running the script resumes it and re-runs
     the loads that failed. Private network mode adds a NAT Gateway and a static public IP (billed per hour, plus the
     data the NAT Gateway processes). Workbooks have no charge.
+    Regions: with -FabricCapacityLocation the cost data in Fabric is stored in the capacity region, and the eventhouse
+    reads the export files from the hub storage in the hub region (inter-region data transfer charges apply to them).
+    Regions that offer only Power BI (Microsoft Learn, Fabric region availability) cannot host the eventhouse and are
+    refused for the capacity.
     Updates: Cost Management runs the daily export (month to date) every day and the monthly export (the closed previous
     month) around the 5th of each month. The hub pipelines load every export run into the eventhouse and the dashboard
     queries it live. Exports are scheduled for 5 years. Re-run the script (it is idempotent) after adding
@@ -361,6 +388,7 @@ param(
     [ValidatePattern('^(F\d{1,4})?$')][string] $FabricCapacitySku,
     [ValidatePattern('^([a-z][a-z0-9]{2,62})?$')][string] $FabricCapacityName,
     [ValidateLength(0, 90)][string] $FabricCapacityResourceGroupName,
+    [Alias('FabricLocation')][string] $FabricCapacityLocation,
     [string[]] $FabricCapacityAdmins = @(),
     [ValidateLength(0, 256)][string] $FabricWorkspaceName,
     [ValidatePattern('^[A-Za-z0-9_.-]{1,128}$')][string] $FabricEventhouseName = 'FinOpsHub',
@@ -431,6 +459,10 @@ $script:ToolkitAssets = @(
 )
 # Built-in Azure Policy 'Subnets should be private' (Audit, Deny or Disabled).
 $script:PrivateSubnetPolicyId = '7bca8353-aa3b-429b-904a-9229c4385837'
+# Regions where Fabric runs only Power BI workloads, so no eventhouse (Microsoft Learn, Fabric region availability,
+# December 2026: https://learn.microsoft.com/fabric/admin/region-availability). Azure still sells F SKUs there.
+$script:PowerBIOnlyFabricRegions = @('austriaeast', 'belgiumcentral', 'chilecentral', 'denmarkeast', 'francesouth', 'germanynorth',
+    'koreasouth', 'norwaywest', 'qatarcentral', 'southafricawest', 'uaecentral', 'westindia')
 $script:TokenCache = @{}
 $script:PermissionCache = @{}
 $script:FabricSkuCatalog = $null
@@ -1581,6 +1613,7 @@ function Get-ExistingHub([string] $Subscription, [string] $ResourceGroup) {
         Version         = $version
         DataFactoryName = [string]$factory.name
         StorageName     = [string](Get-Value $storage 'name' '')
+        Location        = ConvertTo-RegionName ([string](Get-Value $factory 'location' ''))
         NetworkMode     = $network.Mode
         Network         = $network
     }
@@ -1677,6 +1710,7 @@ function Get-FabricQuota([string] $Subscription, [string] $RegionName) {
 }
 
 function Get-FabricRegionProblem([string] $Subscription, [string] $RegionName, [int] $Units = 2) {
+    if ($script:PowerBIOnlyFabricRegions -contains $RegionName) { return "$RegionName offers only Power BI in Microsoft Fabric, so it cannot host the eventhouse." }
     if (@(Get-FabricRegionSkus -Subscription $Subscription -RegionName $RegionName).Count -eq 0) { return "Microsoft Fabric capacities are not offered in $RegionName." }
     $quota = Get-FabricQuota -Subscription $Subscription -RegionName $RegionName
     if ($quota -and $quota.Available -lt $Units) {
@@ -1685,15 +1719,17 @@ function Get-FabricRegionProblem([string] $Subscription, [string] $RegionName, [
     return $null
 }
 
-function Get-FabricRegionsWithQuota([string] $Subscription, [string[]] $Regions = @(), [int] $Limit = 0, [int] $Units = 2) {
-    # Regions (in the given order) where the whole hub can be deployed and Fabric quota is available.
+function Get-FabricRegionsWithQuota([string] $Subscription, [string[]] $Regions = @(), [int] $Limit = 0, [int] $Units = 2, [switch] $FabricOnly) {
+    # Regions (in the given order) with all Fabric workloads and Fabric quota where the whole hub can be deployed, or
+    # with -FabricOnly where the Fabric capacity alone can be.
     if ($Regions.Count -eq 0) {
         $null = Get-FabricRegionSkus -Subscription $Subscription -RegionName ''
         $Regions = @($script:FabricSkuCatalog | Where-Object Sku -eq "F$Units" | ForEach-Object Region | Sort-Object -Unique)
     }
     $found = [System.Collections.Generic.List[string]]::new()
     foreach ($region in $Regions) {
-        if (Get-HubRegionProblem -Subscription $Subscription -RegionName $region) { continue }
+        if ($script:PowerBIOnlyFabricRegions -contains $region) { continue }
+        if (-not $FabricOnly -and (Get-HubRegionProblem -Subscription $Subscription -RegionName $region)) { continue }
         $quota = Get-FabricQuota -Subscription $Subscription -RegionName $region
         if ($quota -and $quota.Available -ge $Units) {
             $found.Add($region)
@@ -1717,6 +1753,71 @@ function Get-HubRegionProblem([string] $Subscription, [string] $RegionName) {
     $missing = @($script:HubServiceRegions.Keys | Where-Object { $script:HubServiceRegions[$_] -notcontains $RegionName } | Sort-Object)
     if ($missing.Count -gt 0) { return "The FinOps hub needs $($missing -join ', ') in its region, and $RegionName does not offer it for this subscription." }
     return $null
+}
+
+function ConvertTo-RegionName([string] $Name) {
+    # ARM region name from a display or ARM name: 'West Europe' -> westeurope.
+    return ([string]$Name).ToLowerInvariant().Replace(' ', '')
+}
+
+function Get-AzureRegions([string] $Subscription) {
+    # Physical regions of the subscription, with their coordinates (cached).
+    $key = "regions|$Subscription".ToLowerInvariant()
+    if (-not $script:LookupCache.ContainsKey($key)) {
+        $script:LookupCache[$key] = @(Get-ArmList "/subscriptions/$Subscription/locations?api-version=2022-12-01" | Where-Object { (Get-Value $_ 'metadata.regionType' '') -eq 'Physical' })
+    }
+    return $script:LookupCache[$key]
+}
+
+function Get-RegionsByDistance([string] $Subscription, [string] $From, [string[]] $Regions) {
+    # $Regions sorted by great-circle distance from $From; regions without coordinates come last.
+    $coordinates = @{}
+    $style = [Globalization.NumberStyles]::Float
+    $culture = [Globalization.CultureInfo]::InvariantCulture
+    foreach ($region in @(Get-AzureRegions -Subscription $Subscription)) {
+        $latitude = 0.0
+        $longitude = 0.0
+        if ([double]::TryParse([string](Get-Value $region 'metadata.latitude' ''), $style, $culture, [ref]$latitude) -and
+            [double]::TryParse([string](Get-Value $region 'metadata.longitude' ''), $style, $culture, [ref]$longitude)) { $coordinates[[string]$region.name] = @($latitude, $longitude) }
+    }
+    $distance = {
+        param([string] $Name)
+        $origin = $coordinates[$From]
+        $to = $coordinates[$Name]
+        if (-not $origin -or -not $to) { return [double]::MaxValue }
+        $radians = [Math]::PI / 180
+        $h = [Math]::Pow([Math]::Sin(($to[0] - $origin[0]) * $radians / 2), 2) +
+        [Math]::Cos($origin[0] * $radians) * [Math]::Cos($to[0] * $radians) * [Math]::Pow([Math]::Sin(($to[1] - $origin[1]) * $radians / 2), 2)
+        return 12742 * [Math]::Asin([Math]::Sqrt($h))
+    }
+    return @($Regions | Sort-Object { & $distance $_ })
+}
+
+function Get-NearestFabricRegions([string] $Subscription, [string] $From, [int] $Limit = 6) {
+    # Regions nearest to $From with all Fabric workloads and Fabric quota, for the Fabric capacity alone.
+    $null = Get-FabricRegionSkus -Subscription $Subscription -RegionName ''
+    $fabricRegions = @($script:FabricSkuCatalog | Where-Object Sku -eq 'F2' | ForEach-Object Region | Sort-Object -Unique)
+    if ($fabricRegions.Count -eq 0) { return @() }
+    return @(Get-FabricRegionsWithQuota -Subscription $Subscription -Regions (Get-RegionsByDistance -Subscription $Subscription -From $From -Regions $fabricRegions) -Limit $Limit -FabricOnly)
+}
+
+function Get-ExistingFabricCapacity([string] $Subscription, [string] $Group) {
+    # The capacity this run uses (-FabricCapacityName or the default name, in its resource group) when it exists.
+    $capacityName = if ($FabricCapacityName) { $FabricCapacityName.ToLowerInvariant() } else { Get-DefaultFabricCapacityName -Hub (Get-HubNameValue) -Subscription $Subscription -Group $Group }
+    $capacityGroup = if ($FabricCapacityResourceGroupName) { $FabricCapacityResourceGroupName } else { $Group }
+    return Get-Value (Invoke-Arm -Path "/subscriptions/$Subscription/resourceGroups/$capacityGroup/providers/Microsoft.Fabric/capacities/$capacityName`?api-version=$script:FabricArmApiVersion" -AllowNotFound) 'Content'
+}
+
+function Resolve-FabricCapacityRegion([string] $Requested, [string] $ExistingRegion, [string] $HubRegion, [string] $CapacityName) {
+    # -FabricCapacityLocation, else the region of an existing capacity (a capacity cannot move), else the hub region.
+    $requestedRegion = ConvertTo-RegionName $Requested
+    $existing = ConvertTo-RegionName $ExistingRegion
+    if ($existing -and $requestedRegion -and $existing -ne $requestedRegion) {
+        throw "Fabric capacity $CapacityName already exists in $existing and cannot move to $requestedRegion. Use -FabricCapacityLocation $existing, or another -FabricCapacityName for a new capacity in $requestedRegion. Nothing was deployed."
+    }
+    if ($requestedRegion) { return [pscustomobject]@{ Region = $requestedRegion; Source = '-FabricCapacityLocation' } }
+    if ($existing) { return [pscustomobject]@{ Region = $existing; Source = 'region of the existing capacity' } }
+    return [pscustomobject]@{ Region = (ConvertTo-RegionName $HubRegion); Source = 'hub region' }
 }
 
 function Get-FabricUnitPrice([string] $RegionName) {
@@ -3130,49 +3231,43 @@ function Read-YesNo([string] $Prompt) {
     }
 }
 
-function Get-SuggestedHubRegion([string] $Subscription, [string] $Group, [string] $VnetRegion) {
-    <# Region for the hub and its Fabric capacity: the region of an existing capacity, else the virtual network region
-       when the hub works there with Fabric quota, else the nearest region (great-circle distance) with Fabric quota. #>
-    $capacityName = if ($FabricCapacityName) { $FabricCapacityName.ToLowerInvariant() } else { Get-DefaultFabricCapacityName -Hub (Get-HubNameValue) -Subscription $Subscription -Group $Group }
-    $capacityGroup = if ($FabricCapacityResourceGroupName) { $FabricCapacityResourceGroupName } else { $Group }
-    $existingCapacity = Get-Value (Invoke-Arm -Path "/subscriptions/$Subscription/resourceGroups/$capacityGroup/providers/Microsoft.Fabric/capacities/$capacityName`?api-version=$script:FabricArmApiVersion" -AllowNotFound) 'Content'
-    if ($existingCapacity) {
-        return [pscustomobject]@{ Region = ([string]$existingCapacity.location).ToLowerInvariant().Replace(' ', ''); ExistingCapacity = $capacityName; Regions = @(); Candidates = @() }
+function Get-SuggestedHubRegion([string] $Subscription, [string] $Group, [string] $VnetRegion, [string] $FabricRegion) {
+    <# Region for the hub: the region of an existing hub, else of an existing Fabric capacity (unless the capacity has its
+       own region, -FabricCapacityLocation), else the virtual network region when the hub works there - with Fabric quota
+       unless the capacity has its own region - else the nearest region (great-circle distance) that works. #>
+    $existingHub = Get-ExistingHubCached -Subscription $Subscription -ResourceGroup $Group
+    if ($existingHub -and $existingHub.Location) {
+        return [pscustomobject]@{ Region = $existingHub.Location; Reason = 'region of the existing hub'; ExistingHub = $true; ExistingCapacity = ''; Regions = @(); Candidates = @() }
     }
-    $locations = @(Get-ArmList "/subscriptions/$Subscription/locations?api-version=2022-12-01" | Where-Object { (Get-Value $_ 'metadata.regionType' '') -eq 'Physical' })
-    $regions = @($locations | ForEach-Object name)
-    Register-Providers -Subscription $Subscription -Namespaces @('Microsoft.Fabric')
-    $suggestion = $VnetRegion
-    $candidates = @()
-    if ((Get-HubRegionProblem -Subscription $Subscription -RegionName $VnetRegion) -or (Get-FabricRegionProblem -Subscription $Subscription -RegionName $VnetRegion)) {
-        Write-Info "The hub cannot use $VnetRegion (no Fabric capacity quota or a missing service there); looking for the nearest regions that work..."
-        $coordinates = @{}
-        foreach ($region in $locations) {
-            $latitude = 0.0
-            $longitude = 0.0
-            $style = [Globalization.NumberStyles]::Float
-            $culture = [Globalization.CultureInfo]::InvariantCulture
-            if ([double]::TryParse([string](Get-Value $region 'metadata.latitude' ''), $style, $culture, [ref]$latitude) -and
-                [double]::TryParse([string](Get-Value $region 'metadata.longitude' ''), $style, $culture, [ref]$longitude)) { $coordinates[[string]$region.name] = @($latitude, $longitude) }
+    if (-not $FabricRegion) {
+        $existingCapacity = Get-ExistingFabricCapacity -Subscription $Subscription -Group $Group
+        if ($existingCapacity) {
+            return [pscustomobject]@{ Region = (ConvertTo-RegionName $existingCapacity.location); Reason = "region of the existing Fabric capacity $($existingCapacity.name)"; ExistingHub = $false; ExistingCapacity = [string]$existingCapacity.name; Regions = @(); Candidates = @() }
         }
-        $distance = {
-            param([string] $Name)
-            $from = $coordinates[$VnetRegion]
-            $to = $coordinates[$Name]
-            if (-not $from -or -not $to) { return [double]::MaxValue }
-            $radians = [Math]::PI / 180
-            $h = [Math]::Pow([Math]::Sin(($to[0] - $from[0]) * $radians / 2), 2) +
-            [Math]::Cos($from[0] * $radians) * [Math]::Cos($to[0] * $radians) * [Math]::Pow([Math]::Sin(($to[1] - $from[1]) * $radians / 2), 2)
-            return 12742 * [Math]::Asin([Math]::Sqrt($h))
-        }
+    }
+    $regions = @(Get-AzureRegions -Subscription $Subscription | ForEach-Object name)
+    $withFabric = -not $FabricRegion
+    if ($withFabric) { Register-Providers -Subscription $Subscription -Namespaces @('Microsoft.Fabric') }
+    $problem = Get-HubRegionProblem -Subscription $Subscription -RegionName $VnetRegion
+    if (-not $problem -and $withFabric) { $problem = Get-FabricRegionProblem -Subscription $Subscription -RegionName $VnetRegion }
+    if (-not $problem) { return [pscustomobject]@{ Region = $VnetRegion; Reason = 'region of the virtual network'; ExistingHub = $false; ExistingCapacity = ''; Regions = $regions; Candidates = @() } }
+    if ($withFabric) {
+        Write-Info "The hub cannot use $VnetRegion (no Fabric capacity quota, only Power BI, or a missing service there); looking for the nearest regions that work..."
         $null = Get-FabricRegionSkus -Subscription $Subscription -RegionName ''
-        $fabricRegions = @($script:FabricSkuCatalog | Where-Object Sku -eq 'F2' | ForEach-Object Region | Sort-Object -Unique | Where-Object { $regions -contains $_ } | Sort-Object { & $distance $_ })
-        $candidates = @(Get-FabricRegionsWithQuota -Subscription $Subscription -Regions $fabricRegions -Limit 6)
+        $fabricRegions = @($script:FabricSkuCatalog | Where-Object Sku -eq 'F2' | ForEach-Object Region | Sort-Object -Unique | Where-Object { $regions -contains $_ })
+        $candidates = @(Get-FabricRegionsWithQuota -Subscription $Subscription -Regions (Get-RegionsByDistance -Subscription $Subscription -From $VnetRegion -Regions $fabricRegions) -Limit 6)
         if ($candidates.Count -eq 0) { throw 'The subscription has no Microsoft Fabric capacity quota in any region where the hub can be deployed. Request quota (Azure portal > Quotas > Microsoft Fabric) or use another subscription. Nothing was deployed.' }
-        $suggestion = $candidates[0]
         Write-Info "Nearest regions with Fabric capacity quota: $($candidates -join ', ')"
+        $reason = 'nearest region with Fabric capacity quota'
     }
-    return [pscustomobject]@{ Region = $suggestion; ExistingCapacity = ''; Regions = $regions; Candidates = $candidates }
+    else {
+        Write-Info "The hub cannot use $VnetRegion ($problem); looking for the nearest regions that offer the hub services..."
+        $candidates = @(Get-RegionsByDistance -Subscription $Subscription -From $VnetRegion -Regions $regions | Where-Object { -not (Get-HubRegionProblem -Subscription $Subscription -RegionName $_) } | Select-Object -First 6)
+        if ($candidates.Count -eq 0) { throw 'No region offers the services the FinOps hub needs (Data Factory, Container Instances, deployment scripts) for this subscription. Nothing was deployed.' }
+        Write-Info "Nearest regions for the hub: $($candidates -join ', ')"
+        $reason = 'nearest region that offers the hub services'
+    }
+    return [pscustomobject]@{ Region = $candidates[0]; Reason = $reason; ExistingHub = $false; ExistingCapacity = ''; Regions = $regions; Candidates = $candidates }
 }
 
 function Get-HubAddressPrefix {
@@ -3286,11 +3381,16 @@ function Invoke-GuidedSetup([string] $CurrentSubscriptionId) {
     }
 
     $vnetRegion = ([string]$vnet.location).ToLowerInvariant().Replace(' ', '')
-    $hubRegion = $Location.ToLowerInvariant().Replace(' ', '')
+    $hubRegion = ConvertTo-RegionName $Location
+    $fabricRegion = ConvertTo-RegionName $FabricCapacityLocation
     if (-not $hubRegion) {
-        # The hub and the Fabric capacity share one region, which must offer Fabric and have capacity quota.
-        $suggested = Get-SuggestedHubRegion -Subscription $hubSubscription -Group $hubGroup -VnetRegion $vnetRegion
-        if ($suggested.ExistingCapacity) {
+        $suggested = Get-SuggestedHubRegion -Subscription $hubSubscription -Group $hubGroup -VnetRegion $vnetRegion -FabricRegion $fabricRegion
+        if ($suggested.ExistingHub) {
+            $hubRegion = $suggested.Region
+            Write-Host ''
+            Write-Info "The FinOps hub in $hubGroup is in $hubRegion and stays there."
+        }
+        elseif ($suggested.ExistingCapacity) {
             $hubRegion = $suggested.Region
             Write-Host ''
             Write-Info "Fabric capacity $($suggested.ExistingCapacity) already exists in $hubRegion; the hub uses the same region."
@@ -3298,17 +3398,45 @@ function Invoke-GuidedSetup([string] $CurrentSubscriptionId) {
         else {
             $regions = @($suggested.Regions)
             Write-Host ''
-            Write-Info 'The hub and its Fabric capacity must be in the same region, and the subscription needs Fabric capacity quota there.'
-            $hubRegion = (Read-Text -Prompt "Azure region for the hub and the Fabric capacity (the virtual network is in $vnetRegion)" -Default $suggested.Region -Validate {
+            Write-Info 'The hub (storage, Data Factory, private endpoints) and the Fabric capacity are usually in one region; the next question can put the capacity in another region, for example where the subscription has Fabric quota.'
+            $hubRegion = ConvertTo-RegionName (Read-Text -Prompt "Azure region for the hub (the virtual network is in $vnetRegion)" -Default $suggested.Region -Validate {
                     param($value)
-                    $name = $value.ToLowerInvariant().Replace(' ', '')
+                    $name = ConvertTo-RegionName $value
                     if ($regions.Count -gt 0 -and $regions -notcontains $name) { return "Unknown region '$value' (example: swedencentral)." }
-                    $hubProblem = Get-HubRegionProblem -Subscription $hubSubscription -RegionName $name
-                    if ($hubProblem) { return $hubProblem }
-                    Get-FabricRegionProblem -Subscription $hubSubscription -RegionName $name
-                }).ToLowerInvariant().Replace(' ', '')
+                    Get-HubRegionProblem -Subscription $hubSubscription -RegionName $name
+                })
         }
         $answers['Location'] = $hubRegion
+    }
+    if (-not $fabricRegion) {
+        $existingCapacity = Get-ExistingFabricCapacity -Subscription $hubSubscription -Group $hubGroup
+        if ($existingCapacity) {
+            $fabricRegion = ConvertTo-RegionName $existingCapacity.location
+            if ($fabricRegion -ne $hubRegion) { Write-Info "Fabric capacity $($existingCapacity.name) already exists in $fabricRegion and is used there." }
+        }
+        else {
+            Register-Providers -Subscription $hubSubscription -Namespaces @('Microsoft.Fabric')
+            $regions = @(Get-AzureRegions -Subscription $hubSubscription | ForEach-Object name)
+            $fabricDefault = $hubRegion
+            $hubFabricProblem = Get-FabricRegionProblem -Subscription $hubSubscription -RegionName $hubRegion
+            if ($hubFabricProblem) {
+                $nearest = @(Get-NearestFabricRegions -Subscription $hubSubscription -From $hubRegion)
+                if ($nearest.Count -eq 0) { throw 'The subscription has no Microsoft Fabric capacity quota in any region that offers all Fabric workloads. Request quota (Azure portal > Quotas > Microsoft Fabric) or use another subscription. Nothing was deployed.' }
+                Write-Host ''
+                Write-Info "The Fabric capacity cannot be in the hub region: $hubFabricProblem"
+                Write-Info "Nearest regions with Fabric capacity quota: $($nearest -join ', ')"
+                $fabricDefault = $nearest[0]
+            }
+            Write-Host ''
+            Write-Info 'The Fabric capacity holds the eventhouse and the dashboards, so the cost data in Fabric is stored in its region.'
+            $fabricRegion = ConvertTo-RegionName (Read-Text -Prompt "Azure region for the Fabric capacity (the hub is in $hubRegion)" -Default $fabricDefault -Validate {
+                    param($value)
+                    $name = ConvertTo-RegionName $value
+                    if ($regions.Count -gt 0 -and $regions -notcontains $name) { return "Unknown region '$value' (example: swedencentral)." }
+                    Get-FabricRegionProblem -Subscription $hubSubscription -RegionName $name
+                })
+        }
+        if ($fabricRegion -ne $hubRegion) { $answers['FabricCapacityLocation'] = $fabricRegion }
     }
 
     if (-not $NetworkMode) {
@@ -3481,12 +3609,13 @@ try {
     if (-not $Location -and -not $fileLocation) {
         $vnetLookup = Invoke-Arm -Path "/subscriptions/$VirtualNetworkSubscriptionId/resourceGroups/$VirtualNetworkResourceGroupName/providers/Microsoft.Network/virtualNetworks/$VirtualNetworkName`?api-version=2024-05-01" -AllowNotFound
         if (-not $vnetLookup) { throw "Virtual network $VirtualNetworkName was not found in resource group $VirtualNetworkResourceGroupName (subscription $VirtualNetworkSubscriptionId)." }
-        $suggested = Get-SuggestedHubRegion -Subscription $SubscriptionId -Group $ResourceGroupName -VnetRegion ([string]$vnetLookup.Content.location).ToLowerInvariant().Replace(' ', '')
+        $suggested = Get-SuggestedHubRegion -Subscription $SubscriptionId -Group $ResourceGroupName -VnetRegion ([string]$vnetLookup.Content.location).ToLowerInvariant().Replace(' ', '') -FabricRegion (ConvertTo-RegionName $FabricCapacityLocation)
         $Location = $suggested.Region
-        Write-Ok "No -Location given: using $Location ($(if ($suggested.ExistingCapacity) { "region of the existing Fabric capacity $($suggested.ExistingCapacity)" } elseif ($suggested.Candidates.Count) { 'nearest region with Fabric capacity quota' } else { 'region of the virtual network' }))"
+        Write-Ok "No -Location given: using $Location ($($suggested.Reason))"
     }
 
     $templateValues = Get-EffectiveTemplateParameters
+    $templateValues['location'] = ConvertTo-RegionName ([string]$templateValues['location'])
     $hubLocation = [string]$templateValues['location']
     $resourceTags = [hashtable]$templateValues['tags']
     Write-Ok "Hub '$($templateValues['hubName'])' in $hubLocation with Microsoft Fabric as the data store (FinOps toolkit $templateVersion)"
@@ -3545,44 +3674,50 @@ try {
         Write-Info "The network mode changes from $($existingHub.NetworkMode) to $NetworkMode$(if ($NetworkMode -eq 'VNet') { '; the NAT Gateway and its public IP are removed after the template deployment' })."
     }
 
-    # Fabric capacity: same region as the hub, SKU offered there, enough quota, valid name, caller is an administrator.
+    # Fabric capacity: -FabricCapacityLocation, else the region of an existing capacity, else the hub region; the region
+    # must offer all Fabric workloads, the SKU and enough quota; valid name; the caller is an administrator.
     $capacityGroup = if ($FabricCapacityResourceGroupName) { $FabricCapacityResourceGroupName } else { $ResourceGroupName }
     $FabricCapacityName = if ($FabricCapacityName) { $FabricCapacityName.ToLowerInvariant() } else { Get-DefaultFabricCapacityName -Hub $templateValues['hubName'] -Subscription $SubscriptionId -Group $ResourceGroupName }
     $capacityArmId = "/subscriptions/$SubscriptionId/resourceGroups/$capacityGroup/providers/Microsoft.Fabric/capacities/$FabricCapacityName"
     $existingCapacity = Get-Value (Invoke-Arm -Path "$capacityArmId`?api-version=$script:FabricArmApiVersion" -AllowNotFound) 'Content'
-    if ($existingCapacity) {
-        $capacityRegion = ([string]$existingCapacity.location).ToLowerInvariant().Replace(' ', '')
-        if ($capacityRegion -ne $hubLocation) { throw "Fabric capacity $FabricCapacityName is in $capacityRegion; the hub must be in the same region. Use -Location $capacityRegion or another -FabricCapacityName." }
+    $fabricRegionChoice = Resolve-FabricCapacityRegion -Requested $FabricCapacityLocation -ExistingRegion ([string](Get-Value $existingCapacity 'location' '')) -HubRegion $hubLocation -CapacityName $FabricCapacityName
+    $fabricLocation = $fabricRegionChoice.Region
+    $fabricElsewhere = $fabricLocation -ne $hubLocation
+    $fabricRegionHint = {
+        $nearest = @(Get-NearestFabricRegions -Subscription $SubscriptionId -From $hubLocation)
+        if ($nearest.Count -eq 0) { return 'No region with all Fabric workloads has Fabric capacity quota for this subscription.' }
+        "Regions nearest to $hubLocation with all Fabric workloads and Fabric quota: $($nearest -join ', '). Use -FabricCapacityLocation with one of them$(if (-not $fabricElsewhere) { " to create the capacity there; the hub stays in $hubLocation" })."
     }
-    $regionSkus = @(Get-FabricRegionSkus -Subscription $SubscriptionId -RegionName $hubLocation)
+    if ($script:PowerBIOnlyFabricRegions -contains $fabricLocation) {
+        throw "$fabricLocation offers only Power BI in Microsoft Fabric, so it cannot host the eventhouse. $(& $fabricRegionHint) Nothing was deployed."
+    }
+    $regionSkus = @(Get-FabricRegionSkus -Subscription $SubscriptionId -RegionName $fabricLocation)
     if ($regionSkus.Count -eq 0) {
-        $withQuota = @(Get-FabricRegionsWithQuota -Subscription $SubscriptionId -Limit 8)
-        throw "Microsoft Fabric capacities are not offered in $hubLocation for this subscription. Regions where the hub can be deployed with Fabric quota include: $(if ($withQuota) { $withQuota -join ', ' } else { 'none' }). Use -Location."
+        throw "Microsoft Fabric capacities are not offered in $fabricLocation for this subscription. $(& $fabricRegionHint) Nothing was deployed."
     }
     $existingUnits = if ($existingCapacity) { Get-FabricSkuUnits ([string](Get-Value $existingCapacity 'sku.name' 'F2')) } else { 0 }
-    $quota = Get-FabricQuota -Subscription $SubscriptionId -RegionName $hubLocation
+    $quota = Get-FabricQuota -Subscription $SubscriptionId -RegionName $fabricLocation
     $availableUnits = if ($quota) { $quota.Available + $existingUnits } else { $null }
     if ($null -ne $availableUnits -and $availableUnits -lt 2) {
-        $withQuota = @(Get-FabricRegionsWithQuota -Subscription $SubscriptionId -Limit 8)
-        throw "The subscription has no Fabric capacity quota left in $hubLocation ($($quota.Used) of $($quota.Limit) CU used). Regions where the hub can be deployed with Fabric quota include: $(if ($withQuota) { $withQuota -join ', ' } else { 'none' }). Use -Location, or request quota (Azure portal > Quotas > Microsoft Fabric). Nothing was deployed."
+        throw "The subscription has no Fabric capacity quota left in $fabricLocation ($($quota.Used) of $($quota.Limit) CU used). $(& $fabricRegionHint) Or request quota (Azure portal > Quotas > Microsoft Fabric). Nothing was deployed."
     }
-    $fabricPrice = Get-FabricUnitPrice -RegionName $hubLocation
+    $fabricPrice = Get-FabricUnitPrice -RegionName $fabricLocation
     $currentSku = [string](Get-Value $existingCapacity 'sku.name' '')
     if (-not $FabricCapacitySku) {
-        if (Test-CanPrompt) { $FabricCapacitySku = Read-FabricCapacitySku -Skus $regionSkus -Price $fabricPrice -AvailableUnits $availableUnits -CurrentSku $currentSku -RegionName $hubLocation }
+        if (Test-CanPrompt) { $FabricCapacitySku = Read-FabricCapacitySku -Skus $regionSkus -Price $fabricPrice -AvailableUnits $availableUnits -CurrentSku $currentSku -RegionName $fabricLocation }
         else {
             $FabricCapacitySku = if ($currentSku) { $currentSku } else { 'F2' }
             Write-Warn "No -FabricCapacitySku in a non-interactive session; using $FabricCapacitySku."
         }
     }
     $FabricCapacitySku = $FabricCapacitySku.ToUpperInvariant()
-    if ($regionSkus -notcontains $FabricCapacitySku) { throw "Fabric SKU $FabricCapacitySku is not offered in $hubLocation. Offered: $($regionSkus -join ', ')." }
+    if ($regionSkus -notcontains $FabricCapacitySku) { throw "Fabric SKU $FabricCapacitySku is not offered in $fabricLocation. Offered: $($regionSkus -join ', ')." }
     $capacityUnits = Get-FabricSkuUnits $FabricCapacitySku
     if ($null -ne $availableUnits -and $capacityUnits -gt $availableUnits) {
-        throw "Fabric SKU $FabricCapacitySku needs $capacityUnits CU but only $availableUnits CU of quota is available in $hubLocation. Choose a smaller SKU or request quota (Azure portal > Quotas > Microsoft Fabric)."
+        throw "Fabric SKU $FabricCapacitySku needs $capacityUnits CU but only $availableUnits CU of quota is available in $fabricLocation. Choose a smaller SKU or request quota (Azure portal > Quotas > Microsoft Fabric)."
     }
     if (-not $existingCapacity) {
-        $nameCheck = (Invoke-Arm -Method POST -Path "/subscriptions/$SubscriptionId/providers/Microsoft.Fabric/locations/$hubLocation/checkNameAvailability?api-version=$script:FabricArmApiVersion" -Body @{ name = $FabricCapacityName; type = 'Microsoft.Fabric/capacities' }).Content
+        $nameCheck = (Invoke-Arm -Method POST -Path "/subscriptions/$SubscriptionId/providers/Microsoft.Fabric/locations/$fabricLocation/checkNameAvailability?api-version=$script:FabricArmApiVersion" -Body @{ name = $FabricCapacityName; type = 'Microsoft.Fabric/capacities' }).Content
         if (-not (Get-Value $nameCheck 'nameAvailable' $false)) { throw "Fabric capacity name '$FabricCapacityName' is not available: $(Get-Value $nameCheck 'message' (Get-Value $nameCheck 'reason' ''))" }
     }
     $claims = Get-TokenClaims $script:ArmResource
@@ -3590,7 +3725,8 @@ try {
     $FabricCapacityAdmins = @(@($FabricCapacityAdmins) + $caller | Where-Object { $_ } | Sort-Object -Unique)
     $templateValues['fabricCapacityUnits'] = [Math]::Min(2048, $capacityUnits)
     Write-Ok ("Fabric capacity {0}: {1} ({2} CU, {3}) in {4} | {5} | quota: {6}" -f $FabricCapacityName, $FabricCapacitySku, $capacityUnits, (Format-FabricCost -Price $fabricPrice -Units $capacityUnits),
-        $hubLocation, $(if ($existingCapacity) { "existing ($currentSku, $(Get-Value $existingCapacity 'properties.state' ''))" } else { 'new' }), $(if ($quota) { "$($quota.Available) of $($quota.Limit) CU available" } else { 'unknown' }))
+        $(if ($fabricElsewhere) { "$fabricLocation ($($fabricRegionChoice.Source); the hub is in $hubLocation)" } else { $fabricLocation }),
+        $(if ($existingCapacity) { "existing ($currentSku, $(Get-Value $existingCapacity 'properties.state' ''))" } else { 'new' }), $(if ($quota) { "$($quota.Available) of $($quota.Limit) CU available" } else { 'unknown' }))
 
     if (-not $FabricWorkspaceName) { $FabricWorkspaceName = "FinOps hub - $ResourceGroupName" }
     $existingWorkspace = Find-FabricWorkspace $FabricWorkspaceName
@@ -3633,7 +3769,7 @@ try {
     Write-Ok "Virtual network $VirtualNetworkName ($($vnet.location)) | subnet $PrivateEndpointSubnetName $subnetPrefix | ~$freeIps free IPs"
     if ($freeIps -lt 8) { Write-Warn "Subnet $PrivateEndpointSubnetName has only ~$freeIps free IP addresses; the private endpoints use about 5." }
     $vnetRegion = ([string]$vnet.location).ToLowerInvariant().Replace(' ', '')
-    if ($vnetRegion -ne $hubLocation) { Write-Info "The hub and Fabric capacity ($hubLocation) are in another region than the virtual network ($vnetRegion); private endpoints work across regions." }
+    if ($vnetRegion -ne $hubLocation) { Write-Info "The hub ($hubLocation) is in another region than the virtual network ($vnetRegion); private endpoints work across regions." }
     $dnsServers = @(Get-Value $vnet 'properties.dhcpOptions.dnsServers' @())
     if ($dnsServers.Count -gt 0 -and -not $SkipPrivateDnsZones) {
         Write-Warn "The virtual network uses custom DNS servers ($($dnsServers -join ', ')). They must resolve the privatelink zones, for example by forwarding to Azure DNS (168.63.129.16) from a network linked to the zones, or through Azure DNS Private Resolver."
@@ -3704,7 +3840,7 @@ try {
         Write-Info "FinOps hub:        $($templateValues['hubName']) in resource group $ResourceGroupName ($hubLocation), subscription '$($account.name)'"
         Write-Info "FinOps toolkit:    $templateVersion ($hubChange)"
         Write-Info "Network mode:      $networkModeText"
-        Write-Info "Fabric capacity:   $FabricCapacityName $FabricCapacitySku ($capacityUnits CU) in $capacityGroup - $(Format-FabricCost -Price $fabricPrice -Units $capacityUnits) while active$(if ($existingCapacity) { ' (existing)' })"
+        Write-Info "Fabric capacity:   $FabricCapacityName $FabricCapacitySku ($capacityUnits CU) in $fabricLocation$(if ($fabricElsewhere) { ' (another region than the hub)' }), resource group $capacityGroup - $(Format-FabricCost -Price $fabricPrice -Units $capacityUnits) while active$(if ($existingCapacity) { ' (existing)' })"
         Write-Info "Fabric workspace:  $FabricWorkspaceName - eventhouse $FabricEventhouseName with the Ingestion and Hub databases"
         $dashboardPlan = @(@(if (-not $SkipDashboard) { "FinOps toolkit $templateVersion (with repairs for hubs without data)" }) + @(if (-not $SkipInsightsDashboards) { "$($insightsDashboards.Count) FinOps insights dashboards (executive, cost explorer, allocation, anomalies and budgets, optimization, services, AI, governance)" }))
         Write-Info "Dashboards:        $(if ($dashboardPlan) { $dashboardPlan -join '; ' } else { 'skipped' })"
@@ -3730,7 +3866,7 @@ try {
     # --- 2. Template validation and Fabric capacity ---------------------------------------------------------
     Write-Step "Template validation and Fabric capacity $FabricCapacityName ($FabricCapacitySku)"
     Set-ResourceGroup -Subscription $SubscriptionId -Name $ResourceGroupName -RegionName $hubLocation -ResourceTags $resourceTags -MergeTags | Out-Null
-    if ($capacityGroup -ne $ResourceGroupName) { Set-ResourceGroup -Subscription $SubscriptionId -Name $capacityGroup -RegionName $hubLocation -ResourceTags $resourceTags -MergeTags | Out-Null }
+    if ($capacityGroup -ne $ResourceGroupName) { Set-ResourceGroup -Subscription $SubscriptionId -Name $capacityGroup -RegionName $fabricLocation -ResourceTags $resourceTags -MergeTags | Out-Null }
     $validation = $null
     if ($SkipHubDeployment) { Write-Info 'Template validation skipped (-SkipHubDeployment).' }
     else {
@@ -3758,9 +3894,9 @@ try {
         elseif ($validation.Fatal) { throw "Azure Resource Manager rejected the hub template, so nothing was deployed: $($validation.Message)" }
         else { Write-Warn "The template validation reported a problem that may be transient; continuing (the deployment retries transient errors): $($validation.Message)" }
     }
-    $capacity = Set-FabricCapacity -CapacityId $capacityArmId -RegionName $hubLocation -Sku $FabricCapacitySku -Admins $FabricCapacityAdmins -ResourceTags $resourceTags
+    $capacity = Set-FabricCapacity -CapacityId $capacityArmId -RegionName $fabricLocation -Sku $FabricCapacitySku -Admins $FabricCapacityAdmins -ResourceTags $resourceTags
     Write-Ok "Fabric capacity $FabricCapacityName is $(Get-Value $capacity 'properties.state' '') ($(Get-Value $capacity 'sku.name' '')) | administrators: $(@(Get-Value $capacity 'properties.administration.members' @()) -join ', ')"
-    $capacityGuid = Get-FabricCapacityGuid -CapacityName $FabricCapacityName -RegionName $hubLocation
+    $capacityGuid = Get-FabricCapacityGuid -CapacityName $FabricCapacityName -RegionName $fabricLocation
     Write-Ok "Capacity is active in Fabric (capacity ID $capacityGuid)"
 
     # --- 3. Fabric workspace, eventhouse and databases ----------------------------------------------------
@@ -4145,12 +4281,13 @@ try {
         hubDeployment    = $hubDeployment.Name
         subscriptionId   = $SubscriptionId
         resourceGroup    = $ResourceGroupName
+        region           = $hubLocation
         hub              = $hub
         fabric           = [ordered]@{
             capacityId         = $capacityArmId
             capacitySku        = $FabricCapacitySku
             capacityUnits      = $capacityUnits
-            region             = $hubLocation
+            region             = $fabricLocation
             fabricCapacityGuid = $capacityGuid
             workspaceId        = $workspaceId
             workspaceName      = $FabricWorkspaceName
