@@ -20,6 +20,14 @@
     # Fabric capacity SKU: F32 for production, F2 for a low-cost trial (any F SKU your quota allows).
     FabricCapacitySku               = 'F32'
 
+    # Or use a Fabric capacity you already have instead of a new one (no new capacity cost; its size, administrators
+    # and tags are not changed). Remove FabricCapacityLocation and FabricCapacitySku above and uncomment these lines.
+    # The account that runs the script must be an administrator or contributor of that capacity.
+    # FabricCapacityMode              = 'Existing'
+    # FabricCapacitySubscriptionId    = '00000000-0000-0000-0000-000000000000'
+    # FabricCapacityResourceGroupName = 'rg-fabric'
+    # FabricCapacityName              = 'fabricprod'
+
     # Private: private endpoints plus a NAT Gateway, for Azure Policy 'Subnets should be private'.
     # VNet: private endpoints with default outbound access and no NAT Gateway.
     NetworkMode                     = 'Private'

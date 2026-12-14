@@ -9,7 +9,8 @@
     plan, AI agent plugin settings (write, merge, remove), HTTP retries, the toolkit dashboard repairs, the dashboard
     query check (with a simulated eventhouse), the FinOps insights dashboards builder (8 dashboards, deterministic, up to date,
     schema version 60 when Python with jsonschema is available), the Fabric capacity region (-FabricCapacityLocation,
-    Power BI-only regions, nearest regions with quota) and the network mode question of the guided setup.
+    Power BI-only regions, nearest regions with quota), the Fabric capacity mode (new or existing capacity, ownership,
+    re-runs, workspace moves, the guided capacity question) and the network mode question of the guided setup.
     Live tests (-SubscriptionId and -ResourceGroupName): read-only Azure calls - network mode policy detection, ARM
     preflight validation of the toolkit 15 template in both network modes, existing hub detection, NAT Gateway prices
     and the latest toolkit release; with -EventhouseQueryUri also every query of both dashboards against the hub.
@@ -304,6 +305,78 @@ $script:FabricSkuCatalog = $null
 Assert (($regionTests.Nearest -join ',') -eq 'northeurope,uaenorth,australiaeast') 'suggested capacity regions: nearest first, without Power BI-only regions or regions without quota' ($regionTests.Nearest -join ',')
 Assert ($regionTests.Split.Region -eq 'westeurope' -and $regionTests.Split.Reason -eq 'region of the virtual network') 'with -FabricCapacityLocation the hub stays in the virtual network region even without Fabric quota there' "$($regionTests.Split.Region) ($($regionTests.Split.Reason))"
 Assert ($regionTests.Together.Region -eq 'northeurope') 'without -FabricCapacityLocation the hub moves with the capacity to the nearest region with quota, as before' $regionTests.Together.Region
+
+Write-Host 'Fabric capacity mode (new or existing)' -ForegroundColor Cyan
+$hubSub = '11111111-1111-1111-1111-111111111111'
+$otherSub = '22222222-2222-2222-2222-222222222222'
+$capacityId = { param($Sub, $Group, $Name) "/subscriptions/$Sub/resourceGroups/$Group/providers/Microsoft.Fabric/capacities/$Name" }
+$generatedName = Get-DefaultFabricCapacityName -Hub 'finops-hub' -Subscription $hubSub -Group 'rg-hub'
+Assert ((Split-ArmId (& $capacityId $otherSub 'rg-fabric' 'fabricprod')).ResourceGroup -eq 'rg-fabric' -and $null -eq (Split-ArmId 'fabricprod')) 'Azure resource IDs are split into subscription, resource group and name'
+Assert (Test-SameArmId (& $capacityId $otherSub 'RG-Fabric' 'FabricProd') (& $capacityId $otherSub 'rg-fabric' 'fabricprod').ToUpperInvariant()) 'resource IDs are compared without case'
+Assert (Test-UtilityCapacity -CapacityId (& $capacityId $hubSub 'rg-other' 'fccustom') -Tags @{ 'finops-utility-hub' = "$hubSub/RG-HUB" } -Subscription $hubSub -ResourceGroup 'rg-hub' -HubName 'finops-hub') 'a capacity tagged for this hub was created by the utility (removed with the hub)'
+Assert (-not (Test-UtilityCapacity -CapacityId (& $capacityId $hubSub 'rg-hub' 'fcshared') -Tags @{ 'finops-utility-hub' = "$hubSub/rg-other-hub" } -Subscription $hubSub -ResourceGroup 'rg-hub' -HubName 'finops-hub')) 'a capacity tagged for another hub never is'
+Assert (Test-UtilityCapacity -CapacityId (& $capacityId $hubSub 'rg-hub' 'fcanyname') -Tags $null -Subscription $hubSub -ResourceGroup 'rg-hub' -HubName 'finops-hub') 'an untagged capacity in the hub resource group (earlier versions) counts as created by the utility'
+Assert (Test-UtilityCapacity -CapacityId (& $capacityId $hubSub 'rg-capacity' $generatedName) -Tags $null -Subscription $hubSub -ResourceGroup 'rg-hub' -HubName 'finops-hub') 'an untagged capacity with the generated name (earlier versions) counts as created by the utility'
+Assert (-not (Test-UtilityCapacity -CapacityId (& $capacityId $otherSub 'rg-fabric' 'fabricprod') -Tags ([pscustomobject]@{ Owner = 'finance' }) -Subscription $hubSub -ResourceGroup 'rg-hub' -HubName 'finops-hub')) 'an existing customer capacity does not (it is never resized or removed)'
+$usable = @(
+    [pscustomobject]@{ id = 'g1'; displayName = 'fabricprod'; sku = 'F64'; region = 'West Europe'; state = 'Active'; azureResourceId = (& $capacityId $otherSub 'rg-fabric' 'fabricprod') }
+    [pscustomobject]@{ id = 'g2'; displayName = 'fabricprod'; sku = 'F8'; region = 'North Europe'; state = 'Active'; azureResourceId = (& $capacityId $hubSub 'rg-dev' 'fabricprod') }
+    [pscustomobject]@{ id = 'g3'; displayName = 'Trial'; sku = 'FT1'; region = 'West Europe'; state = 'Active'; azureResourceId = '' }
+)
+Assert (@(Find-FabricCapacityMatch -Capacities $usable -Name 'fabricprod').Count -eq 2) 'the name alone can match capacities in several subscriptions'
+Assert ((@(Find-FabricCapacityMatch -Capacities $usable -Name 'FABRICPROD' -ResourceGroup 'RG-FABRIC') | ForEach-Object { $_.id }) -join ',' -eq 'g1') 'the resource group narrows the match (any case)'
+Assert ((@(Find-FabricCapacityMatch -Capacities $usable -Name 'fabricprod' -Subscription $hubSub) | ForEach-Object { $_.id }) -join ',' -eq 'g2') 'the subscription narrows the match'
+Assert (@(Find-FabricCapacityMatch -Capacities $usable -Name 'trial').Count -eq 0) 'capacities without an Azure resource (trials) are not used'
+Assert ((Resolve-FabricCapacityMode -Mode 'Existing' -CapacityParameters $false -WorkspaceCapacity $null -WorkspaceCapacityOwned $false).Mode -eq 'Existing') '-FabricCapacityMode wins'
+$keep = Resolve-FabricCapacityMode -Mode '' -CapacityParameters $false -WorkspaceCapacity $usable[0] -WorkspaceCapacityOwned $false
+Assert ($keep.Mode -eq 'Existing' -and $keep.CapacityId -eq $usable[0].azureResourceId) 'a re-run without capacity parameters keeps the existing capacity the workspace is on'
+Assert ((Resolve-FabricCapacityMode -Mode '' -CapacityParameters $false -WorkspaceCapacity $usable[0] -WorkspaceCapacityOwned $true).Mode -eq 'New') 'a capacity the utility created stays managed (New) on a re-run'
+Assert ((Resolve-FabricCapacityMode -Mode '' -CapacityParameters $true -WorkspaceCapacity $usable[0] -WorkspaceCapacityOwned $false).CapacityId -eq '') 'capacity parameters ask for another capacity'
+Assert ((Resolve-FabricCapacityMode -Mode '' -CapacityParameters $false -WorkspaceCapacity $null -WorkspaceCapacityOwned $false).Mode -eq 'New') 'a first deployment creates a new capacity by default'
+$target = & $capacityId $otherSub 'rg-fabric' 'fabricprod'
+$onCapacity = [pscustomobject]@{ id = 'w'; capacityId = 'g2' }
+$sameRegion = [pscustomobject]@{ id = 'g4'; displayName = 'fcold'; region = 'West Europe'; state = 'Active'; azureResourceId = (& $capacityId $hubSub 'rg-hub' 'fcold') }
+Assert ((Get-WorkspaceCapacityAction -Workspace $null -CurrentCapacity $null -TargetCapacityId $target -TargetRegion 'westeurope') -eq 'Create') 'no workspace yet: it is created on the capacity'
+Assert ((Get-WorkspaceCapacityAction -Workspace ([pscustomobject]@{ id = 'w'; capacityId = '' }) -CurrentCapacity $null -TargetCapacityId $target -TargetRegion 'westeurope') -eq 'Assign') 'a workspace without a capacity is assigned'
+Assert ((Get-WorkspaceCapacityAction -Workspace $onCapacity -CurrentCapacity $null -TargetCapacityId $target -TargetRegion 'westeurope') -eq 'Unknown') 'a workspace on a capacity the caller cannot use stops the run'
+Assert ((Get-WorkspaceCapacityAction -Workspace $onCapacity -CurrentCapacity $usable[0] -TargetCapacityId $target.ToUpperInvariant() -TargetRegion 'westeurope') -eq 'Reuse') 'a workspace already on the capacity is reused'
+Assert ((Get-WorkspaceCapacityAction -Workspace $onCapacity -CurrentCapacity $sameRegion -TargetCapacityId $target -TargetRegion 'westeurope') -eq 'Move') 'a workspace on another capacity in the same region moves'
+Assert ((Get-WorkspaceCapacityAction -Workspace $onCapacity -CurrentCapacity $usable[1] -TargetCapacityId $target -TargetRegion 'westeurope') -eq 'OtherRegion') 'a workspace on a capacity in another region stops the run (Fabric cannot move an eventhouse across regions)'
+
+Write-Host 'Guided setup: Fabric capacity question' -ForegroundColor Cyan
+$guidedRun = {
+    param([scriptblock] $Pick, $Workspace)
+    $script:TenantId = 'tenant'
+    $SubscriptionId = $hubSub; $ResourceGroupName = 'rg-hub'; $VirtualNetworkName = 'vnet-hub'; $VirtualNetworkResourceGroupName = 'rg-network'; $PrivateEndpointSubnetName = 'snet-pe'
+    $VirtualNetworkSubscriptionId = ''; $Location = 'westeurope'; $NetworkMode = 'VNet'; $SkipPrivateDnsZones = $true; $PrivateDnsZoneResourceGroupName = ''
+    $FabricCapacityMode = ''; $FabricCapacityName = ''; $FabricCapacityResourceGroupName = ''; $FabricCapacitySubscriptionId = ''; $FabricCapacityLocation = ''; $FabricWorkspaceName = ''
+    $script:Seen = @()
+    function Get-ArmList { @([pscustomobject]@{ subscriptionId = $hubSub; displayName = 'Hub'; state = 'Enabled'; tenantId = 'tenant' }, [pscustomobject]@{ subscriptionId = $otherSub; displayName = 'Data platform'; state = 'Enabled'; tenantId = 'tenant' }) }
+    function Invoke-Arm { [pscustomobject]@{ StatusCode = 200; Content = [pscustomobject]@{ id = 'vnet'; location = 'westeurope'; properties = [pscustomobject]@{ subnets = @() } } } }
+    function Find-FabricWorkspace { $Workspace }
+    function Get-UsableFabricCapacity {
+        @(
+            [pscustomobject]@{ id = 'g1'; displayName = 'fabricprod'; sku = 'F64'; region = 'West Europe'; state = 'Active'; azureResourceId = "/subscriptions/$otherSub/resourceGroups/rg-fabric/providers/Microsoft.Fabric/capacities/fabricprod" }
+            [pscustomobject]@{ id = 'g2'; displayName = 'fabricpaused'; sku = 'F8'; region = 'West Europe'; state = 'Inactive'; azureResourceId = "/subscriptions/$otherSub/resourceGroups/rg-fabric/providers/Microsoft.Fabric/capacities/fabricpaused" }
+            [pscustomobject]@{ id = 'g3'; displayName = 'fabricqatar'; sku = 'F8'; region = 'Qatar Central'; state = 'Active'; azureResourceId = "/subscriptions/$otherSub/resourceGroups/rg-fabric/providers/Microsoft.Fabric/capacities/fabricqatar" }
+            [pscustomobject]@{ id = 'g4'; displayName = 'fabrichubgroup'; sku = 'F2'; region = 'West Europe'; state = 'Active'; azureResourceId = "/subscriptions/$hubSub/resourceGroups/rg-hub/providers/Microsoft.Fabric/capacities/fabrichubgroup" }
+        )
+    }
+    function Read-Selection([string] $Title, [object[]] $Items, [string[]] $Labels) { $script:Seen = $Labels; & $Pick $Items }
+    function Get-ExistingFabricCapacity { $null }
+    function Register-Providers { }
+    function Get-AzureRegions { @([pscustomobject]@{ name = 'westeurope' }) }
+    function Get-FabricRegionProblem { $null }
+    function Read-Text([string] $Prompt, [string] $Default) { $Default }
+    Invoke-GuidedSetup -CurrentSubscriptionId $hubSub 6>$null
+}
+$existingAnswer = & $guidedRun { param($Items) $Items[1] } $null
+Assert ($existingAnswer['FabricCapacityMode'] -eq 'Existing' -and $existingAnswer['FabricCapacityName'] -eq 'fabricprod' -and $existingAnswer['FabricCapacityResourceGroupName'] -eq 'rg-fabric' -and $existingAnswer['FabricCapacitySubscriptionId'] -eq $otherSub -and -not $existingAnswer.ContainsKey('FabricCapacityLocation')) 'choosing an existing capacity answers its subscription, resource group and name, and skips the capacity region' (($existingAnswer.Keys | Sort-Object) -join ',')
+Assert ($script:Seen.Count -eq 2 -and $script:Seen[0] -match 'new Fabric capacity' -and $script:Seen[1] -match 'fabricprod.*F64.*westeurope.*Data platform') 'only active capacities in all-Fabric regions outside the hub resource group are offered' ($script:Seen -join ' || ')
+$newAnswer = & $guidedRun { param($Items) $Items[0] } $null
+Assert ($newAnswer['FabricCapacityMode'] -eq 'New' -and -not $newAnswer.ContainsKey('FabricCapacityName')) 'choosing a new capacity keeps the new-capacity questions'
+$keepAnswer = & $guidedRun { param($Items) throw 'no question expected' } ([pscustomobject]@{ id = 'w'; capacityId = 'g1' })
+Assert (-not $keepAnswer.ContainsKey('FabricCapacityMode')) 'a re-run keeps the capacity the workspace is on without asking'
 
 Write-Host 'Guided setup: network mode question' -ForegroundColor Cyan
 $script:Answers = [System.Collections.Generic.Queue[string]]::new()

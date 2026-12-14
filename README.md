@@ -67,6 +67,7 @@ The utility shows its disclaimer and asks you to confirm, installs what is missi
 | AI cost | Spend by AI model, input, output and cached tokens, and cost per million tokens |
 | Network modes | **Private** (private endpoints plus a NAT Gateway, for subscriptions where Azure Policy requires private subnets) or **VNet** (private endpoints with default outbound access). The pre-flight step asks Azure Policy which mode is allowed. |
 | Regions | The Fabric capacity can have its own region (`FabricCapacityLocation`), for example UAE North while the hub stays in Qatar Central, or a region where you have Fabric quota. Regions that offer only Power BI are refused before anything is created, and the nearest regions that work are suggested. |
+| Existing Fabric capacity | Use a Fabric capacity you already have instead of a new one (`FabricCapacityMode = 'Existing'`), in any subscription: no new capacity cost, the workspace is created in that capacity's region, and the capacity's size, administrators and tags are not changed. The removal script never deletes it. |
 | Safer deployment | The hub template is validated by Azure Resource Manager, including Azure Policy, before anything is created. The run ends with 27 health checks that include every query of every dashboard. |
 | Zero-touch workstation | A disclaimer with a Yes/No confirmation, then the utility checks the computer and installs what is missing: PowerShell 7 (it can start from Windows PowerShell 5.1) and the Azure CLI. `-CheckPrerequisites` checks a computer without deploying. |
 | Hub release 15 | The FinOps hub release 15: faster queries, no duplicate cost rows, savings and effective savings rate without commitment purchases, and corrected commitment discount eligibility |
@@ -221,7 +222,7 @@ The script runs eleven steps. All of them are idempotent: running the script aga
 | Step | What happens |
 |---|---|
 | 1. Pre-flight checks | Verifies the Azure CLI sign-in, Microsoft Fabric API access, the release files, any existing hub (version, network mode, retention), the virtual network and subnet, the region, the Fabric SKU, quota and capacity name, the network mode and Azure Policy, the private DNS plan, the resource providers and every permission it needs. Nothing is created until all checks pass. |
-| 2. Template validation and Fabric capacity | Validates the hub template with Azure Resource Manager (Azure Policy included), then creates the capacity in its region (the hub region unless `FabricCapacityLocation` is set), or reuses, resumes or resizes an existing one. |
+| 2. Template validation and Fabric capacity | Validates the hub template with Azure Resource Manager (Azure Policy included), then creates the capacity in its region (the hub region unless `FabricCapacityLocation` is set), or reuses, resumes or resizes the one it created earlier. With `FabricCapacityMode = 'Existing'` it uses your capacity as it is. |
 | 3. Fabric workspace | Creates the workspace with a workspace identity, the eventhouse and the Ingestion and Hub databases, and runs the database setup scripts (keeping the current raw data retention). |
 | 4. FinOps hub | Deploys the hub template in the chosen network mode, connected to the eventhouse. This is the longest step: about 20 minutes. |
 | 5. Private endpoints | Creates the private endpoints in your subnet and registers them in your private DNS zones. |
@@ -298,7 +299,8 @@ The pre-flight step tests these permissions. If anything is missing, it stops be
 |---|---|
 | Fabric is set up for your tenant and account | Sign in once at <https://app.fabric.microsoft.com> with the account that runs the script. The first sign-in sets up Fabric for the tenant. If this is missing, the script stops with clear guidance and deploys nothing. |
 | The account can create workspaces | Fabric tenant setting, on by default |
-| Fabric capacity quota in the capacity region | The hub region, or `FabricCapacityLocation` when you set it: Azure portal > **Quotas** > **Microsoft Fabric**. The region must offer all Fabric workloads; Qatar Central, UAE Central and a few others offer only Power BI. The guided setup suggests the nearest regions with quota. |
+| Fabric capacity quota in the capacity region (new capacity) | The hub region, or `FabricCapacityLocation` when you set it: Azure portal > **Quotas** > **Microsoft Fabric**. The region must offer all Fabric workloads; Qatar Central, UAE Central and a few others offer only Power BI. The guided setup suggests the nearest regions with quota. |
+| Or an existing capacity (`FabricCapacityMode = 'Existing'`) | An active F capacity, in any subscription, in a region that offers all Fabric workloads and outside the hub resource group. The account that runs the script must be one of its capacity administrators or have contributor permissions on it: Fabric admin portal > **Capacity settings** > **Fabric capacity** > your capacity > **Contributor permissions**. No Azure role on the capacity and no quota are needed. |
 
 ### Network
 
@@ -316,7 +318,7 @@ The pre-flight step tests these permissions. If anything is missing, it stops be
 - [ ] You know which subscription, virtual network and subnet to use
 - [ ] You know where the private DNS zones live, or that DNS is managed centrally
 - [ ] You know whether Azure Policy requires private subnets (the utility checks it anyway)
-- [ ] Someone has signed in to Microsoft Fabric in this tenant, and there is Fabric quota in the Fabric capacity's region
+- [ ] Someone has signed in to Microsoft Fabric in this tenant, and there is Fabric quota in the Fabric capacity's region, or you use an existing capacity that the account administers or contributes to
 - [ ] You have the permissions listed above
 - [ ] Optional: you have the object ID of the Entra ID group that should see the dashboards
 
@@ -390,12 +392,13 @@ Every run starts with the banner, the developer credit and the disclaimer, and a
 | 3 | Resource group for the FinOps hub | Press Enter for `rg-finops-hub` or type a name. It is created if it doesn't exist. |
 | 4 | Existing virtual network for the private endpoints | Your landing zone's spoke or shared-services virtual network. Networks in every subscription you can read are listed. |
 | 5 | Subnet for the private endpoints | A subnet without delegation that has at least 8 free IP addresses. Subnets with names like *private* or *endpoint* are listed first. |
-| 6 | Azure region for the hub | Press Enter to accept the suggestion: the virtual network's region when the hub works there, otherwise the nearest region that works. |
-| 7 | Azure region for the Fabric capacity | Press Enter to use the hub region. When the hub region has no Fabric quota or offers only Power BI, the nearest regions with quota are suggested. The cost data in Fabric is stored in this region. |
-| 8 | Network mode of the hub | Press Enter for the recommended mode. Private is chosen automatically when Azure Policy denies default outbound access; the NAT Gateway price is shown. |
-| 9 | Private DNS zones | Choose existing zones (for example in a connectivity subscription), create them in the virtual network's resource group, enter another resource group, or skip when DNS is managed by policy. Zones already linked to the virtual network are always reused. |
-| 10 | Fabric capacity SKU | Every SKU that fits your quota is listed with its capacity units and list price per hour and per month. F2 is the lowest cost for a trial. See [Cost](#cost) for production sizing. |
-| 11 | Start the deployment? | Review the plan (next step) and answer `Y`. Answer `n` to cancel; nothing is deployed. |
+| 6 | Fabric capacity for the hub | Press Enter to create a new capacity, or pick one of the Fabric capacities you already administer or contribute to (any subscription) to avoid a new capacity cost. Asked only when you have such capacities; a re-run keeps the capacity the workspace is on. |
+| 7 | Azure region for the hub | Press Enter to accept the suggestion: the virtual network's region when the hub works there, otherwise the nearest region that works. |
+| 8 | Azure region for the Fabric capacity (new capacity) | Press Enter to use the hub region. When the hub region has no Fabric quota or offers only Power BI, the nearest regions with quota are suggested. The cost data in Fabric is stored in this region. An existing capacity keeps its region. |
+| 9 | Network mode of the hub | Press Enter for the recommended mode. Private is chosen automatically when Azure Policy denies default outbound access; the NAT Gateway price is shown. |
+| 10 | Private DNS zones | Choose existing zones (for example in a connectivity subscription), create them in the virtual network's resource group, enter another resource group, or skip when DNS is managed by policy. Zones already linked to the virtual network are always reused. |
+| 11 | Fabric capacity SKU (new capacity) | Every SKU that fits your quota is listed with its capacity units and list price per hour and per month. F2 is the lowest cost for a trial. See [Cost](#cost) for production sizing. |
+| 12 | Start the deployment? | Review the plan (next step) and answer `Y`. Answer `n` to cancel; nothing is deployed. |
 
 ### Step 5: Review the plan
 
@@ -512,6 +515,26 @@ Or pass the parameters directly:
 - In a non-interactive session, the utility stops at once if a required parameter is missing instead of waiting for input.
 - The pre-flight checks and the template validation run in every mode.
 
+### Use an existing Fabric capacity
+
+To use a Fabric capacity you already have instead of creating one, replace `FabricCapacitySku` (and `FabricCapacityLocation`) with these four values:
+
+```powershell
+$p = @{
+    # ... the same subscription, resource group, Location, network and DNS values as above ...
+    FabricCapacityMode              = 'Existing'
+    FabricCapacitySubscriptionId    = '11111111-1111-1111-1111-111111111111'   # subscription of the capacity
+    FabricCapacityResourceGroupName = 'rg-fabric'                              # resource group of the capacity
+    FabricCapacityName              = 'fabricprod'                             # name of the capacity
+}
+./Deploy-FinOpsHub-V4-Fabric.ps1 @p
+```
+
+- The workspace, eventhouse and dashboards are created on that capacity, in its region; the hub (storage, Data Factory, private endpoints) stays in `Location`.
+- The capacity is used as it is: no new capacity cost, and its size, administrators and tags are not changed. It must be active, outside the hub resource group, and in a region that offers all Fabric workloads. The hub uses part of its capacity units for data loads and dashboard queries.
+- The account that runs the script must be one of the capacity's administrators or have contributor permissions on it. An Azure role on the capacity isn't needed.
+- A re-run keeps the capacity the workspace is on, even without these values. To switch an existing hub to another capacity in the same region, run with the new values: the workspace moves with its eventhouse, data and dashboards, and the eventhouse keeps its query address. Fabric can't move an eventhouse to another region; the utility then stops and explains the two options (keep the current capacity, or pass a new `FabricWorkspaceName` to build a new workspace and load the data again).
+
 ## Upgrade a version 3 deployment
 
 Build 2 upgrades a hub deployed by version 3 in place. Run it with the same resource group, network and DNS values as the version 3 deployment:
@@ -569,7 +592,7 @@ The deployment writes `.ftk/environments.local.md` next to the script, so the Fi
 Running the utility again is always safe. Run it:
 
 - after you add subscriptions, because new subscriptions are not picked up automatically
-- to add dashboard viewers, to change the Fabric SKU (for example `-FabricCapacitySku F64`) or to change the network mode
+- to add dashboard viewers, to change the size of a capacity the utility created (for example `-FabricCapacitySku F64`) or to change the network mode
 - to repair the setup after a policy or a person changed the networking or permissions
 - to renew the exports before their 5-year schedule ends
 
@@ -583,6 +606,8 @@ The Fabric capacity is billed per hour while it is active. You can pause it when
 az rest --method post --url "https://management.azure.com/subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.Fabric/capacities/<capacity-name>/suspend?api-version=2023-11-01"
 az rest --method post --url "https://management.azure.com/subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.Fabric/capacities/<capacity-name>/resume?api-version=2023-11-01"
 ```
+
+An existing capacity (`FabricCapacityMode = 'Existing'`) is shared with its other workspaces, so the utility never pauses or resumes it; keep it active so that the data keeps loading.
 
 ### Logs
 
@@ -640,6 +665,7 @@ Ways to save:
 - A one-year Fabric reservation lowers the capacity cost by about 40%.
 - Pause the capacity of demo and proof-of-concept environments. Don't pause production: no data is loaded while the capacity is paused.
 - Start with F2 for a trial, then change the SKU by running the utility again with `-FabricCapacitySku`.
+- Use a Fabric capacity you already have (`FabricCapacityMode = 'Existing'`): the hub then adds no capacity cost and uses part of that capacity's units. See [Use an existing Fabric capacity](#use-an-existing-fabric-capacity).
 
 ## Parameters
 
@@ -649,8 +675,8 @@ Run `Get-Help ./Deploy-FinOpsHub-V4-Fabric.ps1 -Full` for the complete help. Par
 
 | Parameter | Description | Default |
 |---|---|---|
-| `SubscriptionId` | Subscription for the FinOps hub and the Fabric capacity | Asked in guided setup |
-| `ResourceGroupName` | Resource group for the hub (and by default the capacity). Created when missing. | Asked in guided setup |
+| `SubscriptionId` | Subscription for the FinOps hub and a new Fabric capacity | Asked in guided setup |
+| `ResourceGroupName` | Resource group for the hub (and by default a new capacity). Created when missing. | Asked in guided setup |
 | `Location` | Region of the hub (storage, Data Factory, private endpoints) and, without `FabricCapacityLocation`, of the Fabric capacity, which then needs all Fabric workloads and Fabric quota there | Asked in guided setup |
 | `HubName` | FinOps hub name | `finops-hub` |
 | `Tags` | Tags for the resource groups and every resource created | none |
@@ -674,12 +700,14 @@ Run `Get-Help ./Deploy-FinOpsHub-V4-Fabric.ps1 -Full` for the complete help. Par
 
 | Parameter | Description | Default |
 |---|---|---|
-| `FabricCapacitySku` | F2, F4, F8, F16, F32, F64 ... F2048 | Asked in interactive sessions; F2 (or the current SKU) otherwise |
-| `FabricCapacityName` | Capacity name (3 to 63 lowercase letters and digits, starting with a letter). An existing capacity is reused, and a paused one is resumed. | `fc<hub name><6 characters unique to the subscription and resource group>` |
-| `FabricCapacityResourceGroupName` | Resource group of the capacity | Hub resource group |
-| `FabricCapacityLocation` | Region of the Fabric capacity when it differs from the hub region, for example where you have Fabric quota, or UAE North when the hub is in Qatar Central (which offers only Power BI). The workspace, eventhouse and dashboards, and so the cost data in Fabric, are in this region. An existing capacity can't move. Alias: `FabricLocation`. | The region of an existing capacity, else the hub region; asked in guided setup |
-| `FabricCapacityAdmins` | Extra capacity administrators (user principal names, or object IDs for service principals). The signed-in identity is always an administrator. | none |
-| `FabricWorkspaceName` | Workspace for the eventhouse and the dashboards | `FinOps hub - <resource group name>` |
+| `FabricCapacityMode` | `New`: the utility creates the capacity and manages it (region, size, administrators). `Existing`: the hub uses a capacity you already have, given by the next three parameters, as it is (no new capacity cost; size, administrators and tags unchanged; never removed). | `New`; a re-run keeps the capacity the workspace is on; asked in guided setup |
+| `FabricCapacitySubscriptionId` | Subscription of an existing capacity (`Existing`) | Found from the capacity name |
+| `FabricCapacityResourceGroupName` | Resource group of the capacity. `New`: in the hub subscription. `Existing`: the capacity's resource group, which can't be the hub resource group. | `New`: hub resource group; `Existing`: found from the capacity name |
+| `FabricCapacityName` | Capacity name (3 to 63 lowercase letters and digits, starting with a letter). `New`: reused when the utility created it for this hub, and a paused one is resumed. `Existing`: the name of your capacity (required). | `New`: `fc<hub name><6 characters unique to the subscription and resource group>` |
+| `FabricCapacitySku` | Size of a new capacity: F2, F4, F8, F16, F32, F64 ... F2048. Ignored for an existing capacity, which keeps its size. | Asked in interactive sessions; F2 (or the current SKU) otherwise |
+| `FabricCapacityLocation` | Region of a new Fabric capacity when it differs from the hub region, for example where you have Fabric quota, or UAE North when the hub is in Qatar Central (which offers only Power BI). The workspace, eventhouse and dashboards, and so the cost data in Fabric, are in this region. A capacity can't move, so with `Existing` it must be the capacity's region when passed. Alias: `FabricLocation`. | The region of the capacity, else the hub region; asked in guided setup |
+| `FabricCapacityAdmins` | Extra administrators of a new capacity (user principal names, or object IDs for service principals). The signed-in identity is always an administrator. Ignored for an existing capacity. | none |
+| `FabricWorkspaceName` | Workspace for the eventhouse and the dashboards. A workspace on another capacity in the same region moves to the hub's capacity. | `FinOps hub - <resource group name>` |
 | `FabricEventhouseName` | Eventhouse name. The databases are always named Ingestion and Hub. | `FinOpsHub` |
 | `FabricViewers` | Entra ID object IDs of users, groups or service principals that get Viewer on the workspace | none |
 
@@ -743,6 +771,11 @@ Run `Get-Help ./Deploy-FinOpsHub-V4-Fabric.ps1 -Full` for the complete help. Par
 | `Tenant ... wasn't recognized by Microsoft Fabric` | The tenant has never used Fabric. The same first sign-in fixes it. |
 | `no Fabric capacity quota left in <region>` | Add `-FabricCapacityLocation` with one of the nearest regions the message lists (the hub stays where it is), or request quota (Azure portal > **Quotas** > **Microsoft Fabric**). Nothing was deployed. |
 | `<region> offers only Power BI in Microsoft Fabric` | Regions such as Qatar Central and UAE Central can't host the eventhouse. Add `-FabricCapacityLocation` with a region the message lists, for example `uaenorth`. Nothing was deployed. |
+| `... cannot use the Fabric capacity ...` or `... was not found among the capacities ... can use` | With `FabricCapacityMode = 'Existing'`, the account must be one of the capacity's administrators or have contributor permissions on it (Fabric admin portal > **Capacity settings** > **Fabric capacity** > the capacity > **Contributor permissions**). Check the capacity's name, resource group and subscription. Nothing was deployed. |
+| `Fabric capacity ... is Inactive (for example paused)` | An existing capacity is used as it is. Resume it in the Azure portal, then run the utility again. Nothing was deployed. |
+| `Fabric capacity ... is in the hub resource group` | The removal script deletes the hub resource group with everything in it, so an existing capacity can't be there. Use another resource group for the hub. Nothing was deployed. |
+| `Fabric capacity ... already exists ... and was not created by this utility` | A new capacity can't take the name of a capacity the utility didn't create. Use `FabricCapacityMode = 'Existing'` to use that capacity as it is, or another `FabricCapacityName`. Nothing was deployed. |
+| `Fabric cannot move an eventhouse to another region` | The hub's workspace is on a capacity in another region than the one you chose. Keep the current capacity (run without the capacity parameters), or add `-FabricWorkspaceName` with a new name to build a new workspace on the chosen capacity; the cost data is loaded again. Then delete the old workspace, and the old capacity if the utility created it (the completion summary prints the command). Nothing was deployed. |
 | `Missing permissions: ...` | The message lists each missing action and its scope. Get the role and run the utility again. |
 | The template validation fails with `RequestDisallowedByPolicy` | Azure Policy denies part of the hub. The message names the policy. Use `-NetworkMode Private` when the policy requires private subnets, or ask for an exemption. Nothing was deployed. |
 | `Subnet ... is delegated to a service` | Choose or create a subnet without delegation. A /28 is enough. |
@@ -764,10 +797,12 @@ Run `Get-Help ./Deploy-FinOpsHub-V4-Fabric.ps1 -Full` for the complete help. Par
 ./Remove-FinOpsHub-V4-Fabric.ps1 -SubscriptionId 00000000-0000-0000-0000-000000000000 -ResourceGroupName rg-finops-hub -Force
 ```
 
-It removes, in this order: the Cost Management exports that write to the hub, the Reader role assignments of the hub's Data Factory, the Fabric workspace (eventhouse, databases and dashboards), the private endpoints that connect to the hub (with their DNS records), the hub resource group (storage, Data Factory, Key Vault, the hub network and NAT Gateway, workbooks, and the Fabric capacity when it is in that group), soft-deleted Key Vaults of the hub, and the hub's entry in `.ftk/environments.local.md`.
+It removes, in this order: the Cost Management exports that write to the hub, the Reader role assignments of the hub's Data Factory, the Fabric workspace (eventhouse, databases and dashboards), the private endpoints that connect to the hub (with their DNS records), the hub resource group (storage, Data Factory, Key Vault, the hub network and NAT Gateway, workbooks, and the Fabric capacity when it is in that group), a Fabric capacity the utility created for this hub in another resource group, soft-deleted Key Vaults of the hub, and the hub's entry in `.ftk/environments.local.md`.
 
+- An existing capacity the hub used (`FabricCapacityMode = 'Existing'`) is never removed; the script lists it as kept. A capacity the utility creates carries the tag `finops-utility-hub = <subscription id>/<hub resource group>`, and only capacities with that tag, or in the hub resource group, are removed.
+- The hub resource group is removed with everything in it, so keep other resources, such as the virtual network, in their own resource groups.
 - Private DNS zones and their virtual network links are shared infrastructure and are kept.
-- For a Fabric capacity in another resource group, add `-FabricCapacityResourceGroupName` (and `-FabricCapacityName` if you named it yourself).
+- If the hub uses a workspace with another name than the default (`FabricWorkspaceName`), add `-FabricWorkspaceName '<name>'`; the completion summary shows the full command.
 - `-RemoveOrphanedPrivateEndpoints` also removes private endpoints left behind by earlier hub deployments whose resources no longer exist.
 
 ## Tests

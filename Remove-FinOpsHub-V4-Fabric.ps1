@@ -14,8 +14,11 @@
          or Key Vault. Their records in the private DNS zones are removed with them.
       5. The hub resource group: storage, Data Factory, Key Vault, the hub network and NAT Gateway, workbooks,
          deployment scripts and the Fabric capacity when it is in that resource group.
-      6. Soft-deleted Key Vaults of the hub (purged when purge protection is off), a Fabric capacity in another resource
-         group (-FabricCapacityResourceGroupName), and the hub environment in .ftk/environments.local.md.
+      6. Soft-deleted Key Vaults of the hub (purged when purge protection is off), Fabric capacities the deployment created
+         for this hub in another resource group, and the hub environment in .ftk/environments.local.md.
+    A Fabric capacity is removed only when the deployment created it for this hub: tagged finops-utility-hub =
+    <subscription>/<hub resource group>, or in the hub resource group. An existing capacity the hub used
+    (-FabricCapacityMode Existing) is never removed; it is listed as kept.
     Private DNS zones and their virtual network links are shared infrastructure and are kept. Private endpoints left
     behind by earlier hub deployments (named pe-<resource>-<group> by these scripts, pointing to resources that no
     longer exist) are listed, and removed with -RemoveOrphanedPrivateEndpoints. Use -WhatIf to see what would be
@@ -31,11 +34,12 @@
     Fabric workspace of the hub. Default: "FinOps hub - <resource group name>" (the deployment default).
 
 .PARAMETER FabricCapacityName
-    Fabric capacity to remove when it is not in the hub resource group. Default: the name the deployment generates.
+    Name of a Fabric capacity outside the hub resource group that an earlier version created without the
+    finops-utility-hub tag. Default: the name the deployment generates. It is removed only when it carries the tag for
+    this hub or has the generated name; capacities with the tag are found without this parameter.
 
 .PARAMETER FabricCapacityResourceGroupName
-    Resource group of a Fabric capacity outside the hub resource group. When omitted, only a capacity inside the hub
-    resource group is removed (with the resource group).
+    Resource group of that Fabric capacity (see -FabricCapacityName).
 
 .PARAMETER ExportScopes
     Scopes to search for the hub's Cost Management exports. Default: every enabled subscription in the tenant.
@@ -59,7 +63,7 @@
     ./Remove-FinOpsHub-V4-Fabric.ps1 -SubscriptionId 00000000-0000-0000-0000-000000000000 -ResourceGroupName rg-finops-hub -Force
 
 .NOTES
-    Solution developed by Zahir Hussain Shah, Sr. Solution Engineer, Cloud & AI - Infra, Microsoft Qatar.
+    Solution developed by Zahir Hussain Shah, Senior Cloud & AI Solution Engineer, Microsoft Qatar.
     Uses the helper functions of Deploy-FinOpsHub-V4-Fabric.ps1, which must be in the same folder.
 #>
 [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
@@ -87,7 +91,8 @@ function Import-DeploymentFunctions {
     . $deployScript
     foreach ($name in @('Write-Step', 'Write-Info', 'Write-Ok', 'Write-Warn', 'Write-Rule', 'Get-Value', 'Invoke-AzCli', 'Test-NetworkError', 'Get-AccessToken', 'Get-ErrorText',
             'Invoke-Arm', 'Get-ArmList', 'Invoke-ResourceGraph', 'Wait-ArmAsyncOperation', 'Invoke-Fabric', 'Get-FabricList', 'Find-FabricWorkspace',
-            'Get-DefaultExportScopes', 'Get-DefaultFabricCapacityName', 'New-DeterministicGuid', 'Test-CanPrompt', 'Read-YesNo', 'Get-PrivateLinkApiVersion')) {
+            'Get-DefaultExportScopes', 'Get-DefaultFabricCapacityName', 'New-DeterministicGuid', 'Test-CanPrompt', 'Read-YesNo', 'Get-PrivateLinkApiVersion',
+            'Split-ArmId', 'Test-SameArmId', 'Get-CapacityOwnerTag', 'Test-UtilityCapacity', 'Get-ArmResourceIfReadable')) {
         Set-Item -Path "function:script:$name" -Value (Get-Item -Path "function:$name").ScriptBlock -WhatIf:$false -Confirm:$false
     }
 }
@@ -241,13 +246,38 @@ try {
     }
     Write-Ok "Role assignments of the hub Data Factory outside the hub resource group: $($roleAssignments.Count)"
 
-    # Fabric capacity outside the hub resource group.
-    $externalCapacityId = ''
+    # Fabric capacities: those the deployment created for this hub outside its resource group (tagged
+    # finops-utility-hub = <subscription>/<hub resource group>) are removed; an existing capacity the hub used is kept.
+    $ownerTag = Get-CapacityOwnerTag -Subscription $SubscriptionId -ResourceGroup $ResourceGroupName
+    $hubName = if ($factory -and ([string]$factory.name) -match '^(?<hub>.+)-engine-[a-z0-9]+$') { $Matches['hub'] } else { 'finops-hub' }
+    $externalCapacities = [System.Collections.Generic.List[object]]::new()
+    $ownedQuery = "resources | where type =~ 'microsoft.fabric/capacities' | where tolower(tostring(tags['$($script:CapacityOwnerTagName)'])) == '$ownerTag' " +
+    "| where not(subscriptionId =~ '$SubscriptionId' and resourceGroup =~ '$ResourceGroupName') | project id, name, resourceGroup, subscriptionId"
+    foreach ($capacity in @(Invoke-ResourceGraph $ownedQuery)) { $externalCapacities.Add([pscustomobject]@{ Id = [string]$capacity.id; Name = [string]$capacity.name; ResourceGroup = (Split-ArmId $capacity.id).ResourceGroup }) }
     if ($FabricCapacityResourceGroupName -and $FabricCapacityResourceGroupName -ine $ResourceGroupName) {
-        $capacityName = if ($FabricCapacityName) { $FabricCapacityName.ToLowerInvariant() } else { Get-DefaultFabricCapacityName -Hub 'finops-hub' -Subscription $SubscriptionId -Group $ResourceGroupName }
+        # Capacities created by earlier versions, before the tag: removed when they have the generated name for this hub.
+        $capacityName = if ($FabricCapacityName) { $FabricCapacityName.ToLowerInvariant() } else { Get-DefaultFabricCapacityName -Hub $hubName -Subscription $SubscriptionId -Group $ResourceGroupName }
         $candidate = "/subscriptions/$SubscriptionId/resourceGroups/$FabricCapacityResourceGroupName/providers/Microsoft.Fabric/capacities/$capacityName"
-        if (Invoke-Arm -Path "$candidate`?api-version=2023-11-01" -AllowNotFound) { $externalCapacityId = $candidate; Write-Ok "Fabric capacity outside the hub resource group: $capacityName ($FabricCapacityResourceGroupName)" }
-        else { Write-Info "No Fabric capacity $capacityName in $FabricCapacityResourceGroupName." }
+        $found = Get-ArmResourceIfReadable -Id $candidate -ApiVersion '2023-11-01'
+        $listed = @($externalCapacities | Where-Object { Test-SameArmId $_.Id $candidate }).Count -gt 0
+        if (-not $found) { Write-Info "No Fabric capacity $capacityName in $FabricCapacityResourceGroupName." }
+        elseif (-not $listed) {
+            if (Test-UtilityCapacity -CapacityId $candidate -Tags (Get-Value $found 'tags') -Subscription $SubscriptionId -ResourceGroup $ResourceGroupName -HubName $hubName) {
+                $externalCapacities.Add([pscustomobject]@{ Id = $candidate; Name = $capacityName; ResourceGroup = $FabricCapacityResourceGroupName })
+            }
+            else { Write-Warn "Fabric capacity $capacityName ($FabricCapacityResourceGroupName) is kept: the deployment did not create it for this hub (no $($script:CapacityOwnerTagName) tag for it), so it can serve other workspaces. Delete it yourself if it is no longer needed." }
+        }
+    }
+    foreach ($capacity in $externalCapacities) { Write-Ok "Fabric capacity created for this hub outside its resource group: $($capacity.Name) ($($capacity.ResourceGroup))" }
+    if ($workspace -and (Get-Value $workspace 'capacityId' '')) {
+        $workspaceCapacity = $null
+        try { $workspaceCapacity = @(Get-FabricList '/capacities' | Where-Object { (Get-Value $_ 'id' '') -eq $workspace.capacityId }) | Select-Object -First 1 }
+        catch { Write-Verbose "Fabric capacities could not be listed: $($_.Exception.Message)" }
+        $workspaceCapacityId = [string](Get-Value $workspaceCapacity 'azureResourceId' '')
+        $listed = @($externalCapacities | Where-Object { Test-SameArmId $_.Id $workspaceCapacityId }).Count -gt 0
+        if (-not $workspaceCapacityId) { Write-Info "The workspace is on Fabric capacity $($workspace.capacityId), which the signed-in account cannot see; it is not removed." }
+        elseif ($workspaceCapacityId.ToLowerInvariant().StartsWith($hubPrefix)) { Write-Info "The workspace's Fabric capacity $($workspaceCapacity.displayName) is in the hub resource group and is removed with it." }
+        elseif (-not $listed) { Write-Ok "Fabric capacity of the workspace: $($workspaceCapacity.displayName) ($workspaceCapacityId) - kept: an existing capacity that the deployment did not create" }
     }
 
     # Private endpoints of earlier hub deployments (named by these scripts) whose target no longer exists.
@@ -263,7 +293,7 @@ try {
         })
     if ($orphans.Count) { Write-Info "Private endpoints left by earlier FinOps hub deployments (their resource no longer exists): $($orphans.Count)$(if (-not $RemoveOrphanedPrivateEndpoints) { ' - kept; add -RemoveOrphanedPrivateEndpoints to remove them' })" }
 
-    $nothing = -not $groupExists -and -not $workspace -and $endpoints.Count -eq 0 -and $exports.Count -eq 0 -and $roleAssignments.Count -eq 0 -and -not $externalCapacityId -and -not ($RemoveOrphanedPrivateEndpoints -and $orphans.Count)
+    $nothing = -not $groupExists -and -not $workspace -and $endpoints.Count -eq 0 -and $exports.Count -eq 0 -and $roleAssignments.Count -eq 0 -and $externalCapacities.Count -eq 0 -and -not ($RemoveOrphanedPrivateEndpoints -and $orphans.Count)
     if ($nothing) { Write-Ok 'Nothing to remove.' }
     elseif (-not $WhatIfPreference -and -not $Force) {
         if (-not (Test-CanPrompt)) { throw 'Pass -Force to remove the FinOps hub in a non-interactive session (or -WhatIf to only list what would be removed).' }
@@ -321,10 +351,12 @@ try {
             Write-Ok "Purged soft-deleted Key Vault $($vault.name)"
         }
     }
-    if ($externalCapacityId -and (Remove-ArmResource -Id $externalCapacityId -ApiVersion '2023-11-01' -Description 'Fabric capacity')) { Write-Ok "Removed Fabric capacity $($externalCapacityId.Split('/')[-1])" }
+    foreach ($capacity in $externalCapacities) {
+        if (Remove-ArmResource -Id $capacity.Id -ApiVersion '2023-11-01' -Description 'Fabric capacity created for this hub') { Write-Ok "Removed Fabric capacity $($capacity.Name) ($($capacity.ResourceGroup))" }
+    }
     $removedEnvironments = @(Remove-AgentEnvironment -Folder $AgentSettingsPath -Subscription $SubscriptionId -ResourceGroup $ResourceGroupName)
     if ($removedEnvironments.Count) { Write-Ok "AI agent plugin settings: $(if ($WhatIfPreference) { 'would remove' } else { 'removed' }) environment(s) $($removedEnvironments -join ', ')" }
-    if (-not $deletedVaults.Count -and -not $externalCapacityId -and -not $removedEnvironments.Count) { Write-Info 'Nothing to do.' }
+    if (-not $deletedVaults.Count -and $externalCapacities.Count -eq 0 -and -not $removedEnvironments.Count) { Write-Info 'Nothing to do.' }
 
     # --- 8. Verification --------------------------------------------------------------------------------------
     Write-Step 'Verification'
@@ -335,7 +367,7 @@ try {
         foreach ($endpoint in $endpointList) { if (Invoke-Arm -Path "$($endpoint.id)?api-version=2024-05-01" -AllowNotFound) { $left.Add("private endpoint $($endpoint.name)") } }
         foreach ($export in $exports) { if (Invoke-Arm -Path "$($export.Id)?api-version=2025-03-01" -AllowNotFound) { $left.Add("export $($export.Name)") } }
         if ($workspace -and (Find-FabricWorkspace $FabricWorkspaceName)) { $left.Add("Fabric workspace '$FabricWorkspaceName'") }
-        if ($externalCapacityId -and (Invoke-Arm -Path "$externalCapacityId`?api-version=2023-11-01" -AllowNotFound)) { $left.Add("Fabric capacity $($externalCapacityId.Split('/')[-1])") }
+        foreach ($capacity in $externalCapacities) { if (Invoke-Arm -Path "$($capacity.Id)?api-version=2023-11-01" -AllowNotFound) { $left.Add("Fabric capacity $($capacity.Name)") } }
         if ($left.Count) { Write-Warn "Still present: $($left -join ', '). Re-run this script to finish." }
         else { Write-Ok 'Everything the deployment created is removed. Private DNS zones and their links are kept (shared infrastructure).' }
         if ($orphans.Count -and -not $RemoveOrphanedPrivateEndpoints) {
